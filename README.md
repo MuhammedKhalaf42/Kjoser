@@ -30,6 +30,10 @@ npx playwright install chromium
 npm test
 ```
 
+### To-do list
+
+`npm run todo` runs a wider set of checks in `checks/` and prints what still needs doing, most urgent first. It covers prices and totals, form validation, time zones, the catalogue data, photos and credits, mobile layout, accessibility in light and dark mode, and launch readiness. It also saves the list to `test-results/TODO.md`. Each item says what to fix, what the check found, and which check to look at. Add a check with `todo(title, { p, fix }, fn)` in any `checks/*.spec.mjs` file. Priorities are `P0`, `P1`, `P2` and `Launch`.
+
 ## Photo credits
 
 All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
