@@ -1,0 +1,625 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Kjoser Activities</title>
+<meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: filter rail on top, card grid of activities; booking view = details column + sticky booking panel */
+:root {
+  --bg: #F2F6F7;
+  --surface: #FFFFFF;
+  --ink: #0E2A33;
+  --muted: #557079;
+  --line: #D4DFE2;
+  --accent: #0B6E8A;
+  --accent-ink: #FFFFFF;
+  --accent-soft: #DCEEF3;
+  --sun: #E9A21F;
+  --ok: #1E7F4F;
+  --err: #B3261E;
+  --art-water: #BFE3EC;
+  --art-water-2: #7FC4D6;
+  --art-sand: #F2DDB0;
+  --art-sand-2: #E0B96C;
+  --art-land: #CFE3C8;
+  --art-land-2: #8DB884;
+  --art-gym: #D9DEE8;
+  --art-gym-2: #A5AFC4;
+  --art-ink: #0E2A33;
+  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0A1A20; --surface: #11252D; --ink: #E4EFF1; --muted: #8DA8AF; --line: #21404A;
+    --accent: #45B6D2; --accent-ink: #052129; --accent-soft: #143845; --sun: #F2B33D;
+    --ok: #5CC98F; --err: #F2867E;
+    --art-water: #123E4B; --art-water-2: #1C6478; --art-sand: #3D3220; --art-sand-2: #7A5E2C;
+    --art-land: #1E3A23; --art-land-2: #3F6E45; --art-gym: #222B3B; --art-gym-2: #44506A; --art-ink: #E4EFF1;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0A1A20; --surface: #11252D; --ink: #E4EFF1; --muted: #8DA8AF; --line: #21404A;
+  --accent: #45B6D2; --accent-ink: #052129; --accent-soft: #143845; --sun: #F2B33D;
+  --ok: #5CC98F; --err: #F2867E;
+  --art-water: #123E4B; --art-water-2: #1C6478; --art-sand: #3D3220; --art-sand-2: #7A5E2C;
+  --art-land: #1E3A23; --art-land-2: #3F6E45; --art-gym: #222B3B; --art-gym-2: #44506A; --art-ink: #E4EFF1;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Header */
+.top { border-bottom: 1px solid var(--line); background: var(--surface); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
+.brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
+.brand-name { font-family: var(--font-display); font-weight: 800; font-stretch: 115%; font-size: 20px; letter-spacing: -0.01em; }
+.top-note { color: var(--muted); font-size: 13px; }
+
+/* Intro */
+.intro { padding-block: 40px 24px; display: grid; gap: 10px; }
+.intro h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 850; font-stretch: 120%; line-height: 1.02; letter-spacing: -0.02em; max-width: 16ch; }
+.intro p { color: var(--muted); max-width: 58ch; margin: 0; font-size: 16px; }
+
+/* Filters */
+.filters { display: grid; gap: 14px; padding-block: 8px 20px; }
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; width: 74px; flex-shrink: 0; }
+.chip {
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+  padding: 6px 13px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; gap: 6px; align-items: center;
+}
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.chip:disabled { cursor: default; border-style: dashed; color: var(--muted); background: transparent; }
+.chip:disabled:hover { border-color: var(--line); }
+.soon { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 1px 5px; }
+.chip .code { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
+.search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 0 12px; }
+.search input { border: 0; background: transparent; padding: 10px 0; width: 100%; outline: none; }
+.search:focus-within { border-color: var(--accent); }
+.toolbar select { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 10px 12px; }
+.count { color: var(--muted); font-size: 14px; }
+
+/* Grid */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; padding-bottom: 56px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+  display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s;
+}
+.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.art { position: relative; height: 128px; display: grid; place-items: center; color: var(--art-ink); overflow: hidden; }
+.art svg.icon { width: 56px; height: 56px; position: relative; z-index: 1; }
+.art::after { content: ""; position: absolute; inset: auto -10% -40% -10%; height: 80%; border-radius: 50%; background: var(--art-2); }
+.art.water { background: var(--art-water); --art-2: var(--art-water-2); }
+.art.sand { background: var(--art-sand); --art-2: var(--art-sand-2); }
+.art.land { background: var(--art-land); --art-2: var(--art-land-2); }
+.art.gym { background: var(--art-gym); --art-2: var(--art-gym-2); }
+.card .art { height: 168px; }
+.art img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
+.art.has-photo::after { display: none; }
+.card:hover .art img.photo { transform: scale(1.03); }
+.art img.photo { transition: transform .3s; }
+.credit { margin: -14px 0 0; font-size: 12px; color: var(--muted); }
+.credit a { color: inherit; }
+.art .tag { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
+.card-body { padding: 14px 16px 16px; display: grid; gap: 8px; flex: 1; align-content: start; }
+.card h3 { font-size: 18px; font-weight: 700; font-stretch: 100%; line-height: 1.2; }
+.place { color: var(--muted); font-size: 14px; }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; }
+.fact { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
+.lvl-Easy { color: var(--ok); }
+.lvl-Moderate { color: var(--sun); }
+.lvl-Challenging { color: var(--err); }
+.card-foot { display: flex; align-items: end; justify-content: space-between; gap: 8px; padding: 0 16px 16px; }
+.price small { display: block; color: var(--muted); font-size: 12px; }
+.price b { font-family: var(--font-mono); font-size: 18px; font-weight: 500; }
+.btn {
+  border: 0; border-radius: var(--r); background: var(--accent); color: var(--accent-ink);
+  padding: 9px 16px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+}
+.btn:hover { filter: brightness(1.08); }
+.btn.wide { width: 100%; padding: 13px; font-size: 16px; }
+.empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
+.empty button { margin-top: 10px; }
+
+/* Booking view */
+.back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); background: none; border: 0; padding: 20px 0 12px; cursor: pointer; font-weight: 600; }
+.book-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 56px; }
+.detail { display: grid; gap: 22px; min-width: 0; }
+.detail .art { height: clamp(220px, 34vw, 340px); border-radius: 14px; }
+.detail .art svg.icon { width: 88px; height: 88px; }
+.detail h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 850; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.015em; }
+.detail .lead { font-size: 17px; max-width: 62ch; margin: 0; }
+.spec { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.spec div { background: var(--surface); padding: 12px 14px; }
+.spec dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+.spec dd { margin: 2px 0 0; font-weight: 600; }
+.block h2 { font-size: 17px; font-weight: 700; font-stretch: 100%; margin-bottom: 8px; }
+.block ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.meet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 4px; }
+.meet .mono { color: var(--muted); font-size: 13px; }
+
+.panel { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 18px; min-width: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.panel-head b { font-family: var(--font-mono); font-size: 22px; font-weight: 500; }
+.panel-head span { color: var(--muted); font-size: 13px; }
+fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 8px; min-width: 0; }
+legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09em; font-weight: 700; color: var(--muted); padding: 0; margin-bottom: 6px; }
+.field { display: grid; gap: 4px; }
+.field input, .field textarea {
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); padding: 10px 12px; width: 100%;
+}
+.field input:focus, .field textarea:focus { border-color: var(--accent); outline: none; }
+.field.invalid input { border-color: var(--err); }
+.err { color: var(--err); font-size: 13px; min-height: 0; }
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+.slot input { position: absolute; opacity: 0; pointer-events: none; }
+.slot span { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; cursor: pointer; font-family: var(--font-mono); font-size: 14px; background: var(--bg); }
+.slot input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.slot input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: var(--r); padding: 6px 6px 6px 12px; background: var(--bg); }
+.stepper .ctrl { display: flex; align-items: center; gap: 10px; }
+.stepper button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 18px; line-height: 1; }
+.stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+.stepper output { font-family: var(--font-mono); min-width: 2ch; text-align: center; font-size: 16px; }
+.addon { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; background: var(--bg); }
+.addon input { margin-top: 3px; accent-color: var(--accent); }
+.addon .a-txt { flex: 1; }
+.addon .a-price { font-family: var(--font-mono); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.summary { border-top: 1px dashed var(--line); padding-top: 14px; display: grid; gap: 6px; font-size: 14px; }
+.summary .row { display: flex; justify-content: space-between; gap: 12px; }
+.summary .row span:last-child { font-family: var(--font-mono); white-space: nowrap; }
+.summary .total { font-weight: 700; font-size: 17px; padding-top: 6px; border-top: 1px solid var(--line); margin-top: 4px; }
+.fine { color: var(--muted); font-size: 12px; text-align: center; margin: 0; }
+
+.confirm { display: grid; gap: 14px; text-align: left; }
+.confirm .tick { width: 48px; height: 48px; border-radius: 50%; background: var(--ok); color: var(--surface); display: grid; place-items: center; }
+.confirm h2 { font-size: 24px; font-weight: 800; font-stretch: 110%; }
+.ref { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.08em; background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; justify-self: start; }
+
+footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+footer .wrap { padding-block: 20px; }
+
+@media (max-width: 860px) {
+  .book-layout { grid-template-columns: 1fr; }
+  .panel { position: static; }
+}
+@media (max-width: 480px) {
+  .filter-label { width: 100%; }
+  .two { grid-template-columns: 1fr; }
+  .top-note { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .art img.photo { transition: none; } .card:hover, .card:hover .art img.photo { transform: none; } }
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-kayaking" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 30c8 4 32 4 40 0-8-3-32-3-40 0z"/><path d="M12 40 36 14"/><path d="M33 11l6 0-1 6"/><path d="M9 43l-2-5 5 1"/><circle cx="24" cy="21" r="3"/></symbol>
+    <symbol id="i-cycling" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="32" r="8"/><circle cx="36" cy="32" r="8"/><path d="M12 32l8-14h12l4 14"/><path d="M20 18l6 14h-14"/><path d="M17 14h6M30 12h5l-3 6"/></symbol>
+    <symbol id="i-gym" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="6" height="16" rx="1.5"/><rect x="35" y="16" width="6" height="16" rx="1.5"/><rect x="2" y="20" width="5" height="8" rx="1"/><rect x="41" y="20" width="5" height="8" rx="1"/><path d="M13 24h22"/></symbol>
+    <symbol id="i-sandboarding" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40c10-14 22-22 42-24"/><path d="M12 36l20-12"/><circle cx="24" cy="12" r="3"/><path d="M24 15l-2 9 6 3M22 19l-6 2M24 19l7-3"/><circle cx="40" cy="7" r="3"/></symbol>
+    <symbol id="i-surfing" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 34c6 0 8-6 14-6s8 6 14 6 8-6 14-6"/><path d="M3 42c6 0 8-4 14-4s8 4 14 4 8-4 14-4"/><path d="M14 22c6-14 18-16 26-14-4 8-14 14-26 14z"/><path d="M18 20l16-9"/></symbol>
+    <symbol id="i-hiking" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 42l14-22 8 12 6-8 16 18z"/><path d="M12 26l4-6 4 6"/><circle cx="36" cy="9" r="4"/></symbol>
+    <symbol id="i-snorkeling" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="16" width="26" height="14" rx="6"/><path d="M19 16v14"/><path d="M38 6v24a6 6 0 0 1-6 6h-6"/><path d="M4 42c6 0 7-3 12-3s6 3 12 3 7-3 12-3"/></symbol>
+    <symbol id="i-diving" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="10" y="8" width="12" height="28" rx="6"/><path d="M13 8V5h6v3"/><path d="M22 14h6l4 4"/><circle cx="36" cy="22" r="2"/><circle cx="39" cy="12" r="3"/><circle cx="34" cy="4" r="1.5"/><path d="M4 42c6 0 7-3 12-3s6 3 12 3 7-3 12-3"/></symbol>
+    <symbol id="i-desert" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="34" cy="13" r="6"/><path d="M2 40c8-10 16-10 22-4 6-8 14-8 22 4"/><path d="M34 3v2M44 13h-2M26 13h-2M41 6l-1.5 1.5M27 6l1.5 1.5"/></symbol>
+    <symbol id="i-canyoning" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v38h12V26l-4-10 4-12"/><path d="M44 4v38H32V28l4-12-4-12"/><path d="M18 36c2-2 4 2 6 0s4 2 6 0"/><path d="M18 42c2-2 4 2 6 0s4 2 6 0"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-7 7-12a7 7 0 0 0-14 0c0 5 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#" id="home-link" data-home>
+      <span class="brand-mark"><svg width="18" height="18"><use href="#i-desert"/></svg></span>
+      <span class="brand-name">Kjoser</span>
+    </a>
+    <span class="top-note">Local guides · Free cancellation up to 24h before</span>
+  </div>
+</header>
+
+<main id="view-list">
+  <section class="wrap intro">
+    <h1>Find something to do on your trip.</h1>
+    <p>Kayaking on the Nile, dune sandboarding, camel rides, cycling through Nubian villages and more, run by local operators in Aswan. Choose an activity and book a time slot in a couple of minutes. Sharm El Sheikh is coming soon.</p>
+  </section>
+
+  <section class="wrap filters" aria-label="Filters">
+    <div class="filter-row" id="country-chips"><span class="filter-label">Country</span></div>
+    <div class="filter-row" id="city-chips"><span class="filter-label">City</span></div>
+    <div class="filter-row" id="type-chips"><span class="filter-label">Activity</span></div>
+    <div class="toolbar">
+      <label class="search" for="q">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <input id="q" type="search" placeholder="Search by activity or city" autocomplete="off">
+      </label>
+      <span class="count" id="count"></span>
+      <select id="sort" aria-label="Sort activities">
+        <option value="pop">Most booked</option>
+        <option value="dur">Shortest first</option>
+        <option value="lvl">Easiest first</option>
+      </select>
+    </div>
+  </section>
+
+  <section class="wrap grid" id="grid" aria-live="polite"></section>
+</main>
+
+<main id="view-book" hidden>
+  <div class="wrap">
+    <button class="back" id="back" type="button" data-home>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+      All activities
+    </button>
+    <div class="book-layout" id="book-layout"></div>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.</div>
+</footer>
+
+<script>
+// To open a new country, add it here with live: true and add its listings to ACTIVITIES
+const COUNTRIES = [
+  { code: "EG", name: "Egypt", live: true },
+];
+// Cities shown as "Soon": their listings stay in ACTIVITIES but can't be browsed or booked. Remove a city here to open it.
+const SOON_CITIES = ["Sharm El Sheikh"];
+const isOpen = a => !SOON_CITIES.includes(a.city);
+const TYPES = {
+  kayaking:     { label: "Kayaking",     art: "water" },
+  cycling:      { label: "Cycling",      art: "land" },
+  gym:          { label: "Gym",          art: "gym" },
+  sandboarding: { label: "Sandboarding", art: "sand" },
+  surfing:      { label: "Surfing",      art: "water" },
+  hiking:       { label: "Hiking",       art: "land" },
+  snorkeling:   { label: "Snorkeling",   art: "water" },
+  diving:       { label: "Diving",       art: "water" },
+  desert:       { label: "Desert trek",  art: "sand" },
+  canyoning:    { label: "Canyoning",    art: "water" },
+};
+const LEVELS = ["Easy", "Moderate", "Challenging"];
+
+// Sample catalogue: replace with your operators' real listings.
+const ACTIVITIES = [
+  { id: "aswan-elephantine-kayak", country: "EG", city: "Aswan", type: "kayaking", title: "Nile kayak around Elephantine Island", price: 900, cur: "EGP", hours: 2.5, level: "Easy", minAge: 10, group: 10, slots: ["07:00", "15:30"], season: "Oct – Apr", pop: 97,
+    blurb: "Paddle the calm stretch of the Nile around Elephantine Island and Kitchener's Island, past granite boulders and the Nubian villages on the west bank. Finish at sunset if you take the afternoon slot.",
+    includes: ["Sit-on-top kayak and paddle", "Life jacket", "Guide", "Bottled water"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
+    addons: [{ id: "dry", label: "Dry bag for phone", price: 100, per: "person" }, { id: "pickup", label: "Hotel pickup (Aswan)", price: 250, per: "booking" }] },
+  { id: "aswan-cataract-kayak", country: "EG", city: "Aswan", type: "kayaking", title: "First Cataract kayak to Sehel Island", price: 1300, cur: "EGP", hours: 4, level: "Challenging", minAge: 14, group: 8, slots: ["07:00"], season: "Oct – Apr", pop: 78,
+    blurb: "A longer paddle south through the rocky channels of the First Cataract to Sehel Island, with a stop at a Nubian house for tea before the motorboat brings you back.",
+    includes: ["Kayak and paddle", "Life jacket", "Lead guide and safety boat", "Nubian tea stop", "Return motorboat"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
+    addons: [{ id: "dry", label: "Dry bag for phone", price: 100, per: "person" }] },
+  { id: "aswan-westbank-sandboard", country: "EG", city: "Aswan", type: "sandboarding", title: "West Bank dune sandboarding", price: 1100, cur: "EGP", hours: 3, level: "Moderate", minAge: 10, group: 12, slots: ["15:00"], season: "Oct – Apr", pop: 92,
+    blurb: "Cross the Nile by felucca and climb the golden dunes behind the Tombs of the Nobles. Your guide starts you on the gentle slopes, then you board the long face down toward the river as the sun sets.",
+    includes: ["Felucca crossing both ways", "Sandboard and wax", "Guide", "Tea on the dune"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
+    addons: [{ id: "pickup", label: "Hotel pickup (Aswan)", price: 250, per: "booking" }, { id: "photo", label: "Action photo pack", price: 300, per: "booking" }] },
+  { id: "aswan-nubian-cycle", country: "EG", city: "Aswan", type: "cycling", title: "Nubian villages by bike", price: 800, cur: "EGP", hours: 4, level: "Easy", minAge: 10, group: 12, slots: ["07:00", "15:00"], season: "Oct – Apr", pop: 88,
+    blurb: "Take a motorboat to Gharb Soheil and ride through the brightly painted Nubian villages on the west bank, with a stop at a family house for karkadeh and Nubian bread.",
+    includes: ["Bike and helmet", "Motorboat both ways", "Local Nubian guide", "Drinks at a Nubian house"], meet: "Aswan Corniche, opposite the Nubian Museum", coords: "24.0790° N, 32.8890° E",
+    addons: [{ id: "ebike", label: "Upgrade to e-bike", price: 200, per: "person" }] },
+  { id: "aswan-simeon-camel", country: "EG", city: "Aswan", type: "desert", title: "Camel ride to St Simeon Monastery", price: 700, cur: "EGP", hours: 2, level: "Easy", minAge: 6, group: 14, slots: ["08:00", "15:30"], season: "Oct – Apr", pop: 84,
+    blurb: "Ride a camel across the desert ridge from the west bank to the ruins of the 7th-century Monastery of St Simeon, with views over the Nile and the Aga Khan Mausoleum.",
+    includes: ["Camel and handler", "Guide", "Boat crossing from the Corniche"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
+    addons: [{ id: "tickets", label: "Monastery entry ticket", price: 200, per: "person" }] },
+  { id: "aswan-gym", country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 300, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
+    blurb: "Drop-in access for the day to a gym on the Corniche: free weights, machines and cardio, open until late.",
+    includes: ["Gym floor access", "Locker and towel"], meet: "Corniche El Nil, Aswan, first floor reception", coords: "24.0910° N, 32.8870° E",
+    addons: [{ id: "pt", label: "45-min personal trainer session", price: 400, per: "person" }] },
+
+  { id: "sharm-rasmo-snorkel", country: "EG", city: "Sharm El Sheikh", type: "snorkeling", title: "Ras Mohammed reef snorkel", price: 1800, cur: "EGP", hours: 7, level: "Easy", minAge: 6, group: 20, slots: ["08:00"], season: "All year", pop: 99,
+    blurb: "A full boat day with three snorkel stops in Ras Mohammed National Park, including Shark and Yolanda reefs.",
+    includes: ["Boat trip", "Mask, snorkel and fins", "Lunch on board", "Park fees"], meet: "Sharm Old Market marina, pier 4", coords: "27.8603° N, 34.2950° E",
+    addons: [{ id: "wetsuit", label: "Shorty wetsuit", price: 150, per: "person" }, { id: "pickup", label: "Hotel pickup (Naama Bay)", price: 300, per: "booking" }] },
+  { id: "sharm-try-dive", country: "EG", city: "Sharm El Sheikh", type: "diving", title: "Try-dive at Ras Um Sid", price: 2500, cur: "EGP", hours: 3, level: "Easy", minAge: 10, group: 4, slots: ["09:00", "13:00"], season: "All year", pop: 90,
+    blurb: "No certificate needed. A briefing and pool skills session, then one guided shore dive to 6 metres on the Ras Um Sid coral wall with a PADI instructor.",
+    includes: ["Full scuba equipment", "PADI instructor (1 to 2 ratio)", "Pool session", "One shore dive"], meet: "Ras Um Sid dive centre, Hadaba", coords: "27.8490° N, 34.3110° E",
+    addons: [{ id: "second", label: "Second dive", price: 1200, per: "person" }, { id: "photo", label: "Underwater photo pack", price: 500, per: "booking" }] },
+  { id: "sharm-nabq-kayak", country: "EG", city: "Sharm El Sheikh", type: "kayaking", title: "Clear kayak in Nabq Bay", price: 950, cur: "EGP", hours: 2, level: "Easy", minAge: 6, group: 10, slots: ["08:00", "15:30"], season: "All year", pop: 80,
+    blurb: "Paddle a see-through kayak over the shallow reefs and seagrass of Nabq Bay. Look for turtles and rays below you.",
+    includes: ["Clear kayak", "Life jacket", "Guide", "Snorkel stop"], meet: "Nabq Bay public beach, kayak hut", coords: "28.0080° N, 34.4310° E",
+    addons: [{ id: "pickup", label: "Hotel pickup (Sharm)", price: 300, per: "booking" }] },
+  { id: "sharm-desert-sandboard", country: "EG", city: "Sharm El Sheikh", type: "sandboarding", title: "Sinai desert sandboarding", price: 1400, cur: "EGP", hours: 4, level: "Moderate", minAge: 10, group: 14, slots: ["14:30"], season: "Oct – May", pop: 86,
+    blurb: "A 4x4 drive into the Sinai mountains for sandboarding on the dunes, then sunset and Bedouin tea in a desert camp.",
+    includes: ["4x4 transfer", "Sandboard", "Guide", "Bedouin tea"], meet: "Naama Bay, Sultan Qaboos St taxi rank", coords: "27.9130° N, 34.3290° E",
+    addons: [{ id: "dinner", label: "Bedouin dinner and stargazing", price: 500, per: "person" }, { id: "pickup", label: "Hotel pickup (Sharm)", price: 300, per: "booking" }] },
+  { id: "sharm-sinai-hike", country: "EG", city: "Sharm El Sheikh", type: "hiking", title: "Mount Sinai sunrise climb", price: 2200, cur: "EGP", hours: 10, level: "Challenging", minAge: 12, group: 16, slots: ["23:00"], season: "Mar – Nov", pop: 82,
+    blurb: "An overnight trip: drive to St Catherine, climb Mount Sinai (2,285 m) by torchlight with a Bedouin guide, and watch sunrise from the summit before visiting the monastery.",
+    includes: ["Return transfer from Sharm", "Bedouin guide", "Headtorch", "Breakfast box"], meet: "Your hotel lobby (pickup included)", coords: "28.5390° N, 33.9750° E",
+    addons: [{ id: "camel", label: "Camel up the first section", price: 400, per: "person" }, { id: "blanket", label: "Blanket hire for the summit", price: 50, per: "person" }] },
+  { id: "sharm-peace-cycle", country: "EG", city: "Sharm El Sheikh", type: "cycling", title: "Peace Road coastal e-bike", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 12, group: 10, slots: ["07:00", "16:00"], season: "Oct – May", pop: 60,
+    blurb: "Ride the cycle lane along Peace Road from Naama Bay to Soho Square, with a stop at the Sharks Bay viewpoint.",
+    includes: ["E-bike and helmet", "Guide", "Water"], meet: "Naama Bay promenade, Ghazala Gardens entrance", coords: "27.9140° N, 34.3300° E",
+    addons: [] },
+  { id: "sharm-naama-gym", country: "EG", city: "Sharm El Sheikh", type: "gym", title: "Naama Bay gym day pass", price: 450, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 50,
+    blurb: "A day of access to a gym in Naama Bay with free weights, a functional area and an outdoor pool.",
+    includes: ["Gym floor access", "Towel and locker", "Pool"], meet: "Naama Bay, King of Bahrain St, gym reception", coords: "27.9150° N, 34.3260° E",
+    addons: [{ id: "class", label: "Add one group class", price: 150, per: "person" }] },
+];
+
+// Photos from Wikimedia Commons, under the licences shown. "note" marks a photo not taken at the activity's own location.
+const PHOTOS = {"aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-nubian-cycle": {"by": "Warren LeMay", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg"}, "aswan-simeon-camel": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const countryName = c => COUNTRIES.find(x => x.code === c).name;
+const fmt = (n, cur) => {
+  try { return new Intl.NumberFormat("en", { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+  catch { return cur + " " + n; }
+};
+const fmtHours = h => h >= 12 ? "Full day" : (h % 1 ? `${Math.floor(h)}.5 h` : `${h} h`);
+const icon = (type, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${type}"/></svg>`;
+// Photo if there is one, the drawn icon otherwise (also shown if the photo fails to load)
+const art = a => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${PHOTOS[a.id] ? `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" loading="lazy" onerror="this.parentNode.classList.remove('has-photo');this.remove()">` : ""}<span class="tag">${TYPES[a.type].label}</span></div>`;
+const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}, via <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(p.note)})` : ""}</p>` : ""; };
+
+const state = { country: COUNTRIES.find(c => c.live).code, city: "all", type: "all", q: "", sort: "pop" };
+
+function renderChips() {
+  const cRow = $("#country-chips");
+  cRow.insertAdjacentHTML("beforeend", COUNTRIES.map(c => c.live
+    ? `<button class="chip" type="button" data-country="${c.code}" aria-pressed="${c.code === state.country}"><span class="code">${c.code}</span>${esc(c.name)}</button>`
+    : `<button class="chip" type="button" disabled title="${esc(c.name)} is coming soon"><span class="code">${c.code}</span>${esc(c.name)} <span class="soon">Soon</span></button>`).join(""));
+  cRow.addEventListener("click", e => {
+    const b = e.target.closest("[data-country]"); if (!b) return;
+    state.country = b.dataset.country; state.city = "all"; state.type = "all"; renderCityChips(); renderTypeChips(); renderGrid();
+    cRow.querySelectorAll("[data-country]").forEach(x => x.setAttribute("aria-pressed", x === b));
+  });
+  $("#city-chips").addEventListener("click", e => {
+    const b = e.target.closest("[data-city]"); if (!b) return;
+    state.city = b.dataset.city; state.type = "all"; renderCityChips(); renderTypeChips(); renderGrid();
+  });
+  $("#type-chips").addEventListener("click", e => {
+    const b = e.target.closest("[data-type]"); if (!b) return;
+    state.type = b.dataset.type; renderTypeChips(); renderGrid();
+  });
+  renderCityChips();
+  renderTypeChips();
+}
+
+function renderCityChips() {
+  const inCountry = ACTIVITIES.filter(a => a.country === state.country);
+  const cities = [...new Set(inCountry.filter(isOpen).map(a => a.city))];
+  const soon = [...new Set(inCountry.filter(a => !isOpen(a)).map(a => a.city))];
+  const row = $("#city-chips");
+  row.querySelectorAll(".chip").forEach(x => x.remove());
+  row.insertAdjacentHTML("beforeend", ["all", ...cities].map(c =>
+    `<button class="chip" type="button" data-city="${esc(c)}" aria-pressed="${c === state.city}">${c === "all" ? "All cities" : esc(c)}</button>`).join("") +
+    soon.map(c => `<button class="chip" type="button" disabled title="${esc(c)} is coming soon">${esc(c)} <span class="soon">Soon</span></button>`).join(""));
+}
+
+// Only show activity types that exist in the selected country and city
+function renderTypeChips() {
+  const pool = ACTIVITIES.filter(a => isOpen(a) && a.country === state.country && (state.city === "all" || a.city === state.city));
+  const types = Object.keys(TYPES).filter(t => pool.some(a => a.type === t));
+  const row = $("#type-chips");
+  row.querySelectorAll(".chip").forEach(x => x.remove());
+  row.insertAdjacentHTML("beforeend", ["all", ...types].map(t =>
+    `<button class="chip" type="button" data-type="${t}" aria-pressed="${t === state.type}">${t === "all" ? "Everything" : TYPES[t].label}</button>`).join(""));
+}
+
+function renderGrid() {
+  const q = state.q.trim().toLowerCase();
+  let list = ACTIVITIES.filter(a =>
+    isOpen(a) && a.country === state.country &&
+    (state.city === "all" || a.city === state.city) &&
+    (state.type === "all" || a.type === state.type) &&
+    (!q || [a.title, a.city, countryName(a.country), TYPES[a.type].label].join(" ").toLowerCase().includes(q)));
+  const sorters = { pop: (a, b) => b.pop - a.pop, dur: (a, b) => a.hours - b.hours, lvl: (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || b.pop - a.pop };
+  list.sort(sorters[state.sort]);
+  $("#count").textContent = `${list.length} ${list.length === 1 ? "activity" : "activities"}`;
+  $("#grid").innerHTML = list.length ? list.map(a => `
+    <a class="card" href="#book-${a.id}" data-open="${a.id}">
+      ${art(a)}
+      <div class="card-body">
+        <h3>${esc(a.title)}</h3>
+        <div class="place">${esc(a.city)}, ${countryName(a.country)}</div>
+        <div class="facts">
+          <span class="fact">${fmtHours(a.hours)}</span>
+          <span class="fact lvl-${a.level}">${a.level}</span>
+          <span class="fact">Age ${a.minAge}+</span>
+        </div>
+      </div>
+      <div class="card-foot">
+        <div class="price"><small>From, per person</small><b>${fmt(a.price, a.cur)}</b></div>
+        <span class="btn">Book</span>
+      </div>
+    </a>`).join("") :
+    `<div class="empty">No activities match those filters.<br><button class="btn" type="button" id="reset">Clear filters</button></div>`;
+  const r = $("#reset");
+  if (r) r.onclick = () => { state.city = "all"; state.type = "all"; state.q = ""; $("#q").value = "";
+    renderCityChips(); renderTypeChips(); renderGrid(); };
+}
+
+/* ---------- Booking ---------- */
+function isoDate(d) { return d.toISOString().slice(0, 10); }
+
+function renderBooking(a) {
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
+  const max = new Date(); max.setMonth(max.getMonth() + 6);
+  $("#book-layout").innerHTML = `
+    <article class="detail">
+      ${art(a)}
+      ${credit(a)}
+      <div style="display:grid;gap:10px">
+        <div class="place">${esc(a.city)}, ${countryName(a.country)}</div>
+        <h1>${esc(a.title)}</h1>
+        <p class="lead">${esc(a.blurb)}</p>
+      </div>
+      <dl class="spec">
+        <div><dt>Duration</dt><dd>${fmtHours(a.hours)}</dd></div>
+        <div><dt>Level</dt><dd class="lvl-${a.level}">${a.level}</dd></div>
+        <div><dt>Minimum age</dt><dd>${a.minAge} years</dd></div>
+        <div><dt>Group size</dt><dd>Up to ${a.group}</dd></div>
+        <div><dt>Best season</dt><dd>${a.season}</dd></div>
+      </dl>
+      <section class="block"><h2>What's included</h2><ul>${a.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>
+      <section class="block"><h2>Meeting point</h2>
+        <div class="meet"><strong style="display:flex;gap:6px;align-items:center"><svg width="18" height="18" aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.meet)}</strong><span class="mono">${a.coords}</span><span style="color:var(--muted);font-size:14px">Please arrive 15 minutes before your start time.</span></div>
+      </section>
+      <section class="block"><h2>Cancellation</h2><p style="margin:0;max-width:62ch">Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.</p></section>
+    </article>
+
+    <aside class="panel" id="panel">
+      <form id="book-form" novalidate>
+        <div style="display:grid;gap:18px">
+          <div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>per person</span></div>
+
+          <div class="field" id="f-date">
+            <label class="lbl" for="date">Date</label>
+            <input id="date" type="date" min="${isoDate(tomorrow)}" max="${isoDate(max)}" value="${isoDate(tomorrow)}" required>
+            <span class="err" id="e-date"></span>
+          </div>
+
+          <fieldset>
+            <legend>Start time</legend>
+            <div class="slots">${a.slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("")}</div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Participants</legend>
+            <div class="stepper">
+              <span>People <span style="color:var(--muted);font-size:13px">(age ${a.minAge}+, max ${a.group})</span></span>
+              <div class="ctrl">
+                <button type="button" id="minus" aria-label="Remove a person">−</button>
+                <output id="people" aria-live="polite">2</output>
+                <button type="button" id="plus" aria-label="Add a person">+</button>
+              </div>
+            </div>
+          </fieldset>
+
+          ${a.addons.length ? `<fieldset><legend>Add-ons</legend>${a.addons.map(o => `
+            <label class="addon" for="ad-${o.id}"><input type="checkbox" id="ad-${o.id}" value="${o.id}">
+              <span class="a-txt">${esc(o.label)}</span>
+              <span class="a-price">+${fmt(o.price, a.cur)} ${o.per === "person" ? "/ person" : "/ booking"}</span></label>`).join("")}</fieldset>` : ""}
+
+          <fieldset>
+            <legend>Your details</legend>
+            <div class="field" id="f-name"><label for="name" class="sr">Full name</label><input id="name" autocomplete="name" placeholder="As on your ID" required><span class="err" id="e-name"></span></div>
+            <div class="two">
+              <div class="field" id="f-email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="err" id="e-email"></span></div>
+              <div class="field" id="f-phone"><label for="phone">WhatsApp / phone</label><input id="phone" type="tel" autocomplete="tel" placeholder="+44 7700 900123" required><span class="err" id="e-phone"></span></div>
+            </div>
+            <div class="field"><label for="notes">Notes for the guide (optional)</label><textarea id="notes" rows="2" placeholder="Hotel name, dietary needs, swimming ability…"></textarea></div>
+          </fieldset>
+
+          <div class="summary" id="summary"></div>
+          <button class="btn wide" type="submit">Confirm booking</button>
+          <p class="fine">You won't be charged yet. Pay the operator on the day.</p>
+        </div>
+      </form>
+    </aside>`;
+
+  let people = 2;
+  const form = $("#book-form");
+  const update = () => {
+    $("#people").textContent = people;
+    $("#minus").disabled = people <= 1;
+    $("#plus").disabled = people >= a.group;
+    const chosen = a.addons.filter(o => $("#ad-" + o.id).checked);
+    const base = a.price * people;
+    const rows = [`<div class="row"><span>${fmt(a.price, a.cur)} × ${people} ${people === 1 ? "person" : "people"}</span><span>${fmt(base, a.cur)}</span></div>`];
+    let total = base;
+    chosen.forEach(o => { const c = o.per === "person" ? o.price * people : o.price; total += c;
+      rows.push(`<div class="row"><span>${esc(o.label)}</span><span>${fmt(c, a.cur)}</span></div>`); });
+    rows.push(`<div class="row total"><span>Total</span><span>${fmt(total, a.cur)}</span></div>`);
+    $("#summary").innerHTML = rows.join("");
+    return { total, chosen };
+  };
+  $("#minus").onclick = () => { if (people > 1) { people--; update(); } };
+  $("#plus").onclick = () => { if (people < a.group) { people++; update(); } };
+  form.addEventListener("change", update);
+  // The "Full name" label is visually the legend's job; keep it readable for screen readers only
+  $("#f-name label").style.cssText = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)";
+  document.querySelectorAll(".two label, .field label[for=notes]").forEach(l => { l.style.fontSize = "13px"; l.style.color = "var(--muted)"; });
+  update();
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const checks = [
+      ["date", v => v && v >= $("#date").min && v <= $("#date").max, "Choose a date between tomorrow and six months from now."],
+      ["name", v => v.trim().length >= 2, "Enter the lead traveller's full name."],
+      ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter an email address like name@example.com."],
+      ["phone", v => v.replace(/\D/g, "").length >= 7, "Enter a phone number with country code so the guide can reach you."],
+    ];
+    let firstBad = null;
+    checks.forEach(([id, ok, msg]) => {
+      const good = ok($("#" + id).value);
+      $("#f-" + id).classList.toggle("invalid", !good);
+      $("#e-" + id).textContent = good ? "" : msg;
+      if (!good && !firstBad) firstBad = $("#" + id);
+    });
+    if (firstBad) { firstBad.focus(); return; }
+
+    const { total, chosen } = update();
+    const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
+    const date = new Date($("#date").value + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    const slot = form.querySelector("input[name=slot]:checked").value;
+    $("#panel").innerHTML = `
+      <div class="confirm">
+        <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+        <h2>You're booked, ${esc($("#name").value.trim().split(" ")[0])}.</h2>
+        <span class="ref" aria-label="Booking reference">${ref}</span>
+        <div class="summary" style="border-top:0;padding-top:0">
+          <div class="row"><span>Activity</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
+          <div class="row"><span>Date</span><span>${date}</span></div>
+          <div class="row"><span>Start time</span><span>${slot}</span></div>
+          <div class="row"><span>People</span><span>${people}</span></div>
+          ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
+          <div class="row total"><span>Pay on the day</span><span>${fmt(total, a.cur)}</span></div>
+        </div>
+        <p style="margin:0;color:var(--muted)">Show this reference at <strong style="color:var(--ink)">${esc(a.meet)}</strong> 15 minutes before ${slot}.</p>
+        <button class="btn wide" type="button" data-home>Find another activity</button>
+      </div>`;
+    $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  });
+}
+
+/* ---------- Navigation: switch views in the page (the artifact viewer doesn't pass hash changes through) ---------- */
+function show(id) {
+  const a = id && ACTIVITIES.find(x => x.id === id && isOpen(x));
+  $("#view-list").hidden = !!a;
+  $("#view-book").hidden = !a;
+  if (a) { renderBooking(a); document.title = a.title + " · Kjoser"; }
+  else document.title = "Kjoser Activities";
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const open = e.target.closest("[data-open]");
+  const home = e.target.closest("[data-home]");
+  if (open) { e.preventDefault(); show(open.dataset.open); }
+  else if (home) { e.preventDefault(); show(null); }
+});
+$("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
+$("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
+
+renderChips();
+renderGrid();
+// A shared link ending in #book-<id> still opens that activity directly
+show(location.hash.startsWith("#book-") ? location.hash.slice(6) : null);
+</script>
+
+</body></html>

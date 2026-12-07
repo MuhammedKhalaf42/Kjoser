@@ -1,0 +1,41 @@
+# Kjoser
+
+A website where tourists browse and book adventure activities in Egypt: kayaking on the Nile, dune sandboarding, camel rides, cycling, diving and more.
+
+- **Live now:** Aswan (6 activities)
+- **Coming soon:** Sharm El Sheikh (7 activities; listed in the code but hidden)
+
+It is a single page, `index.html`, with no build step. Open it in a browser, or serve the folder with any static host (for example GitHub Pages).
+
+## Status: prototype
+
+- Prices, meeting points, coordinates and operator details are sample data.
+- Bookings are not stored and no payment is taken; the footer says so.
+
+## Editing
+
+All content lives in the script at the bottom of `index.html`:
+
+- `ACTIVITIES`: the catalogue. Each activity's photo is `photos/<id>.jpg`, credited in `PHOTOS`.
+- `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
+- `COUNTRIES`: add a country with `live: true` and give it activities.
+
+## Photo credits
+
+All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
+
+| File | Photographer | Licence | Source |
+|---|---|---|---|
+| `photos/aswan-elephantine-kayak.jpg` | Hananelmahmoudy123 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg) |
+| `photos/aswan-cataract-kayak.jpg` | David Broad | CC BY 3.0 | [source](https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg) |
+| `photos/aswan-westbank-sandboard.jpg` | Gildas Guionnet | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg) |
+| `photos/aswan-nubian-cycle.jpg` | Warren LeMay from Chicago, IL, United States | CC0 | [source](https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg) |
+| `photos/aswan-simeon-camel.jpg` | Vyacheslav Argenberg | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg) |
+| `photos/aswan-gym.jpg` | Nenad Stojkovic | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg) |
+| `photos/sharm-rasmo-snorkel.jpg` | Fanny S Forsdik | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg) |
+| `photos/sharm-try-dive.jpg` | Derek Keats from Johannesburg, South Africa | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg) |
+| `photos/sharm-nabq-kayak.jpg` | Hatem Moushir | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg) |
+| `photos/sharm-desert-sandboard.jpg` | Diego Delso | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG) |
+| `photos/sharm-sinai-hike.jpg` | Sara Nabih | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg) |
+| `photos/sharm-peace-cycle.jpg` | Marc Ryckaert | CC BY 3.0 | [source](https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg) |
+| `photos/sharm-naama-gym.jpg` | R. Henrik Nilsson | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg) |
