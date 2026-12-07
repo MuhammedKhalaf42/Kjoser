@@ -20,6 +20,23 @@ All content lives in the script at the bottom of `index.html`:
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
+## Design system
+
+The look follows the Kjoser design system (brand v2): cyan `#00cee1` and yellow `#ffc300` on grey `#ededed`, teal `#5eb5b7` for bands, Tarotheque for headings, Langita for the wordmark and tagline, Figtree for text and IBM Plex Mono for numbers.
+
+- Colours, fonts, spacing and radii are CSS custom properties at the top of the `<style>` in `index.html`. Their names match the design system's tokens; change a colour there, not in individual rules.
+- Cyan (`--accent`) is a fill with dark text on it; for cyan text, links and focus rings use `--accent-text`. Yellow text uses `--sun-text`.
+- Brand files: `assets/kjoser-mark.svg` (also the favicon) and `assets/kjoser-app-icon.svg`.
+
+## Fonts
+
+| File | Font | Licence |
+|---|---|---|
+| `fonts/Tarotheque.otf` | Tarotheque v1 | Not stated in the file: confirm before launch |
+| `fonts/Langita-PersonalUse.otf` | Langita (personal-use edition) | **Personal use only.** Buy the commercial licence from the designer (behance.com/mhdafifersya) before the site goes public, or remove the file and set `--font-brand` to Tarotheque |
+
+Figtree and IBM Plex Mono load from Google Fonts (SIL Open Font License).
+
 ## Photo credits
 
 All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
