@@ -20,6 +20,16 @@ All content lives in the script at the bottom of `index.html`:
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
+## Tests
+
+Browser tests (Playwright) check the filters, the booking flow and the mobile "Book now" bar on a desktop and a phone screen. The site itself needs no install; this is only for the tests:
+
+```sh
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Photo credits
 
 All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
