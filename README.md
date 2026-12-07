@@ -39,6 +39,14 @@ The look follows the Kjoser design system (brand v2): cyan `#00cee1` and yellow 
 
 Figtree and IBM Plex Mono load from Google Fonts (SIL Open Font License).
 
+## Languages
+
+The site works in English, Spanish and Chinese (Simplified). The EN / ES / 中文 switch in the top bar sets the language; the choice is saved in the browser, and on a first visit the site follows the browser's language.
+
+- All interface text lives in the `STR` object in `index.html`, one block per language. Add a key to all three blocks.
+- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The six Aswan activities are translated; anything missing falls back to English.
+- Spanish headings use Fraunces, because Tarotheque's accented letters don't render well. Chinese uses Noto Serif SC for headings and Noto Sans SC for body text, because the brand fonts have no Chinese characters.
+
 ## Photo credits
 
 All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
