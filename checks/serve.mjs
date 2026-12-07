@@ -1,0 +1,18 @@
+// Tiny static file server for the tests (the site has no build step).
+import http from "node:http";
+import fs from "node:fs";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..");
+const PORT = Number(process.env.PORT || 4173);
+const TYPES = { ".html": "text/html; charset=utf-8", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".css": "text/css", ".js": "text/javascript" };
+
+http.createServer((req, res) => {
+  const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
+  const file = path.join(ROOT, url === "/" ? "index.html" : url);
+  if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403).end(); return; }
+  fs.readFile(file, (err, body) => {
+    if (err) { res.writeHead(404).end("Not found"); return; }
+    res.writeHead(200, { "content-type": TYPES[path.extname(file)] || "application/octet-stream" }).end(body);
+  });
+}).listen(PORT, "127.0.0.1");

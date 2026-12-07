@@ -1,0 +1,13 @@
+{
+  "name": "kjoser",
+  "private": true,
+  "description": "Kjoser activity booking site. The site itself is plain files; this is only for the browser tests.",
+  "scripts": {
+    "test": "playwright test",
+    "todo": "playwright test -c checks/playwright.config.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.2"
+  }
+}
