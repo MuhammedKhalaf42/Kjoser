@@ -20,6 +20,33 @@ All content lives in the script at the bottom of `index.html`:
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
+## Design system
+
+The look follows the Kjoser design system (brand v2): cyan `#00cee1` and yellow `#ffc300` on grey `#ededed`, teal `#5eb5b7` for bands, Tarotheque for headings, Langita for the wordmark and tagline, Figtree for text and IBM Plex Mono for numbers.
+
+- Colours, fonts, spacing and radii are CSS custom properties at the top of the `<style>` in `index.html`. Their names match the design system's tokens; change a colour there, not in individual rules.
+- Cyan (`--accent`) is a fill with dark text on it; for cyan text, links and focus rings use `--accent-text`. Yellow text uses `--sun-text`.
+- Brand files: `assets/kjoser-mark.svg` (also the favicon) and `assets/kjoser-app-icon.svg`.
+- Hieroglyph frieze: a decorative strip under the header and above the footer, set in Noto Sans Egyptian Hieroglyphs (Google Fonts, SIL OFL). It uses nature signs only (sun, star, water, desert hills, boat), never gods or people, and is hidden from screen readers.
+- Page loader: a square panel (`#loader`) shows on first load and while switching between the list and an activity, until the top photos are in (at least 0.35 s, at most 2 s).
+
+## Fonts
+
+| File | Font | Licence |
+|---|---|---|
+| `fonts/Tarotheque.otf` | Tarotheque v1 | Not stated in the file: confirm before launch |
+| `fonts/Langita-PersonalUse.otf` | Langita (personal-use edition) | **Personal use only.** Buy the commercial licence from the designer (behance.com/mhdafifersya) before the site goes public, or remove the file and set `--font-brand` to Tarotheque |
+
+Figtree and IBM Plex Mono load from Google Fonts (SIL Open Font License).
+
+## Languages
+
+The site works in English, Spanish and Chinese (Simplified). The EN / ES / 中文 switch in the top bar sets the language; the choice is saved in the browser, and on a first visit the site follows the browser's language.
+
+- All interface text lives in the `STR` object in `index.html`, one block per language. Add a key to all three blocks.
+- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The six Aswan activities are translated; anything missing falls back to English.
+- Spanish headings use Fraunces, because Tarotheque's accented letters don't render well. Chinese uses Noto Serif SC for headings and Noto Sans SC for body text, because the brand fonts have no Chinese characters.
+
 ## Tests
 
 Browser tests (Playwright) check the filters, the booking flow and the mobile "Book now" bar on a desktop and a phone screen. The site itself needs no install; this is only for the tests:

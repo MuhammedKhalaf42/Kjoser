@@ -3,55 +3,80 @@
 <title>Kjoser Activities</title>
 <meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
 <meta name="claude:viewport-fit-sides" content="cover">
+<link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
 <style>
 /* Layout: filter rail on top, card grid of activities; booking view = details column + sticky booking panel */
+@font-face { font-family: "Tarotheque v1"; src: url("fonts/Tarotheque.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+/* Tokens: Kjoser design system, brand v2 (names match the design system's tokens.json) */
 :root {
-  --bg: #F2F6F7;
-  --surface: #FFFFFF;
-  --ink: #0E2A33;
-  --muted: #557079;
-  --line: #D4DFE2;
-  --accent: #0B6E8A;
-  --accent-ink: #FFFFFF;
-  --accent-soft: #DCEEF3;
-  --sun: #E9A21F;
-  --ok: #1E7F4F;
-  --err: #B3261E;
-  --art-water: #BFE3EC;
-  --art-water-2: #7FC4D6;
-  --art-sand: #F2DDB0;
-  --art-sand-2: #E0B96C;
-  --art-land: #CFE3C8;
-  --art-land-2: #8DB884;
-  --art-gym: #D9DEE8;
-  --art-gym-2: #A5AFC4;
-  --art-ink: #0E2A33;
-  --font-display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+  --brand-1: #00cee1;
+  --brand-101: #ffc300;
+  --back-2: #ededed;
+  --back-102: #5eb5b7;
+  --bg: var(--back-2);
+  --surface: #ffffff;
+  --ink: #0e2a33;
+  --muted: #4f6168;
+  --line: #d4dfe2;
+  --control-border: #7a8b91;
+  --accent: var(--brand-1);
+  --accent-ink: #0e2a33;
+  --accent-text: #00707b;
+  --accent-soft: #d6f6f9;
+  --band: var(--back-102);
+  --sun: var(--brand-101);
+  --sun-text: #8a6200;
+  --ok: #1a7346;
+  --err: #b3261e;
+  --art-water: #c4f1f5;
+  --art-water-2: var(--back-102);
+  --art-sand: #f2ddb0;
+  --art-sand-2: #e0b96c;
+  --art-land: #cfe3c8;
+  --art-land-2: #8db884;
+  --art-gym: #d9dee8;
+  --art-gym-2: #a5afc4;
+  --art-ink: #0e2a33;
+  --skeleton: #dfe3e4;
+  --scrim: rgba(14, 42, 51, 0.45);
+  --font-display: "Tarotheque v1", Georgia, serif;
+  --font-brand: "Langita Personal Used", "Tarotheque v1", Georgia, serif;
   --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --r: 10px;
+  --font-glyph: "Noto Sans Egyptian Hieroglyphs", serif;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-28: 28px;
+  --space-40: 40px;
+  --space-56: 56px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-slot: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+  --radius-round: 50%;
+  --r: var(--radius-md);
 }
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0A1A20; --surface: #11252D; --ink: #E4EFF1; --muted: #8DA8AF; --line: #21404A;
-    --accent: #45B6D2; --accent-ink: #052129; --accent-soft: #143845; --sun: #F2B33D;
-    --ok: #5CC98F; --err: #F2867E;
-    --art-water: #123E4B; --art-water-2: #1C6478; --art-sand: #3D3220; --art-sand-2: #7A5E2C;
-    --art-land: #1E3A23; --art-land-2: #3F6E45; --art-gym: #222B3B; --art-gym-2: #44506A; --art-ink: #E4EFF1;
-    color-scheme: dark;
-  }
+  :root:not([data-theme="light"]) { --brand-1: #00cee1; --brand-101: #ffc300; --back-2: #121516; --back-102: #1f4f50; --surface: #1b2022; --ink: #e4eff1; --muted: #8da8af; --line: #2a3236; --control-border: #6a7e84; --accent-ink: #0e2a33; --accent-text: var(--brand-1); --accent-soft: #10393d; --sun-text: var(--brand-101); --ok: #5cc98f; --err: #f2867e; --art-water: #123e4b; --art-sand: #3d3220; --art-sand-2: #7a5e2c; --art-land: #1e3a23; --art-land-2: #3f6e45; --art-gym: #222b3b; --art-gym-2: #44506a; --art-ink: #e4eff1; --skeleton: #252b2e; --scrim: rgba(0, 0, 0, 0.6); color-scheme: dark; }
 }
-:root[data-theme="dark"] {
-  --bg: #0A1A20; --surface: #11252D; --ink: #E4EFF1; --muted: #8DA8AF; --line: #21404A;
-  --accent: #45B6D2; --accent-ink: #052129; --accent-soft: #143845; --sun: #F2B33D;
-  --ok: #5CC98F; --err: #F2867E;
-  --art-water: #123E4B; --art-water-2: #1C6478; --art-sand: #3D3220; --art-sand-2: #7A5E2C;
-  --art-land: #1E3A23; --art-land-2: #3F6E45; --art-gym: #222B3B; --art-gym-2: #44506A; --art-ink: #E4EFF1;
-  color-scheme: dark;
-}
+:root[data-theme="dark"] { --brand-1: #00cee1; --brand-101: #ffc300; --back-2: #121516; --back-102: #1f4f50; --surface: #1b2022; --ink: #e4eff1; --muted: #8da8af; --line: #2a3236; --control-border: #6a7e84; --accent-ink: #0e2a33; --accent-text: var(--brand-1); --accent-soft: #10393d; --sun-text: var(--brand-101); --ok: #5cc98f; --err: #f2867e; --art-water: #123e4b; --art-sand: #3d3220; --art-sand-2: #7a5e2c; --art-land: #1e3a23; --art-land-2: #3f6e45; --art-gym: #222b3b; --art-gym-2: #44506a; --art-ink: #e4eff1; --skeleton: #252b2e; --scrim: rgba(0, 0, 0, 0.6); color-scheme: dark; }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 .panel:focus { outline: none; }
@@ -66,7 +91,7 @@ body {
 }
 h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; }
 button, input, select, textarea { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 
 /* Header */
@@ -74,12 +99,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
-.brand-name { font-family: var(--font-display); font-weight: 800; font-stretch: 115%; font-size: 20px; letter-spacing: -0.01em; }
+.brand-name { font-family: var(--font-brand); font-weight: 400; font-size: 28px; line-height: 1; }
 .top-note { color: var(--muted); font-size: 13px; }
 
 /* Intro */
 .intro { padding-block: 40px 24px; display: grid; gap: 10px; }
-.intro h1 { font-size: clamp(30px, 5vw, 52px); font-weight: 850; font-stretch: 120%; line-height: 1.02; letter-spacing: -0.02em; max-width: 16ch; }
+.intro h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 400; line-height: 1.05; max-width: 16ch; }
 .intro p { color: var(--muted); max-width: 58ch; margin: 0; font-size: 16px; }
 
 /* Filters */
@@ -90,10 +115,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
   padding: 8px 15px; min-height: 44px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex; gap: 6px; align-items: center; white-space: nowrap;
 }
-.chip:hover { border-color: var(--accent); }
+.chip:hover { border-color: var(--accent-text); }
 .chip[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip:disabled { cursor: default; border-style: dashed; color: var(--muted); background: transparent; }
-.chip:disabled:hover { border-color: var(--line); }
+.chip:disabled:hover { border-color: var(--control-border); }
 .soon { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: var(--accent-soft); color: var(--ink); border-radius: 4px; padding: 1px 5px; }
 .chip .code { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; }
 .where { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 14px; }
@@ -102,7 +127,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
 .search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 0 12px; }
 .search input { border: 0; background: transparent; padding: 10px 0; width: 100%; outline: none; }
-.search:focus-within { border-color: var(--accent); }
+.search:focus-within { border-color: var(--accent-text); }
 .toolbar select { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 10px 12px; }
 .count { color: var(--muted); font-size: 14px; }
 
@@ -112,7 +137,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
   display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s;
 }
-.card:hover { transform: translateY(-2px); border-color: var(--accent); }
+.card:hover { transform: translateY(-2px); border-color: var(--accent-text); }
 .art { position: relative; height: 128px; display: grid; place-items: center; color: var(--art-ink); overflow: hidden; }
 .art svg.icon { width: 56px; height: 56px; position: relative; z-index: 1; }
 .art::after { content: ""; position: absolute; inset: auto -10% -40% -10%; height: 80%; border-radius: 50%; background: var(--art-2); }
@@ -129,12 +154,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .credit a { color: inherit; }
 .art .tag { position: absolute; top: 10px; left: 10px; z-index: 2; background: var(--surface); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; padding: 3px 8px; border-radius: 6px; }
 .card-body { padding: 14px 16px 16px; display: grid; gap: 8px; flex: 1; align-content: start; }
-.card h3 { font-size: 18px; font-weight: 700; font-stretch: 100%; line-height: 1.2; }
+.card h3 { font-size: 20px; font-weight: 400; line-height: 1.2; }
 .place { color: var(--muted); font-size: 14px; }
 .facts { display: flex; flex-wrap: wrap; gap: 6px; }
 .fact { font-size: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 8px; }
 .lvl-Easy { color: var(--ok); }
-.lvl-Moderate { color: var(--sun); }
+.lvl-Moderate { color: var(--sun-text); }
 .lvl-Challenging { color: var(--err); }
 .card-foot { display: flex; align-items: end; justify-content: space-between; gap: 8px; padding: 0 16px 16px; }
 .price small { display: block; color: var(--muted); font-size: 12px; }
@@ -143,24 +168,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
   border: 0; border-radius: var(--r); background: var(--accent); color: var(--accent-ink);
   padding: 9px 16px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
 }
-.btn:hover { filter: brightness(1.08); }
+.btn:hover { filter: brightness(0.94); }
 .btn.wide { width: 100%; padding: 13px; font-size: 16px; }
 .empty { grid-column: 1 / -1; text-align: center; padding: 48px 16px; color: var(--muted); border: 1px dashed var(--line); border-radius: 14px; }
 .empty button { margin-top: 10px; }
 
 /* Booking view */
-.back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent); background: none; border: 0; padding: 20px 0 12px; cursor: pointer; font-weight: 600; }
+.back { display: inline-flex; gap: 6px; align-items: center; color: var(--accent-text); background: none; border: 0; padding: 20px 0 12px; cursor: pointer; font-weight: 600; }
 .book-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 28px; align-items: start; padding-bottom: 56px; }
 .detail { display: grid; gap: 22px; min-width: 0; }
 .detail .art { height: clamp(220px, 34vw, 340px); border-radius: 14px; }
 .detail .art svg.icon { width: 88px; height: 88px; }
-.detail h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 850; font-stretch: 112%; line-height: 1.05; letter-spacing: -0.015em; }
+.detail h1 { font-size: clamp(28px, 4vw, 42px); font-weight: 400; line-height: 1.08; }
 .detail .lead { font-size: 17px; max-width: 62ch; margin: 0; }
 .spec { display: flex; flex-wrap: wrap; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
 .spec div { flex: 1 1 130px; background: var(--surface); padding: 12px 14px; }
 .spec dt { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
 .spec dd { margin: 2px 0 0; font-weight: 600; }
-.block h2 { font-size: 17px; font-weight: 700; font-stretch: 100%; margin-bottom: 8px; }
+.block h2 { font-size: 17px; font-weight: 400; margin-bottom: 8px; }
 .block ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .meet { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 4px; }
 .meet .mono { color: var(--muted); font-size: 13px; }
@@ -176,21 +201,21 @@ legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09e
 .field input, .field textarea {
   border: 1px solid var(--line); border-radius: var(--r); background: var(--bg); padding: 10px 12px; width: 100%;
 }
-.field input:focus, .field textarea:focus { border-color: var(--accent); outline: none; }
+.field input:focus, .field textarea:focus { border-color: var(--accent-text); outline: none; }
 .field.invalid input { border-color: var(--err); }
 .err { color: var(--err); font-size: 13px; min-height: 0; }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; }
 .slot input { position: absolute; opacity: 0; pointer-events: none; }
 .slot span { display: inline-flex; align-items: center; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; padding: 0 16px; cursor: pointer; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; background: var(--bg); }
 .slot input:checked + span { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.slot input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.slot input:focus-visible + span { outline: 2px solid var(--accent-text); outline-offset: 2px; }
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: var(--r); padding: 6px 6px 6px 12px; background: var(--bg); }
 .stepper .ctrl { display: flex; align-items: center; gap: 10px; }
 .stepper button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 18px; line-height: 1; }
 .stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
 .stepper output { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; font-size: 17px; }
 .addon { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; background: var(--bg); }
-.addon input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent); }
+.addon input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent-text); }
 .addon .a-txt { flex: 1; }
 .addon .a-price { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -202,11 +227,45 @@ legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09e
 
 .confirm { display: grid; gap: 14px; text-align: left; }
 .confirm .tick { width: 48px; height: 48px; border-radius: 50%; background: var(--ok); color: var(--surface); display: grid; place-items: center; }
-.confirm h2 { font-size: 24px; font-weight: 800; font-stretch: 110%; }
+.confirm h2 { font-size: 26px; font-weight: 400; }
 .ref { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.08em; background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; justify-self: start; }
 
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 footer .wrap { padding-block: 20px; }
+
+/* Brand v2 (from the design system): clickable things get a 3:1 border; the hero tagline */
+.brand-mark { color: var(--accent-ink); }
+.chip, .search, .toolbar select, .field input, .field textarea, .slot span, .stepper, .stepper button, .addon { border-color: var(--control-border); }
+.intro .tagline { font-family: var(--font-brand); font-size: 22px; line-height: 1.2; color: var(--accent-text); }
+
+/* Hieroglyph frieze: decoration only (nature signs: sun, star, water, desert hills, boat), hidden from screen readers */
+.frieze { font-family: var(--font-glyph); font-size: 20px; line-height: 1; color: var(--accent-text); opacity: 0.55; white-space: nowrap; overflow: hidden; letter-spacing: 0.6em; padding-block: 8px; user-select: none; text-align: center; }
+.frieze.top-frieze { background: var(--surface); border-bottom: 1px solid var(--line); }
+.frieze.foot-frieze { border-top: 1px solid var(--line); }
+
+/* Languages: Tarotheque and Langita have no Chinese, and Tarotheque's Spanish accents are malformed, so those languages swap faces */
+:root[lang="es"] { --font-display: "Fraunces", "Tarotheque v1", Georgia, serif; }
+:root[lang="es"] h1, :root[lang="es"] h2, :root[lang="es"] h3 { font-weight: 500; letter-spacing: -0.01em; }
+:root[lang="zh"] { --font-display: "Noto Serif SC", "Songti SC", serif; --font-brand: "Langita Personal Used", "Noto Serif SC", serif; --font-body: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+:root[lang="zh"] h1, :root[lang="zh"] h2, :root[lang="zh"] h3 { font-weight: 500; }
+.lang-switch { display: inline-flex; border: 1px solid var(--control-border); border-radius: 999px; padding: 2px; background: var(--surface); }
+.lang-switch button { border: 0; background: none; border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--muted); }
+.lang-switch button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.top-end { display: flex; align-items: center; gap: 14px; }
+
+/* Page loader: a square panel shown on first load and while switching views */
+.loader { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; transition: opacity .2s, visibility .2s; }
+.loader::before { content: ""; position: absolute; inset: 0; background: var(--bg); opacity: 0.8; }
+.loader[hidden] { display: grid !important; opacity: 0; visibility: hidden; pointer-events: none; }
+.loader-box { position: relative; width: 136px; height: 136px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); display: grid; place-items: center; align-content: center; gap: 12px; }
+.loader-ring { position: relative; width: 60px; height: 60px; display: grid; place-items: center; }
+.loader-ring::before, .loader-ring::after { content: ""; position: absolute; inset: 0; border-radius: 6px; border: 4px solid transparent; }
+.loader-ring::before { border-color: var(--sun); border-top-color: var(--accent); border-right-color: var(--accent); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite; }
+.loader-ring::after { inset: 10px; border-width: 3px; border-color: var(--accent); border-bottom-color: var(--sun); border-left-color: var(--sun); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite reverse; }
+.loader-ring .brand-mark { width: 22px; height: 22px; border-radius: 4px; }
+.loader-ring .brand-mark svg { width: 14px; height: 14px; }
+.loader-label { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+@keyframes loader-spin { to { transform: rotate(1turn); } }
 
 .mbar { display: none; }
 @media (max-width: 860px) {
@@ -235,7 +294,7 @@ footer .wrap { padding-block: 20px; }
   .two { grid-template-columns: 1fr; }
   .top-note { display: none; }
 }
-@media (prefers-reduced-motion: reduce) { .card, .art img.photo, .mbar { transition: none; } .card:hover, .card:hover .art img.photo { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .loader, .card, .art img.photo, .mbar { transition: none; } .card:hover, .card:hover .art img.photo { transform: none; } }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -254,38 +313,50 @@ footer .wrap { padding-block: 20px; }
   </defs>
 </svg>
 
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-box">
+    <span class="loader-ring"><span class="brand-mark"><svg width="20" height="20"><use href="#i-desert"/></svg></span></span>
+    <span class="loader-label" data-i18n="loading">Loading</span>
+  </div>
+</div>
+
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#" id="home-link" data-home>
       <span class="brand-mark"><svg width="18" height="18"><use href="#i-desert"/></svg></span>
       <span class="brand-name">Kjoser</span>
     </a>
-    <span class="top-note">Local guides · Free cancellation up to 24h before</span>
+    <div class="top-end">
+      <span class="top-note" data-i18n="topNote">Local guides · Free cancellation up to 24h before</span>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"></div>
+    </div>
   </div>
 </header>
+<div class="frieze top-frieze" aria-hidden="true">𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛</div>
 
 <main id="view-list">
   <section class="wrap intro">
-    <h1>Find something to do on your trip.</h1>
-    <p>Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.</p>
+    <span class="tagline" data-i18n="tagline">Activities Within Your Hand</span>
+    <h1 data-i18n="heroTitle">Find something to do on your trip.</h1>
+    <p data-i18n="heroText">Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.</p>
   </section>
 
-  <section class="wrap filters" aria-label="Filters">
+  <section class="wrap filters" aria-label="Filters" data-i18n-aria="filters">
     <!-- Country and City rows only appear once there is more than one to choose from -->
-    <div class="filter-row" id="country-chips" role="group" aria-label="Country" hidden><span class="filter-label">Country</span></div>
-    <div class="filter-row" id="city-chips" role="group" aria-label="City" hidden><span class="filter-label">City</span></div>
-    <div class="filter-row" id="type-chips" role="group" aria-label="Activity"><span class="filter-label">Activity</span></div>
+    <div class="filter-row" id="country-chips" role="group" aria-label="Country" data-i18n-aria="country" hidden><span class="filter-label" data-i18n="country">Country</span></div>
+    <div class="filter-row" id="city-chips" role="group" aria-label="City" data-i18n-aria="city" hidden><span class="filter-label" data-i18n="city">City</span></div>
+    <div class="filter-row" id="type-chips" role="group" aria-label="Activity" data-i18n-aria="activity"><span class="filter-label" data-i18n="activity">Activity</span></div>
     <p class="where" id="where" hidden></p>
     <div class="toolbar">
       <label class="search" for="q">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-        <input id="q" type="search" placeholder="Search by activity or city" autocomplete="off">
+        <input id="q" type="search" placeholder="Search by activity or city" data-i18n-ph="search" autocomplete="off">
       </label>
       <span class="count" id="count"></span>
-      <select id="sort" aria-label="Sort activities">
-        <option value="pop">Most booked</option>
-        <option value="dur">Shortest first</option>
-        <option value="lvl">Easiest first</option>
+      <select id="sort" aria-label="Sort activities" data-i18n-aria="sortLabel">
+        <option value="pop" data-i18n="sortPop">Most booked</option>
+        <option value="dur" data-i18n="sortDur">Shortest first</option>
+        <option value="lvl" data-i18n="sortLvl">Easiest first</option>
       </select>
     </div>
   </section>
@@ -297,14 +368,15 @@ footer .wrap { padding-block: 20px; }
   <div class="wrap">
     <button class="back" id="back" type="button" data-home>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
-      All activities
+      <span data-i18n="allActivities">All activities</span>
     </button>
     <div class="book-layout" id="book-layout"></div>
   </div>
 </main>
 
+<div class="frieze foot-frieze" aria-hidden="true">𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛</div>
 <footer>
-  <div class="wrap">Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.</div>
+  <div class="wrap" data-i18n="footer">Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.</div>
 </footer>
 
 <script>
@@ -389,27 +461,208 @@ const ACTIVITIES = [
 // Photos from Wikimedia Commons, under the licences shown. "note" marks a photo not taken at the activity's own location.
 const PHOTOS = {"aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-nubian-cycle": {"by": "Warren LeMay", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg"}, "aswan-simeon-camel": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
 
+/* ---------- Languages: English, Spanish, Simplified Chinese ---------- */
+// Interface text per language. Functions take numbers or names; keep the three languages in step when you add a key.
+const LANGS = { en: { label: "EN", name: "English", locale: "en-GB" }, es: { label: "ES", name: "Español", locale: "es-ES" }, zh: { label: "中文", name: "简体中文", locale: "zh-CN" } };
+const STR = {
+  en: {
+    language: "Language", docTitle: "Kjoser Activities", loading: "Loading",
+    topNote: "Local guides · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
+    heroTitle: "Find something to do on your trip.",
+    heroText: "Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.",
+    bookNow: "Book now", bookThis: "Book this activity", filters: "Filters",
+    country: "Country", city: "City", activity: "Activity", search: "Search by activity or city",
+    sortLabel: "Sort activities", sortPop: "Most booked", sortDur: "Shortest first", sortLvl: "Easiest first",
+    allActivities: "All activities", footer: "Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.",
+    soon: "Soon", comingSoon: n => `${n} is coming soon`, allCities: "All cities", everything: "All activities",
+    count: n => `${n} ${n === 1 ? "activity" : "activities"}`, fullDay: "Full day", hours: h => `${h} h`, age: n => `Age ${n}+`,
+    fromPP: "From, per person", book: "Book", noMatch: "No activities match those filters.", clear: "Clear filters",
+    photo: "Photo", via: "via",
+    duration: "Duration", level: "Level", minAge: "Minimum age", groupSize: "Group size", season: "Best season",
+    years: n => `${n} years`, upTo: n => `Up to ${n}`, included: "What's included", meeting: "Meeting point",
+    arrive: "Please arrive 15 minutes before your start time.", cancellation: "Cancellation",
+    cancelText: "Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.",
+    perPerson: "per person", date: "Date", startTime: "Start time", participants: "Participants", people: "People",
+    peopleHint: (a, g) => `(age ${a}+, max ${g})`, removePerson: "Remove a person", addPerson: "Add a person",
+    addons: "Add-ons", perPersonShort: "/ person", perBooking: "/ booking", yourDetails: "Your details",
+    fullName: "Full name", namePh: "As on your ID", email: "Email", phone: "WhatsApp / phone",
+    guideNotes: "Notes for the guide (optional)", notesPh: "Hotel name, dietary needs, swimming ability…",
+    confirm: "Confirm booking", fine: "You won't be charged yet. Pay the operator on the day.",
+    nPeople: n => `${n} ${n === 1 ? "person" : "people"}`, total: "Total",
+    errDate: "Choose a date between tomorrow and six months from now.", errName: "Enter the lead traveller's full name.",
+    errEmail: "Enter an email address like name@example.com.", errPhone: "Enter a phone number with country code so the guide can reach you.",
+    booked: n => `You're booked, ${n}.`, refLabel: "Booking reference", payOnDay: "Pay on the day",
+    showRef: (meet, slot) => `Show this reference at <strong style="color:var(--ink)">${meet}</strong> 15 minutes before ${slot}.`,
+    another: "Find another activity",
+    levels: { Easy: "Easy", Moderate: "Moderate", Challenging: "Challenging" },
+    types: { kayaking: "Kayaking", cycling: "Cycling", gym: "Gym", sandboarding: "Sandboarding", surfing: "Surfing", hiking: "Hiking", snorkeling: "Snorkeling", diving: "Diving", desert: "Desert trek", canyoning: "Canyoning" },
+    places: {}, seasons: {}, notes: {},
+  },
+  es: {
+    language: "Idioma", docTitle: "Kjoser Actividades", loading: "Cargando",
+    topNote: "Guías locales · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
+    heroTitle: "Encuentra algo que hacer en tu viaje.",
+    heroText: "Kayak por el Nilo, sandboard en las dunas, paseos en camello y más con guías locales. Elige una y reserva en dos minutos.",
+    bookNow: "Reservar ahora", bookThis: "Reservar esta actividad", filters: "Filtros",
+    country: "País", city: "Ciudad", activity: "Actividad", search: "Busca por actividad o ciudad",
+    sortLabel: "Ordenar actividades", sortPop: "Más reservadas", sortDur: "Más cortas primero", sortLvl: "Más fáciles primero",
+    allActivities: "Todas las actividades", footer: "Prototipo de Kjoser. Las reservas hechas en esta página son una demostración: no se cobra nada y no se avisa a ningún operador.",
+    soon: "Pronto", comingSoon: n => `${n} llegará pronto`, allCities: "Todas las ciudades", everything: "Todas las actividades",
+    count: n => `${n} ${n === 1 ? "actividad" : "actividades"}`, fullDay: "Día completo", hours: h => `${String(h).replace(".", ",")} h`, age: n => `Desde ${n} años`,
+    fromPP: "Desde, por persona", book: "Reservar", noMatch: "Ninguna actividad coincide con esos filtros.", clear: "Borrar filtros",
+    photo: "Foto", via: "vía",
+    duration: "Duración", level: "Nivel", minAge: "Edad mínima", groupSize: "Tamaño del grupo", season: "Mejor temporada",
+    years: n => `${n} años`, upTo: n => `Hasta ${n}`, included: "Qué incluye", meeting: "Punto de encuentro",
+    arrive: "Llega 15 minutos antes de la hora de inicio.", cancellation: "Cancelación",
+    cancelText: "Cancelación gratuita hasta 24 horas antes de la hora de inicio. Si el operador cancela por el tiempo, puedes cambiar la fecha o recibir un reembolso completo.",
+    perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", participants: "Participantes", people: "Personas",
+    peopleHint: (a, g) => `(desde ${a} años, máx. ${g})`, removePerson: "Quitar una persona", addPerson: "Añadir una persona",
+    addons: "Extras", perPersonShort: "/ persona", perBooking: "/ reserva", yourDetails: "Tus datos",
+    fullName: "Nombre completo", namePh: "Como en tu documento", email: "Correo electrónico", phone: "WhatsApp / teléfono",
+    guideNotes: "Notas para el guía (opcional)", notesPh: "Nombre del hotel, necesidades alimentarias, nivel de natación…",
+    confirm: "Confirmar reserva", fine: "Todavía no se te cobrará nada. Pagas al operador el mismo día.",
+    nPeople: n => `${n} ${n === 1 ? "persona" : "personas"}`, total: "Total",
+    errDate: "Elige una fecha entre mañana y dentro de seis meses.", errName: "Escribe el nombre completo del viajero principal.",
+    errEmail: "Escribe un correo como nombre@ejemplo.com.", errPhone: "Escribe un teléfono con prefijo internacional para que el guía pueda contactarte.",
+    booked: n => `¡Reserva hecha, ${n}!`, refLabel: "Referencia de la reserva", payOnDay: "Pagas el mismo día",
+    showRef: (meet, slot) => `Muestra esta referencia en <strong style="color:var(--ink)">${meet}</strong> 15 minutos antes de las ${slot}.`,
+    another: "Buscar otra actividad",
+    levels: { Easy: "Fácil", Moderate: "Moderado", Challenging: "Exigente" },
+    types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo" },
+    places: { Egypt: "Egipto", Aswan: "Asuán", "Sharm El Sheikh": "Sharm el-Sheij" },
+    seasons: { "Oct – Apr": "oct. – abr.", "All year": "Todo el año" },
+    notes: { "not the venue": "no es el lugar de la actividad", "taken near Hurghada": "tomada cerca de Hurghada", "taken at another Red Sea reef": "tomada en otro arrecife del mar Rojo", "taken in Chile": "tomada en Chile" },
+  },
+  zh: {
+    language: "语言", docTitle: "Kjoser 活动", loading: "加载中",
+    topNote: "本地向导 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
+    heroTitle: "为你的旅行找点好玩的。",
+    heroText: "尼罗河皮划艇、沙丘滑沙、骑骆驼等，由本地向导带领。选一项，两分钟完成预订。",
+    bookNow: "立即预订", bookThis: "预订此活动", filters: "筛选",
+    country: "国家", city: "城市", activity: "活动", search: "按活动或城市搜索",
+    sortLabel: "活动排序", sortPop: "最多预订", sortDur: "时长最短优先", sortLvl: "难度最低优先",
+    allActivities: "全部活动", footer: "Kjoser 原型。本页面上的预订仅为演示：不会收取任何费用，也不会通知运营商。",
+    soon: "即将推出", comingSoon: n => `${n}即将上线`, allCities: "全部城市", everything: "全部活动",
+    count: n => `${n} 项活动`, fullDay: "全天", hours: h => `${h} 小时`, age: n => `${n}岁以上`,
+    fromPP: "每人起价", book: "预订", noMatch: "没有符合筛选条件的活动。", clear: "清除筛选",
+    photo: "照片", via: "来源：",
+    duration: "时长", level: "难度", minAge: "最低年龄", groupSize: "团队人数", season: "最佳季节",
+    years: n => `${n}岁`, upTo: n => `最多${n}人`, included: "包含内容", meeting: "集合地点",
+    arrive: "请在开始时间前15分钟到达。", cancellation: "取消政策",
+    cancelText: "开始时间前24小时可免费取消。如运营商因天气原因取消，你可以改期或获得全额退款。",
+    perPerson: "每人", date: "日期", startTime: "开始时间", participants: "参与人数", people: "人数",
+    peopleHint: (a, g) => `（${a}岁以上，最多${g}人）`, removePerson: "减少一人", addPerson: "增加一人",
+    addons: "附加项目", perPersonShort: "/ 人", perBooking: "/ 单", yourDetails: "你的信息",
+    fullName: "姓名", namePh: "与证件一致", email: "电子邮箱", phone: "WhatsApp / 电话",
+    guideNotes: "给向导的备注（可选）", notesPh: "酒店名称、饮食需求、游泳能力……",
+    confirm: "确认预订", fine: "现在不会扣款，活动当天向运营商付款。",
+    nPeople: n => `${n} 人`, total: "合计",
+    errDate: "请选择明天至六个月内的日期。", errName: "请输入主要出行人的姓名。",
+    errEmail: "请输入有效的邮箱地址，例如 name@example.com。", errPhone: "请输入带国家区号的电话号码，方便向导联系你。",
+    booked: n => `预订成功，${n}！`, refLabel: "预订编号", payOnDay: "当天支付",
+    showRef: (meet, slot) => `请在 ${slot} 前15分钟到 <strong style="color:var(--ink)">${meet}</strong> 出示此编号。`,
+    another: "查找其他活动",
+    levels: { Easy: "简单", Moderate: "中等", Challenging: "有挑战" },
+    types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降" },
+    places: { Egypt: "埃及", Aswan: "阿斯旺", "Sharm El Sheikh": "沙姆沙伊赫" },
+    seasons: { "Oct – Apr": "10月–4月", "All year": "全年" },
+    notes: { "not the venue": "非活动场地", "taken near Hurghada": "摄于赫尔格达附近", "taken at another Red Sea reef": "摄于红海另一处珊瑚礁", "taken in Chile": "摄于智利" },
+  },
+};
+
+// Translated listings. Only the open (Aswan) activities are translated; others fall back to English until their city opens.
+const ACT_I18N = {
+  es: {
+    "aswan-elephantine-kayak": { title: "Kayak por el Nilo alrededor de la isla Elefantina",
+      blurb: "Rema por el tramo tranquilo del Nilo alrededor de la isla Elefantina y la isla Kitchener, entre rocas de granito y las aldeas nubias de la orilla oeste. Si eliges el horario de la tarde, terminarás al atardecer.",
+      includes: ["Kayak sit-on-top y remo", "Chaleco salvavidas", "Guía", "Agua embotellada"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
+      addons: { dry: "Bolsa estanca para el móvil", pickup: "Recogida en el hotel (Asuán)" } },
+    "aswan-cataract-kayak": { title: "Kayak por la Primera Catarata hasta la isla de Sehel",
+      blurb: "Una travesía más larga hacia el sur por los canales rocosos de la Primera Catarata hasta la isla de Sehel, con una parada para tomar té en una casa nubia antes de volver en lancha.",
+      includes: ["Kayak y remo", "Chaleco salvavidas", "Guía principal y barca de seguridad", "Parada para té nubio", "Regreso en lancha"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
+      addons: { dry: "Bolsa estanca para el móvil" } },
+    "aswan-westbank-sandboard": { title: "Sandboard en las dunas de la orilla oeste",
+      blurb: "Cruza el Nilo en faluca y sube a las dunas doradas detrás de las Tumbas de los Nobles. Tu guía empieza contigo en las pendientes suaves y después bajas por la gran ladera hacia el río mientras se pone el sol.",
+      includes: ["Travesía en faluca ida y vuelta", "Tabla de sandboard y cera", "Guía", "Té en la duna"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
+      addons: { pickup: "Recogida en el hotel (Asuán)", photo: "Pack de fotos de acción" } },
+    "aswan-nubian-cycle": { title: "Aldeas nubias en bicicleta",
+      blurb: "Toma una lancha hasta Gharb Soheil y recorre en bici las coloridas aldeas nubias de la orilla oeste, con una parada en una casa familiar para tomar karkadé y pan nubio.",
+      includes: ["Bicicleta y casco", "Lancha ida y vuelta", "Guía nubio local", "Bebidas en una casa nubia"], meet: "Corniche de Asuán, frente al Museo Nubio",
+      addons: { ebike: "Mejora a bicicleta eléctrica" } },
+    "aswan-simeon-camel": { title: "Paseo en camello al monasterio de San Simeón",
+      blurb: "Cruza en camello la loma desértica desde la orilla oeste hasta las ruinas del monasterio de San Simeón, del siglo VII, con vistas al Nilo y al mausoleo del Aga Khan.",
+      includes: ["Camello y camellero", "Guía", "Travesía en barca desde la Corniche"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
+      addons: { tickets: "Entrada al monasterio" } },
+    "aswan-gym": { title: "Pase de día para un gimnasio en Asuán",
+      blurb: "Acceso por un día a un gimnasio en la Corniche: pesas libres, máquinas y cardio, abierto hasta tarde.",
+      includes: ["Acceso a la sala", "Taquilla y toalla"], meet: "Corniche del Nilo, Asuán, recepción en la primera planta",
+      addons: { pt: "Sesión de 45 min con entrenador personal" } },
+  },
+  zh: {
+    "aswan-elephantine-kayak": { title: "环象岛尼罗河皮划艇",
+      blurb: "沿着尼罗河平静的河段，环绕象岛和基奇纳岛划行，途经花岗岩巨石和西岸的努比亚村庄。选择下午时段，可在日落时分结束行程。",
+      includes: ["坐式皮划艇和桨", "救生衣", "向导", "瓶装水"], meet: "阿斯旺滨河路，费里亚尔花园码头",
+      addons: { dry: "手机防水袋", pickup: "酒店接送（阿斯旺）" } },
+    "aswan-cataract-kayak": { title: "第一瀑布皮划艇至塞赫勒岛",
+      blurb: "更长距离的划行：向南穿过第一瀑布的岩石水道，抵达塞赫勒岛，在努比亚人家中喝茶小憩，之后乘摩托艇返回。",
+      includes: ["皮划艇和桨", "救生衣", "领队向导和安全艇", "努比亚茶歇", "乘摩托艇返回"], meet: "阿斯旺滨河路，费里亚尔花园码头",
+      addons: { dry: "手机防水袋" } },
+    "aswan-westbank-sandboard": { title: "西岸沙丘滑沙",
+      blurb: "乘三桅帆船横渡尼罗河，登上贵族墓后方的金色沙丘。向导先带你在缓坡上练习，随后在日落时分沿长坡一路滑向河边。",
+      includes: ["往返三桅帆船", "滑沙板和板蜡", "向导", "沙丘上喝茶"], meet: "阿斯旺滨河路，费里亚尔花园码头",
+      addons: { pickup: "酒店接送（阿斯旺）", photo: "运动照片套餐" } },
+    "aswan-nubian-cycle": { title: "骑行努比亚村庄",
+      blurb: "乘摩托艇前往西索海勒，骑车穿过西岸色彩缤纷的努比亚村庄，并在当地人家中停留，品尝洛神花茶和努比亚面包。",
+      includes: ["自行车和头盔", "往返摩托艇", "努比亚本地向导", "在努比亚人家中享用饮品"], meet: "阿斯旺滨河路，努比亚博物馆对面",
+      addons: { ebike: "升级为电动自行车" } },
+    "aswan-simeon-camel": { title: "骑骆驼前往圣西蒙修道院",
+      blurb: "从西岸骑骆驼穿越沙漠山脊，前往7世纪圣西蒙修道院遗址，沿途俯瞰尼罗河和阿迦汗陵墓。",
+      includes: ["骆驼和驼夫", "向导", "从滨河路乘船过河"], meet: "阿斯旺滨河路，费里亚尔花园码头",
+      addons: { tickets: "修道院门票" } },
+    "aswan-gym": { title: "阿斯旺健身房日票",
+      blurb: "当天可进入滨河路上的一家健身房：自由重量、器械和有氧区，营业至深夜。",
+      includes: ["健身区使用权", "储物柜和毛巾"], meet: "阿斯旺尼罗河滨河路，二楼前台",
+      addons: { pt: "45分钟私教课" } },
+  },
+};
+
+// The language: saved choice, else the browser's, else English
+let lang = (() => {
+  try { const saved = localStorage.getItem("kjoser-lang"); if (LANGS[saved]) return saved; } catch {}
+  const nav = (navigator.language || "en").slice(0, 2).toLowerCase();
+  return LANGS[nav] ? nav : "en";
+})();
+const t = (key, ...args) => { const v = STR[lang][key] ?? STR.en[key]; return typeof v === "function" ? v(...args) : v; };
+const place = p => STR[lang].places[p] || p;
+const typeLabel = type => STR[lang].types[type] || TYPES[type].label;
+const levelLabel = l => STR[lang].levels[l] || l;
+// An activity with its text in the current language (English where there is no translation)
+const tx = a => {
+  const tr = (ACT_I18N[lang] || {})[a.id];
+  if (!tr) return a;
+  return { ...a, title: tr.title, blurb: tr.blurb, includes: tr.includes, meet: tr.meet,
+    addons: a.addons.map(o => ({ ...o, label: (tr.addons || {})[o.id] || o.label })) };
+};
+
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const countryName = c => COUNTRIES.find(x => x.code === c).name;
+const countryName = c => place(COUNTRIES.find(x => x.code === c).name);
 const fmt = (n, cur) => {
-  try { return new Intl.NumberFormat("en", { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+  try { return new Intl.NumberFormat(LANGS[lang].locale, { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
   catch { return cur + " " + n; }
 };
-const fmtHours = h => h >= 12 ? "Full day" : (h % 1 ? `${Math.floor(h)}.5 h` : `${h} h`);
+const fmtHours = h => h >= 12 ? t("fullDay") : t("hours", h);
 const icon = (type, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${type}"/></svg>`;
 // Photo if there is one, the drawn icon otherwise (also shown if the photo fails to load)
-const art = a => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${PHOTOS[a.id] ? `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" loading="lazy" onerror="this.parentNode.classList.remove('has-photo');this.remove()">` : ""}<span class="tag">${TYPES[a.type].label}</span></div>`;
-const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">Photo: ${esc(p.by)}, ${esc(p.lic)}, via <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(p.note)})` : ""}</p>` : ""; };
+const art = a => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${PHOTOS[a.id] ? `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" loading="lazy" onerror="this.parentNode.classList.remove('has-photo');this.remove()">` : ""}<span class="tag">${typeLabel(a.type)}</span></div>`;
+const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">${t("photo")}: ${esc(p.by)}, ${esc(p.lic)}, ${t("via")} <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(STR[lang].notes[p.note] || p.note)})` : ""}</p>` : ""; };
 
 const state = { country: COUNTRIES.find(c => c.live).code, city: "all", type: "all", q: "", sort: "pop" };
 
 function renderChips() {
   const cRow = $("#country-chips");
   cRow.hidden = COUNTRIES.length < 2;
-  cRow.insertAdjacentHTML("beforeend", COUNTRIES.map(c => c.live
-    ? `<button class="chip" type="button" data-country="${c.code}" aria-pressed="${c.code === state.country}"><span class="code">${c.code}</span>${esc(c.name)}</button>`
-    : `<button class="chip" type="button" disabled title="${esc(c.name)} is coming soon"><span class="code">${c.code}</span>${esc(c.name)} <span class="soon">Soon</span></button>`).join(""));
+  renderCountryChips();
   cRow.addEventListener("click", e => {
     const b = e.target.closest("[data-country]"); if (!b) return;
     state.country = b.dataset.country; state.city = "all"; state.type = "all"; renderCityChips(); renderTypeChips(); renderGrid();
@@ -427,6 +680,14 @@ function renderChips() {
   renderTypeChips();
 }
 
+function renderCountryChips() {
+  const cRow = $("#country-chips");
+  cRow.querySelectorAll(".chip").forEach(x => x.remove());
+  cRow.insertAdjacentHTML("beforeend", COUNTRIES.map(c => c.live
+    ? `<button class="chip" type="button" data-country="${c.code}" aria-pressed="${c.code === state.country}"><span class="code">${c.code}</span>${esc(place(c.name))}</button>`
+    : `<button class="chip" type="button" disabled title="${esc(t("comingSoon", place(c.name)))}"><span class="code">${c.code}</span>${esc(place(c.name))} <span class="soon">${t("soon")}</span></button>`).join(""));
+}
+
 function renderCityChips() {
   const inCountry = ACTIVITIES.filter(a => a.country === state.country);
   const cities = [...new Set(inCountry.filter(isOpen).map(a => a.city))];
@@ -436,12 +697,12 @@ function renderCityChips() {
   // With one open city there is nothing to choose: say where we are in one line instead of a filter row
   row.hidden = cities.length < 2;
   row.insertAdjacentHTML("beforeend", ["all", ...cities].map(c =>
-    `<button class="chip" type="button" data-city="${esc(c)}" aria-pressed="${c === state.city}">${c === "all" ? "All cities" : esc(c)}</button>`).join("") +
-    soon.map(c => `<button class="chip" type="button" disabled title="${esc(c)} is coming soon">${esc(c)} <span class="soon">Soon</span></button>`).join(""));
+    `<button class="chip" type="button" data-city="${esc(c)}" aria-pressed="${c === state.city}">${c === "all" ? t("allCities") : esc(place(c))}</button>`).join("") +
+    soon.map(c => `<button class="chip" type="button" disabled title="${esc(t("comingSoon", place(c)))}">${esc(place(c))} <span class="soon">${t("soon")}</span></button>`).join(""));
   const where = $("#where");
   where.hidden = !row.hidden;
-  where.innerHTML = `<svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg><span>${cities.length ? cities.map(esc).join(", ") + ", " : ""}${esc(countryName(state.country))}</span>` +
-    (soon.length ? `<span class="soon">Soon</span><span>${soon.map(esc).join(", ")}</span>` : "");
+  where.innerHTML = `<svg width="16" height="16" aria-hidden="true"><use href="#i-pin"/></svg><span>${cities.length ? cities.map(c => esc(place(c))).join(", ") + ", " : ""}${esc(countryName(state.country))}</span>` +
+    (soon.length ? `<span class="soon">${t("soon")}</span><span>${soon.map(c => esc(place(c))).join(", ")}</span>` : "");
 }
 
 // Only show activity types that exist in the selected country and city
@@ -451,37 +712,37 @@ function renderTypeChips() {
   const row = $("#type-chips");
   row.querySelectorAll(".chip").forEach(x => x.remove());
   row.insertAdjacentHTML("beforeend", ["all", ...types].map(t =>
-    `<button class="chip" type="button" data-type="${t}" aria-pressed="${t === state.type}">${t === "all" ? "All activities" : TYPES[t].label}</button>`).join(""));
+    `<button class="chip" type="button" data-type="${t}" aria-pressed="${t === state.type}">${t === "all" ? STR[lang].everything : typeLabel(t)}</button>`).join(""));
 }
 
 function renderGrid() {
   const q = state.q.trim().toLowerCase();
-  let list = ACTIVITIES.filter(a =>
+  let list = ACTIVITIES.map(tx).filter(a =>
     isOpen(a) && a.country === state.country &&
     (state.city === "all" || a.city === state.city) &&
     (state.type === "all" || a.type === state.type) &&
-    (!q || [a.title, a.city, countryName(a.country), TYPES[a.type].label].join(" ").toLowerCase().includes(q)));
+    (!q || [a.title, ACTIVITIES.find(x => x.id === a.id).title, a.city, place(a.city), countryName(a.country), typeLabel(a.type), TYPES[a.type].label].join(" ").toLowerCase().includes(q)));
   const sorters = { pop: (a, b) => b.pop - a.pop, dur: (a, b) => a.hours - b.hours, lvl: (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || b.pop - a.pop };
   list.sort(sorters[state.sort]);
-  $("#count").textContent = `${list.length} ${list.length === 1 ? "activity" : "activities"}`;
+  $("#count").textContent = t("count", list.length);
   $("#grid").innerHTML = list.length ? list.map(a => `
     <a class="card" href="#book-${a.id}" data-open="${a.id}">
       ${art(a)}
       <div class="card-body">
         <h3>${esc(a.title)}</h3>
-        <div class="place">${esc(a.city)}, ${countryName(a.country)}</div>
+        <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>
         <div class="facts">
           <span class="fact">${fmtHours(a.hours)}</span>
-          <span class="fact lvl-${a.level}">${a.level}</span>
-          <span class="fact">Age ${a.minAge}+</span>
+          <span class="fact lvl-${a.level}">${levelLabel(a.level)}</span>
+          <span class="fact">${t("age", a.minAge)}</span>
         </div>
       </div>
       <div class="card-foot">
-        <div class="price"><small>From, per person</small><b>${fmt(a.price, a.cur)}</b></div>
-        <span class="btn">Book</span>
+        <div class="price"><small>${t("fromPP")}</small><b>${fmt(a.price, a.cur)}</b></div>
+        <span class="btn">${t("book")}</span>
       </div>
     </a>`).join("") :
-    `<div class="empty">No activities match those filters.<br><button class="btn" type="button" id="reset">Clear filters</button></div>`;
+    `<div class="empty">${t("noMatch")}<br><button class="btn" type="button" id="reset">${t("clear")}</button></div>`;
   const r = $("#reset");
   if (r) r.onclick = () => { state.city = "all"; state.type = "all"; state.q = ""; $("#q").value = "";
     renderCityChips(); renderTypeChips(); renderGrid(); };
@@ -493,6 +754,7 @@ function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 let panelWatch = null;
 
 function renderBooking(a) {
+  a = tx(a);
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   const max = new Date(); max.setMonth(max.getMonth() + 6);
   $("#book-layout").innerHTML = `
@@ -500,77 +762,77 @@ function renderBooking(a) {
       ${art(a)}
       ${credit(a)}
       <div style="display:grid;gap:10px">
-        <div class="place">${esc(a.city)}, ${countryName(a.country)}</div>
+        <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>
         <h1>${esc(a.title)}</h1>
         <p class="lead">${esc(a.blurb)}</p>
       </div>
       <dl class="spec">
-        <div><dt>Duration</dt><dd>${fmtHours(a.hours)}</dd></div>
-        <div><dt>Level</dt><dd class="lvl-${a.level}">${a.level}</dd></div>
-        <div><dt>Minimum age</dt><dd>${a.minAge} years</dd></div>
-        <div><dt>Group size</dt><dd>Up to ${a.group}</dd></div>
-        <div><dt>Best season</dt><dd>${a.season}</dd></div>
+        <div><dt>${t("duration")}</dt><dd>${fmtHours(a.hours)}</dd></div>
+        <div><dt>${t("level")}</dt><dd class="lvl-${a.level}">${levelLabel(a.level)}</dd></div>
+        <div><dt>${t("minAge")}</dt><dd>${t("years", a.minAge)}</dd></div>
+        <div><dt>${t("groupSize")}</dt><dd>${t("upTo", a.group)}</dd></div>
+        <div><dt>${t("season")}</dt><dd>${STR[lang].seasons[a.season] || a.season}</dd></div>
       </dl>
-      <section class="block"><h2>What's included</h2><ul>${a.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>
-      <section class="block"><h2>Meeting point</h2>
-        <div class="meet"><strong style="display:flex;gap:6px;align-items:center"><svg width="18" height="18" aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.meet)}</strong><span class="mono">${a.coords}</span><span style="color:var(--muted);font-size:14px">Please arrive 15 minutes before your start time.</span></div>
+      <section class="block"><h2>${t("included")}</h2><ul>${a.includes.map(i => `<li>${esc(i)}</li>`).join("")}</ul></section>
+      <section class="block"><h2>${t("meeting")}</h2>
+        <div class="meet"><strong style="display:flex;gap:6px;align-items:center"><svg width="18" height="18" aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.meet)}</strong><span class="mono">${a.coords}</span><span style="color:var(--muted);font-size:14px">${t("arrive")}</span></div>
       </section>
-      <section class="block"><h2>Cancellation</h2><p style="margin:0;max-width:62ch">Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.</p></section>
+      <section class="block"><h2>${t("cancellation")}</h2><p style="margin:0;max-width:62ch">${t("cancelText")}</p></section>
     </article>
 
-    <aside class="panel" id="panel" tabindex="-1" aria-label="Book this activity">
+    <aside class="panel" id="panel" tabindex="-1" aria-label="${t("bookThis")}">
       <form id="book-form" novalidate>
         <div style="display:grid;gap:18px">
-          <div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>per person</span></div>
+          <div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>${t("perPerson")}</span></div>
 
           <div class="field" id="f-date">
-            <label class="lbl" for="date">Date</label>
+            <label class="lbl" for="date">${t("date")}</label>
             <input id="date" type="date" min="${isoDate(tomorrow)}" max="${isoDate(max)}" value="${isoDate(tomorrow)}" required>
             <span class="err" id="e-date"></span>
           </div>
 
           <fieldset>
-            <legend>Start time</legend>
+            <legend>${t("startTime")}</legend>
             <div class="slots">${a.slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("")}</div>
           </fieldset>
 
           <fieldset>
-            <legend>Participants</legend>
+            <legend>${t("participants")}</legend>
             <div class="stepper">
-              <span>People <span style="color:var(--muted);font-size:13px">(age ${a.minAge}+, max ${a.group})</span></span>
+              <span>${t("people")} <span style="color:var(--muted);font-size:13px">${t("peopleHint", a.minAge, a.group)}</span></span>
               <div class="ctrl">
-                <button type="button" id="minus" aria-label="Remove a person">−</button>
+                <button type="button" id="minus" aria-label="${t("removePerson")}">−</button>
                 <output id="people" aria-live="polite">2</output>
-                <button type="button" id="plus" aria-label="Add a person">+</button>
+                <button type="button" id="plus" aria-label="${t("addPerson")}">+</button>
               </div>
             </div>
           </fieldset>
 
-          ${a.addons.length ? `<fieldset><legend>Add-ons</legend>${a.addons.map(o => `
+          ${a.addons.length ? `<fieldset><legend>${t("addons")}</legend>${a.addons.map(o => `
             <label class="addon" for="ad-${o.id}"><input type="checkbox" id="ad-${o.id}" value="${o.id}">
               <span class="a-txt">${esc(o.label)}</span>
-              <span class="a-price">+${fmt(o.price, a.cur)} ${o.per === "person" ? "/ person" : "/ booking"}</span></label>`).join("")}</fieldset>` : ""}
+              <span class="a-price">+${fmt(o.price, a.cur)} ${o.per === "person" ? t("perPersonShort") : t("perBooking")}</span></label>`).join("")}</fieldset>` : ""}
 
           <fieldset>
-            <legend>Your details</legend>
-            <div class="field" id="f-name"><label for="name">Full name</label><input id="name" autocomplete="name" placeholder="As on your ID" required><span class="err" id="e-name"></span></div>
+            <legend>${t("yourDetails")}</legend>
+            <div class="field" id="f-name"><label for="name">${t("fullName")}</label><input id="name" autocomplete="name" placeholder="${t("namePh")}" required><span class="err" id="e-name"></span></div>
             <div class="two">
-              <div class="field" id="f-email"><label for="email">Email</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="err" id="e-email"></span></div>
-              <div class="field" id="f-phone"><label for="phone">WhatsApp / phone</label><input id="phone" type="tel" autocomplete="tel" placeholder="+44 7700 900123" required><span class="err" id="e-phone"></span></div>
+              <div class="field" id="f-email"><label for="email">${t("email")}</label><input id="email" type="email" autocomplete="email" placeholder="you@example.com" required><span class="err" id="e-email"></span></div>
+              <div class="field" id="f-phone"><label for="phone">${t("phone")}</label><input id="phone" type="tel" autocomplete="tel" placeholder="+44 7700 900123" required><span class="err" id="e-phone"></span></div>
             </div>
-            <div class="field"><label for="notes">Notes for the guide (optional)</label><textarea id="notes" rows="2" placeholder="Hotel name, dietary needs, swimming ability…"></textarea></div>
+            <div class="field"><label for="notes">${t("guideNotes")}</label><textarea id="notes" rows="2" placeholder="${t("notesPh")}"></textarea></div>
           </fieldset>
 
           <div class="summary" id="summary"></div>
-          <button class="btn wide" type="submit">Confirm booking</button>
-          <p class="fine">You won't be charged yet. Pay the operator on the day.</p>
+          <button class="btn wide" type="submit">${t("confirm")}</button>
+          <p class="fine">${t("fine")}</p>
         </div>
       </form>
     </aside>
 
     <div class="mbar" id="mbar">
-      <div class="price"><small>per person</small><b>${fmt(a.price, a.cur)}</b></div>
-      <a class="btn" href="#panel" id="mbar-go">Book now</a>
+      <div class="price"><small>${t("perPerson")}</small><b>${fmt(a.price, a.cur)}</b></div>
+      <a class="btn" href="#panel" id="mbar-go">${t("bookNow")}</a>
     </div>`;
 
   // Hide the mobile bar once the booking form is on screen (bar just stays visible where the API is missing)
@@ -592,11 +854,11 @@ function renderBooking(a) {
     $("#plus").disabled = people >= a.group;
     const chosen = a.addons.filter(o => $("#ad-" + o.id).checked);
     const base = a.price * people;
-    const rows = [`<div class="row"><span>${fmt(a.price, a.cur)} × ${people} ${people === 1 ? "person" : "people"}</span><span>${fmt(base, a.cur)}</span></div>`];
+    const rows = [`<div class="row"><span>${fmt(a.price, a.cur)} × ${t("nPeople", people)}</span><span>${fmt(base, a.cur)}</span></div>`];
     let total = base;
     chosen.forEach(o => { const c = o.per === "person" ? o.price * people : o.price; total += c;
       rows.push(`<div class="row"><span>${esc(o.label)}</span><span>${fmt(c, a.cur)}</span></div>`); });
-    rows.push(`<div class="row total"><span>Total</span><span>${fmt(total, a.cur)}</span></div>`);
+    rows.push(`<div class="row total"><span>${t("total")}</span><span>${fmt(total, a.cur)}</span></div>`);
     $("#summary").innerHTML = rows.join("");
     return { total, chosen };
   };
@@ -608,10 +870,10 @@ function renderBooking(a) {
   form.addEventListener("submit", e => {
     e.preventDefault();
     const checks = [
-      ["date", v => v && v >= $("#date").min && v <= $("#date").max, "Choose a date between tomorrow and six months from now."],
-      ["name", v => v.trim().length >= 2, "Enter the lead traveller's full name."],
-      ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter an email address like name@example.com."],
-      ["phone", v => v.replace(/\D/g, "").length >= 7, "Enter a phone number with country code so the guide can reach you."],
+      ["date", v => v && v >= $("#date").min && v <= $("#date").max, t("errDate")],
+      ["name", v => v.trim().length >= 2, t("errName")],
+      ["email", v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), t("errEmail")],
+      ["phone", v => v.replace(/\D/g, "").length >= 7, t("errPhone")],
     ];
     let firstBad = null;
     checks.forEach(([id, ok, msg]) => {
@@ -624,51 +886,105 @@ function renderBooking(a) {
 
     const { total, chosen } = update();
     const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
-    const date = new Date($("#date").value + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+    const date = new Date($("#date").value + "T00:00:00").toLocaleDateString(LANGS[lang].locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
     const slot = form.querySelector("input[name=slot]:checked").value;
     $("#mbar").hidden = true;
     $("#panel").innerHTML = `
       <div class="confirm">
         <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
-        <h2>You're booked, ${esc($("#name").value.trim().split(" ")[0])}.</h2>
-        <span class="ref" aria-label="Booking reference">${ref}</span>
+        <h2>${t("booked", esc($("#name").value.trim().split(" ")[0]))}</h2>
+        <span class="ref" aria-label="${t("refLabel")}">${ref}</span>
         <div class="summary" style="border-top:0;padding-top:0">
-          <div class="row"><span>Activity</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
-          <div class="row"><span>Date</span><span>${date}</span></div>
-          <div class="row"><span>Start time</span><span>${slot}</span></div>
-          <div class="row"><span>People</span><span>${people}</span></div>
+          <div class="row"><span>${t("activity")}</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
+          <div class="row"><span>${t("date")}</span><span>${date}</span></div>
+          <div class="row"><span>${t("startTime")}</span><span>${slot}</span></div>
+          <div class="row"><span>${t("people")}</span><span>${people}</span></div>
           ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
-          <div class="row total"><span>Pay on the day</span><span>${fmt(total, a.cur)}</span></div>
+          <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(total, a.cur)}</span></div>
         </div>
-        <p style="margin:0;color:var(--muted)">Show this reference at <strong style="color:var(--ink)">${esc(a.meet)}</strong> 15 minutes before ${slot}.</p>
-        <button class="btn wide" type="button" data-home>Find another activity</button>
+        <p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), slot)}</p>
+        <button class="btn wide" type="button" data-home>${t("another")}</button>
       </div>`;
     $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
 }
 
 /* ---------- Navigation: switch views in the page (the artifact viewer doesn't pass hash changes through) ---------- */
+let current = null;
 function show(id) {
   const a = id && ACTIVITIES.find(x => x.id === id && isOpen(x));
+  current = a ? a.id : null;
   $("#view-list").hidden = !!a;
   $("#view-book").hidden = !a;
-  if (a) { renderBooking(a); document.title = a.title + " · Kjoser"; }
-  else document.title = "Kjoser Activities";
+  if (a) { renderBooking(a); document.title = tx(a).title + " · Kjoser"; }
+  else document.title = t("docTitle");
   window.scrollTo(0, 0);
+}
+
+/* ---------- Loader: the square panel covers the page until the new view's top photos are ready ---------- */
+const loader = $("#loader");
+let loadToken = 0;
+function waitForPhotos(view) {
+  const imgs = [...view.querySelectorAll("img.photo")].slice(0, 4).filter(img => !img.complete);
+  return Promise.all(imgs.map(img => new Promise(done => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); })));
+}
+function hideLoader(view, token) {
+  const minShow = new Promise(r => setTimeout(r, 350));   // long enough to read as a transition, not a flicker
+  const maxWait = new Promise(r => setTimeout(r, 2000));  // never block the page on a slow photo
+  Promise.race([Promise.all([minShow, waitForPhotos(view)]), maxWait]).then(() => {
+    if (token !== loadToken) return;
+    loader.hidden = true;
+    document.body.removeAttribute("aria-busy");
+  });
+}
+function go(id) {
+  const token = ++loadToken;
+  loader.hidden = false;
+  document.body.setAttribute("aria-busy", "true");
+  requestAnimationFrame(() => requestAnimationFrame(() => {   // let the panel paint before the view swaps
+    show(id);
+    hideLoader($(id ? "#view-book" : "#view-list"), token);
+  }));
 }
 document.addEventListener("click", e => {
   const open = e.target.closest("[data-open]");
   const home = e.target.closest("[data-home]");
-  if (open) { e.preventDefault(); show(open.dataset.open); }
-  else if (home) { e.preventDefault(); show(null); }
+  if (open) { e.preventDefault(); go(open.dataset.open); }
+  else if (home) { e.preventDefault(); go(null); }
 });
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 
+/* ---------- Language switch ---------- */
+function applyStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(el => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+  const sw = $("#lang-switch");
+  sw.setAttribute("aria-label", t("language"));
+  sw.innerHTML = Object.entries(LANGS).map(([code, l]) =>
+    `<button type="button" lang="${code}" data-lang="${code}" aria-pressed="${code === lang}" title="${l.name}">${l.label}</button>`).join("");
+}
+function setLang(next) {
+  if (!LANGS[next] || next === lang) return;
+  lang = next;
+  try { localStorage.setItem("kjoser-lang", lang); } catch {}
+  applyStatic();
+  renderCountryChips(); renderCityChips(); renderTypeChips(); renderGrid();
+  if (current) show(current); else document.title = t("docTitle");
+  $("#lang-switch [aria-pressed=true]").focus();
+}
+$("#lang-switch").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
+
+applyStatic();
 renderChips();
 renderGrid();
 // A shared link ending in #book-<id> still opens that activity directly
 show(location.hash.startsWith("#book-") ? location.hash.slice(6) : null);
+// First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
+document.body.setAttribute("aria-busy", "true");
+hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken);
 </script>
 
 </body></html>
