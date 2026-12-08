@@ -1,6 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<meta charset="utf-8">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <title>Kjoser Activities</title>
+<meta name="description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides. Pick a date and confirm in two minutes.">
+<meta property="og:title" content="Kjoser Activities">
+<meta property="og:description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muhammedkhalaf42.github.io/Kjoser/">
+<meta property="og:image" content="https://muhammedkhalaf42.github.io/Kjoser/photos/aswan-elephantine-kayak.jpg">
+<link rel="canonical" href="https://muhammedkhalaf42.github.io/Kjoser/">
 <meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
@@ -125,9 +131,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .where .soon { margin-left: 8px; }
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 14px; }
 .search { flex: 1 1 260px; display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 0 12px; }
-.search input { border: 0; background: transparent; padding: 10px 0; width: 100%; outline: none; }
+.search input { border: 0; background: transparent; padding: 10px 0; width: 100%; min-height: 44px; box-sizing: border-box; outline: none; }
 .search:focus-within { border-color: var(--accent-text); }
-.toolbar select { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 10px 12px; }
+.toolbar select { border: 1px solid var(--line); background: var(--surface); border-radius: var(--r); padding: 10px 12px; min-height: 44px; }
 .count { color: var(--muted); font-size: 14px; }
 
 /* Grid */
@@ -211,7 +217,7 @@ legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09e
 .stepper { display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 1px solid var(--line); border-radius: var(--r); padding: 6px 6px 6px 12px; background: var(--bg); }
 .stepper .ctrl { display: flex; align-items: center; gap: 10px; }
 .stepper button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 18px; line-height: 1; }
-.stepper button:disabled { opacity: 0.4; cursor: not-allowed; }
+.stepper button[aria-disabled="true"] { opacity: 0.4; cursor: not-allowed; }
 .stepper output { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 2ch; text-align: center; font-size: 17px; }
 .addon { display: flex; gap: 10px; align-items: flex-start; min-height: 44px; padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r); cursor: pointer; background: var(--bg); }
 .addon input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; accent-color: var(--accent-text); }
@@ -428,6 +434,7 @@ b, strong { font-weight: 600; }
     </div>
   </section>
 
+  <h2 class="sr" data-i18n="activitiesH">Activities</h2>
   <section class="wrap grid" id="grid" aria-live="polite"></section>
 </main>
 
@@ -540,6 +547,7 @@ const STR = {
     language: "Language", toDark: "Switch to dark mode", toLight: "Switch to light mode", docTitle: "Kjoser Activities", loading: "Loading",
     topNote: "Local guides · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
     heroTitle: "Find something to do on your trip.",
+    activitiesH: "Activities",
     heroText: "Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.",
     bookNow: "Book now", bookThis: "Book this activity", filters: "Filters",
     country: "Country", city: "City", activity: "Activity", search: "Search by activity or city",
@@ -548,7 +556,7 @@ const STR = {
     soon: "Soon", comingSoon: n => `${n} is coming soon`, allCities: "All cities", everything: "All activities",
     count: n => `${n} ${n === 1 ? "activity" : "activities"}`, fullDay: "Full day", hours: h => `${h} h`, age: n => `Age ${n}+`,
     fromPP: "From, per person", book: "Book", noMatch: "No activities match those filters.", clear: "Clear filters",
-    photo: "Photo", via: "via",
+    photo: "Photo", via: "via ",
     duration: "Duration", level: "Level", minAge: "Minimum age", groupSize: "Group size", season: "Best season",
     years: n => `${n} years`, upTo: n => `Up to ${n}`, included: "What's included", meeting: "Meeting point",
     arrive: "Please arrive 15 minutes before your start time.", cancellation: "Cancellation",
@@ -573,6 +581,7 @@ const STR = {
     language: "Idioma", toDark: "Cambiar a modo oscuro", toLight: "Cambiar a modo claro", docTitle: "Kjoser Actividades", loading: "Cargando",
     topNote: "Guías locales · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
     heroTitle: "Encuentra algo que hacer en tu viaje.",
+    activitiesH: "Actividades",
     heroText: "Kayak por el Nilo, sandboard en las dunas, paseos en camello y más con guías locales. Elige una y reserva en dos minutos.",
     bookNow: "Reservar ahora", bookThis: "Reservar esta actividad", filters: "Filtros",
     country: "País", city: "Ciudad", activity: "Actividad", search: "Busca por actividad o ciudad",
@@ -581,7 +590,7 @@ const STR = {
     soon: "Pronto", comingSoon: n => `${n} llegará pronto`, allCities: "Todas las ciudades", everything: "Todas las actividades",
     count: n => `${n} ${n === 1 ? "actividad" : "actividades"}`, fullDay: "Día completo", hours: h => `${String(h).replace(".", ",")} h`, age: n => `Desde ${n} años`,
     fromPP: "Desde, por persona", book: "Reservar", noMatch: "Ninguna actividad coincide con esos filtros.", clear: "Borrar filtros",
-    photo: "Foto", via: "vía",
+    photo: "Foto", via: "vía ",
     duration: "Duración", level: "Nivel", minAge: "Edad mínima", groupSize: "Tamaño del grupo", season: "Mejor temporada",
     years: n => `${n} años`, upTo: n => `Hasta ${n}`, included: "Qué incluye", meeting: "Punto de encuentro",
     arrive: "Llega 15 minutos antes de la hora de inicio.", cancellation: "Cancelación",
@@ -601,13 +610,14 @@ const STR = {
     levels: { Easy: "Fácil", Moderate: "Moderado", Challenging: "Exigente" },
     types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo" },
     places: { Egypt: "Egipto", Aswan: "Asuán", "Sharm El Sheikh": "Sharm el-Sheij" },
-    seasons: { "Oct – Apr": "oct. – abr.", "All year": "Todo el año" },
+    seasons: { "Oct – Apr": "oct. – abr.", "Oct – May": "oct. – may.", "Mar – Nov": "mar. – nov.", "All year": "Todo el año" },
     notes: { "not the venue": "no es el lugar de la actividad", "taken near Hurghada": "tomada cerca de Hurghada", "taken at another Red Sea reef": "tomada en otro arrecife del mar Rojo", "taken in Chile": "tomada en Chile" },
   },
   zh: {
     language: "语言", toDark: "切换到深色模式", toLight: "切换到浅色模式", docTitle: "Kjoser 活动", loading: "加载中",
     topNote: "本地向导 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
     heroTitle: "为你的旅行找点好玩的。",
+    activitiesH: "活动",
     heroText: "尼罗河皮划艇、沙丘滑沙、骑骆驼等，由本地向导带领。选一项，两分钟完成预订。",
     bookNow: "立即预订", bookThis: "预订此活动", filters: "筛选",
     country: "国家", city: "城市", activity: "活动", search: "按活动或城市搜索",
@@ -636,7 +646,7 @@ const STR = {
     levels: { Easy: "简单", Moderate: "中等", Challenging: "有挑战" },
     types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降" },
     places: { Egypt: "埃及", Aswan: "阿斯旺", "Sharm El Sheikh": "沙姆沙伊赫" },
-    seasons: { "Oct – Apr": "10月–4月", "All year": "全年" },
+    seasons: { "Oct – Apr": "10月–4月", "Oct – May": "10月–5月", "Mar – Nov": "3月–11月", "All year": "全年" },
     notes: { "not the venue": "非活动场地", "taken near Hurghada": "摄于赫尔格达附近", "taken at another Red Sea reef": "摄于红海另一处珊瑚礁", "taken in Chile": "摄于智利" },
   },
 };
@@ -709,7 +719,7 @@ const ACCT_STR = {
     working: "Waiting for your device…", welcome: n => `Welcome, ${n}! You're signed in.`, welcomeBack: n => `Welcome back, ${n}!`,
     signedInTitle: "Your Kjoser account", signedInText: "You're signed in on this device. Log in on others with the same passkey.",
     logout: "Log out", deleteAccount: "Delete my account", deleteConfirm: "Delete your account and all your reviews? This can't be undone.",
-    errName: "Type a name (up to 30 characters).", errCancelled: "Cancelled. Try again when you're ready.",
+    acctErrName: "Type a name (up to 30 characters).", errCancelled: "Cancelled. Try again when you're ready.",
     errExists: "This device already has a Kjoser passkey. Log in instead.", errUnknown: "We don't know this passkey. Create an account first.",
     errNoPasskey: "This browser can't use passkeys. Try the latest Chrome, Safari, Edge or Firefox.",
     errNetwork: "Couldn't reach Kjoser. Check your connection and try again.", errSlow: "Too many tries. Wait a minute and try again.",
@@ -732,7 +742,7 @@ const ACCT_STR = {
     working: "Esperando a tu dispositivo…", welcome: n => `¡Te damos la bienvenida, ${n}! Ya has entrado.`, welcomeBack: n => `¡Hola de nuevo, ${n}!`,
     signedInTitle: "Tu cuenta de Kjoser", signedInText: "Has entrado en este dispositivo. En otros, entra con la misma llave de acceso.",
     logout: "Salir", deleteAccount: "Eliminar mi cuenta", deleteConfirm: "¿Eliminar tu cuenta y todas tus opiniones? No se puede deshacer.",
-    errName: "Escribe un nombre (hasta 30 caracteres).", errCancelled: "Cancelado. Inténtalo de nuevo cuando quieras.",
+    acctErrName: "Escribe un nombre (hasta 30 caracteres).", errCancelled: "Cancelado. Inténtalo de nuevo cuando quieras.",
     errExists: "Este dispositivo ya tiene una llave de Kjoser. Entra con ella.", errUnknown: "No conocemos esta llave. Crea una cuenta primero.",
     errNoPasskey: "Este navegador no admite llaves de acceso. Prueba la última versión de Chrome, Safari, Edge o Firefox.",
     errNetwork: "No se pudo conectar con Kjoser. Revisa tu conexión e inténtalo de nuevo.", errSlow: "Demasiados intentos. Espera un minuto y vuelve a probar.",
@@ -755,7 +765,7 @@ const ACCT_STR = {
     working: "正在等待你的设备…", welcome: n => `欢迎，${n}！你已登录。`, welcomeBack: n => `欢迎回来，${n}！`,
     signedInTitle: "你的 Kjoser 账户", signedInText: "你已在此设备登录。在其他设备上用同一个通行密钥登录。",
     logout: "退出登录", deleteAccount: "删除我的账户", deleteConfirm: "删除你的账户和所有评价？此操作无法撤销。",
-    errName: "请输入名字（最多30个字符）。", errCancelled: "已取消。准备好后再试一次。",
+    acctErrName: "请输入名字（最多30个字符）。", errCancelled: "已取消。准备好后再试一次。",
     errExists: "此设备已有 Kjoser 通行密钥，请直接登录。", errUnknown: "无法识别此通行密钥，请先创建账户。",
     errNoPasskey: "此浏览器不支持通行密钥。请使用最新版 Chrome、Safari、Edge 或 Firefox。",
     errNetwork: "无法连接 Kjoser。请检查网络后重试。", errSlow: "尝试次数过多，请一分钟后再试。",
@@ -800,7 +810,7 @@ const fmtHours = h => h >= 12 ? t("fullDay") : t("hours", h);
 const icon = (type, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${type}"/></svg>`;
 // Photo if there is one, the drawn icon otherwise (also shown if the photo fails to load)
 const art = a => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${PHOTOS[a.id] ? `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" loading="lazy" onerror="this.parentNode.classList.remove('has-photo');this.remove()">` : ""}<span class="tag">${typeLabel(a.type)}</span></div>`;
-const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">${t("photo")}: ${esc(p.by)}, ${esc(p.lic)}, ${t("via")} <a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(STR[lang].notes[p.note] || p.note)})` : ""}</p>` : ""; };
+const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">${t("photo")}: ${esc(p.by)}, ${esc(p.lic)}, ${t("via")}<a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(STR[lang].notes[p.note] || p.note)})` : ""}</p>` : ""; };
 
 const state = { country: COUNTRIES.find(c => c.live).code, city: "all", type: "all", q: "", sort: "pop" };
 
@@ -861,12 +871,13 @@ function renderTypeChips() {
 }
 
 function renderGrid() {
-  const q = state.q.trim().toLowerCase();
+  const fold = s => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const q = fold(state.q.trim());
   let list = ACTIVITIES.map(tx).filter(a =>
     isOpen(a) && a.country === state.country &&
     (state.city === "all" || a.city === state.city) &&
     (state.type === "all" || a.type === state.type) &&
-    (!q || [a.title, ACTIVITIES.find(x => x.id === a.id).title, a.city, place(a.city), countryName(a.country), typeLabel(a.type), TYPES[a.type].label].join(" ").toLowerCase().includes(q)));
+    (!q || fold([a.title, ACTIVITIES.find(x => x.id === a.id).title, a.city, place(a.city), countryName(a.country), typeLabel(a.type), TYPES[a.type].label].join(" ")).includes(q)));
   const sorters = { pop: (a, b) => b.pop - a.pop, dur: (a, b) => a.hours - b.hours, lvl: (a, b) => LEVELS.indexOf(a.level) - LEVELS.indexOf(b.level) || b.pop - a.pop };
   list.sort(sorters[state.sort]);
   $("#count").textContent = t("count", list.length);
@@ -895,14 +906,55 @@ function renderGrid() {
 }
 
 /* ---------- Booking ---------- */
-// YYYY-MM-DD in the visitor's own time zone (toISOString would use UTC and be a day off around midnight)
-function isoDate(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; }
+// Booking limits use the visitor's own calendar day; max is clamped to the end of a shorter month
+const ymd = (y, m, d) => `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+function bookingLimits() {
+  // The visitor's own calendar day (checks/booking.spec.mjs: "earliest bookable date is local tomorrow")
+  const now = new Date(), y = now.getFullYear(), m = now.getMonth(), d = now.getDate();
+  const tom = new Date(Date.UTC(y, m, d + 1));
+  const lastDay = new Date(Date.UTC(y, m + 7, 0)).getUTCDate();   // 31 Aug + 6 months = end of Feb, not March
+  const max = new Date(Date.UTC(y, m + 6, Math.min(d, lastDay)));
+  const iso = x => ymd(x.getUTCFullYear(), x.getUTCMonth() + 1, x.getUTCDate());
+  return { min: iso(tom), max: iso(max) };
+}
 let panelWatch = null;
 
-function renderBooking(a) {
+let booked = null;   // the confirmed booking, kept so the confirmation can be redrawn in another language
+// Booking form values, so a language switch (which redraws the page) keeps what the visitor typed
+function snapBooking() {
+  const f = $("#book-form");
+  return { booked, form: f ? {
+    people: +$("#people").textContent, date: $("#date").value,
+    slot: (f.querySelector("input[name=slot]:checked") || {}).value,
+    addons: [...f.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value),
+    name: $("#name").value, email: $("#email").value, phone: $("#phone").value, notes: $("#notes").value } : null };
+}
+function showConfirm(a, b) {
+  const date = new Date(b.iso + "T00:00:00").toLocaleDateString(LANGS[lang].locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  const chosen = a.addons.filter(o => b.addons.includes(o.id));
+  $("#mbar").hidden = true;
+  $("#panel").innerHTML = `
+      <div class="confirm">
+        <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
+        <h2>${t("booked", esc(b.first))}</h2>
+        <span class="ref" aria-label="${t("refLabel")}">${b.ref}</span>
+        <div class="summary" style="border-top:0;padding-top:0">
+          <div class="row"><span>${t("activity")}</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
+          <div class="row"><span>${t("date")}</span><span>${date}</span></div>
+          <div class="row"><span>${t("startTime")}</span><span>${b.slot}</span></div>
+          <div class="row"><span>${t("people")}</span><span>${b.people}</span></div>
+          ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
+          <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(b.total, a.cur)}</span></div>
+        </div>
+        <p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), b.slot)}</p>
+        <button class="btn wide" type="button" data-home>${t("another")}</button>
+      </div>`;
+}
+
+function renderBooking(a, snap) {
   a = tx(a);
-  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
-  const max = new Date(); max.setMonth(max.getMonth() + 6);
+  const lim = bookingLimits();
+  booked = snap ? snap.booked : null;
   $("#book-layout").innerHTML = `
     <article class="detail">
       ${art(a)}
@@ -935,7 +987,7 @@ function renderBooking(a) {
 
           <div class="field" id="f-date">
             <label class="lbl" for="date">${t("date")}</label>
-            <input id="date" type="date" min="${isoDate(tomorrow)}" max="${isoDate(max)}" value="${isoDate(tomorrow)}" required>
+            <input id="date" type="date" min="${lim.min}" max="${lim.max}" value="${lim.min}" required>
             <span class="err" id="e-date"></span>
           </div>
 
@@ -998,8 +1050,8 @@ function renderBooking(a) {
   const form = $("#book-form");
   const update = () => {
     $("#people").textContent = people;
-    $("#minus").disabled = people <= 1;
-    $("#plus").disabled = people >= a.group;
+    $("#minus").setAttribute("aria-disabled", people <= 1);
+    $("#plus").setAttribute("aria-disabled", people >= a.group);
     const chosen = a.addons.filter(o => $("#ad-" + o.id).checked);
     const base = a.price * people;
     const rows = [`<div class="row"><span>${fmt(a.price, a.cur)} × ${t("nPeople", people)}</span><span>${fmt(base, a.cur)}</span></div>`];
@@ -1013,6 +1065,13 @@ function renderBooking(a) {
   $("#minus").onclick = () => { if (people > 1) { people--; update(); } };
   $("#plus").onclick = () => { if (people < a.group) { people++; update(); } };
   form.addEventListener("change", update);
+  const f0 = snap && snap.form;
+  if (f0) {
+    people = f0.people; $("#date").value = f0.date;
+    for (const r of form.querySelectorAll("input[name=slot]")) r.checked = r.value === f0.slot;
+    for (const c of form.querySelectorAll("input[type=checkbox]")) c.checked = f0.addons.includes(c.value);
+    for (const k of ["name", "email", "phone", "notes"]) $("#" + k).value = f0[k];
+  }
   update();
 
   form.addEventListener("submit", e => {
@@ -1034,39 +1093,24 @@ function renderBooking(a) {
 
     const { total, chosen } = update();
     const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
-    const date = new Date($("#date").value + "T00:00:00").toLocaleDateString(LANGS[lang].locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
     const slot = form.querySelector("input[name=slot]:checked").value;
-    $("#mbar").hidden = true;
-    $("#panel").innerHTML = `
-      <div class="confirm">
-        <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
-        <h2>${t("booked", esc($("#name").value.trim().split(" ")[0]))}</h2>
-        <span class="ref" aria-label="${t("refLabel")}">${ref}</span>
-        <div class="summary" style="border-top:0;padding-top:0">
-          <div class="row"><span>${t("activity")}</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
-          <div class="row"><span>${t("date")}</span><span>${date}</span></div>
-          <div class="row"><span>${t("startTime")}</span><span>${slot}</span></div>
-          <div class="row"><span>${t("people")}</span><span>${people}</span></div>
-          ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
-          <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(total, a.cur)}</span></div>
-        </div>
-        <p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), slot)}</p>
-        <button class="btn wide" type="button" data-home>${t("another")}</button>
-      </div>`;
+    booked = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), total, first: $("#name").value.trim().split(" ")[0] };
+    showConfirm(a, booked);
     $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
+  if (booked) showConfirm(a, booked);
 }
 
 /* ---------- Navigation: switch views in the page (the artifact viewer doesn't pass hash changes through) ---------- */
 let current = null;
-function show(id) {
+function show(id, snap) {
   const a = id && ACTIVITIES.find(x => x.id === id && isOpen(x));
   current = a ? a.id : null;
   $("#view-list").hidden = !!a;
   $("#view-book").hidden = !a;
-  if (a) { renderBooking(a); loadReviews(a.id); document.title = tx(a).title + " · Kjoser"; }
+  if (a) { renderBooking(a, snap); loadReviews(a.id); document.title = tx(a).title + " · Kjoser"; }
   else { document.title = t("docTitle"); renderGrid(); }   // redraw so new ratings show on the cards
-  window.scrollTo(0, 0);
+  if (!snap) { window.scrollTo(0, 0); revDraft = null; }
 }
 
 /* ---------- Loader: the square panel covers the page until the new view's top photos are ready ---------- */
@@ -1085,7 +1129,8 @@ function hideLoader(view, token) {
     document.body.removeAttribute("aria-busy");
   });
 }
-function go(id) {
+function go(id, push = true) {
+  if (push) history.pushState(null, "", id ? "#book-" + id : location.pathname + location.search);
   const token = ++loadToken;
   loader.hidden = false;
   document.body.setAttribute("aria-busy", "true");
@@ -1100,6 +1145,15 @@ document.addEventListener("click", e => {
   if (open) { e.preventDefault(); go(open.dataset.open); }
   else if (home) { e.preventDefault(); go(null); }
 });
+// The address bar follows the view: Back/Forward (popstate) and edited hashes show the matching view without a new history entry
+function routeId() {
+  const id = location.hash.startsWith("#book-") ? decodeURIComponent(location.hash.slice(6)) : null;
+  if (id && !ACTIVITIES.some(x => x.id === id && isOpen(x))) { history.replaceState(null, "", location.pathname + location.search); return null; }
+  return id;
+}
+const onRoute = () => { const id = routeId(); if (id !== current) go(id, false); };
+window.addEventListener("popstate", onRoute);
+window.addEventListener("hashchange", onRoute);
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 
@@ -1120,10 +1174,12 @@ function setLang(next) {
   if (!LANGS[next] || next === lang) return;
   lang = next;
   try { localStorage.setItem("kjoser-lang", lang); } catch {}
+  const snap = current ? { ...snapBooking(), scroll: window.scrollY } : null;
+  if (snap) captureDraft();
   applyStatic();
   renderCountryChips(); renderCityChips(); renderTypeChips(); renderGrid();
-  if (current) show(current); else document.title = t("docTitle");
-  $("#lang-switch [aria-pressed=true]").focus();
+  if (current) { show(current, snap); window.scrollTo(0, snap.scroll); } else document.title = t("docTitle");
+  $("#lang-switch [aria-pressed=true]").focus({ preventScroll: true });
 }
 $("#lang-switch").addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
 
@@ -1175,7 +1231,7 @@ function errText(e) {
   return t({
     network: "errNetwork", slow_down: "errSlow", challenge_expired: "errExpired", signed_out: "errSignedOut",
     unknown_passkey: "errUnknown", already_registered: "errExists", InvalidStateError: "errExists",
-    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "errName", bad_stars: "errStars", bad_comment: "errComment",
+    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "acctErrName", bad_stars: "errStars", bad_comment: "errComment",
   }[code] || "errGeneric");
 }
 function setSession(newToken, user) {
@@ -1275,7 +1331,7 @@ function renderAcct(msg = "", kind = "") {
   $("#join-form").addEventListener("submit", async e => {
     e.preventDefault();
     const name = nameIn.value.trim();
-    if (!name || [...name].length > 30) { say(t("errName"), "bad"); nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
+    if (!name || [...name].length > 30) { say(t("acctErrName"), "bad"); nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
     nameIn.removeAttribute("aria-invalid");
     busy(true); say(t("working"));
     try { const u = await signUp(name); renderAcctBtn(); done(t("welcome", u.name)); }
@@ -1309,7 +1365,12 @@ function renderTitleRating(id) {
   if (b) b.onclick = () => { const sec = $("#reviews"); sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("#rev-title").setAttribute("tabindex", "-1"); $("#rev-title").focus({ preventScroll: true }); };
 }
 // Reviews on the booking page
-let reviewsFor = null;
+let reviewsFor = null, revDraft = null;
+// An unsent review (stars and text) survives a language switch: saved before the redraw, put back when the form is drawn again
+function captureDraft() {
+  const text = $("#rev-text");
+  if (text) revDraft = { id: current, stars: +(($("#star-pick input:checked") || {}).value || 0), text: text.value };
+}
 async function loadReviews(id) {
   reviewsFor = id;
   let data;
@@ -1356,6 +1417,10 @@ function renderReviews(id, data, msg = "", kind = "") {
   pick.addEventListener("change", () => paint(chosen()));
   pick.addEventListener("mouseover", e => { const l = e.target.closest("label"); if (l) paint(+l.dataset.n); });
   pick.addEventListener("mouseleave", () => paint(chosen()));
+  if (revDraft && revDraft.id === id) {
+    const r = revDraft.stars && $("#star-" + revDraft.stars); if (r) { r.checked = true; paint(revDraft.stars); }
+    text.value = revDraft.text; revDraft = null;
+  }
   const count = () => { const n = COMMENT_MAX - [...text.value].length; left.textContent = t("charsLeft", Math.max(0, n)); left.style.color = n < 0 ? "var(--err)" : ""; };
   text.addEventListener("input", count); count();
   const say = (s, k = "") => { const m = $("#rev-msg"); m.textContent = s; m.className = "msg " + k; };
@@ -1392,7 +1457,7 @@ loadRatings();
 renderChips();
 renderGrid();
 // A shared link ending in #book-<id> still opens that activity directly
-show(location.hash.startsWith("#book-") ? location.hash.slice(6) : null);
+show(routeId());
 // First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
 document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken);
