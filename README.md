@@ -27,7 +27,8 @@ The look follows the Kjoser design system (brand v2): cyan `#00cee1` and yellow 
 - Colours, fonts, spacing and radii are CSS custom properties at the top of the `<style>` in `index.html`. Their names match the design system's tokens; change a colour there, not in individual rules.
 - Cyan (`--accent`) is a fill with dark text on it; for cyan text, links and focus rings use `--accent-text`. Yellow text uses `--sun-text`.
 - Brand files: `assets/kjoser-mark.svg` (also the favicon) and `assets/kjoser-app-icon.svg`.
-- Hieroglyph frieze: a decorative strip under the header and above the footer, set in Noto Sans Egyptian Hieroglyphs (Google Fonts, SIL OFL). It uses nature signs only (sun, star, water, desert hills, boat), never gods or people, and is hidden from screen readers.
+- Hieroglyph frieze: a decorative strip under the header and above the footer, in brand yellow (`--brand-101`, #ffc300), set in Noto Sans Egyptian Hieroglyphs (Google Fonts, SIL OFL). It uses nature signs only (sun, star, water, desert hills, boat), never gods or people, and is hidden from screen readers.
+- Lighter type: Tarotheque comes in one heavy weight, so headings get a thin outline in the background colour (`-webkit-text-stroke`, 0.028em) that slims the letters. Figtree text tops out at semibold (600).
 - Page loader: a square panel (`#loader`) shows on first load and while switching between the list and an activity, until the top photos are in (at least 0.35 s, at most 2 s).
 
 ## Fonts
