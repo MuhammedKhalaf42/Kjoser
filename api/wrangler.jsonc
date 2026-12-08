@@ -21,7 +21,7 @@
     { "binding": "DB", "database_name": "kjoser", "database_id": "b68b7302-5a5d-4114-99a3-2e09b866d55f" }
   ],
   "ratelimits": [
-    { "name": "AUTH_LIMIT", "namespace_id": "4201", "simple": { "limit": 15, "period": 60 } },
+    { "name": "AUTH_LIMIT", "namespace_id": "4201", "simple": { "limit": 40, "period": 60 } },
     { "name": "WRITE_LIMIT", "namespace_id": "4202", "simple": { "limit": 20, "period": 60 } }
   ]
 }

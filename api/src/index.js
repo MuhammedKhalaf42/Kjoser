@@ -56,7 +56,7 @@ async function route(request, env, url, origin, allowed) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const m = request.method;
 
-  if (m === "GET" && path === "/") return Response.json({ ok: true, service: "kjoser-api" });
+  if ((m === "GET" || m === "HEAD") && path === "/") return Response.json({ ok: true, service: "kjoser-api" });
 
   if (path.startsWith("/auth/")) {
     if (m !== "POST") throw new HttpError(405, "method_not_allowed");
@@ -169,12 +169,20 @@ async function registerVerify(request, env, origin) {
   const userId = crypto.randomUUID();
   const glyph = GLYPHS[randomBytes(1)[0] % GLYPHS.length];
   const now = Date.now();
-  await env.DB.batch([
-    env.DB.prepare("INSERT INTO users (id, webauthn_id, name, glyph, created_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(userId, pending.webauthnId, pending.name, glyph, now),
-    env.DB.prepare("INSERT INTO credentials (id, user_id, public_key, alg, sign_count, created_at) VALUES (?, ?, ?, ?, ?, ?)")
-      .bind(credId, userId, JSON.stringify(jwk), alg, auth.signCount, now),
-  ]);
+  try {
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO users (id, webauthn_id, name, glyph, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(userId, pending.webauthnId, pending.name, glyph, now),
+      env.DB.prepare("INSERT INTO credentials (id, user_id, public_key, alg, sign_count, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .bind(credId, userId, JSON.stringify(jwk), alg, auth.signCount, now),
+    ]);
+  } catch (err) {
+    // A concurrent registration of the same passkey slipped past the check above.
+    if (/UNIQUE|constraint/i.test(err instanceof Error ? `${err.message} ${err.cause?.message ?? ""}` : String(err))) {
+      throw new HttpError(409, "already_registered", "This passkey already has an account. Log in instead.");
+    }
+    throw err;
+  }
   console.log(JSON.stringify({ message: "account created", alg }));
   const token = await newSession(env, userId);
   return Response.json({ token, user: { id: userId, name: pending.name, glyph } });
@@ -223,8 +231,15 @@ async function loginVerify(request, env, origin) {
   if (!ok) throw new HttpError(401, "bad_signature");
   // A counter that goes backwards suggests a cloned authenticator. Synced passkeys always send 0.
   if (auth.signCount > 0 || row.sign_count > 0) {
-    if (auth.signCount <= row.sign_count) throw new HttpError(401, "bad_counter");
-    await env.DB.prepare("UPDATE credentials SET sign_count = ? WHERE id = ?").bind(auth.signCount, credId).run();
+    if (auth.signCount === 0) {
+      // Stored counter > 0 but the authenticator now sends 0 (e.g. a synced passkey): accept, keep the stored value.
+      console.warn(JSON.stringify({ message: "sign counter reset to 0", stored: row.sign_count }));
+    } else {
+      if (auth.signCount <= row.sign_count) throw new HttpError(401, "bad_counter");
+      // Atomic compare-and-set: a concurrent login that already advanced the counter makes this match no rows.
+      const r = await env.DB.prepare("UPDATE credentials SET sign_count = ? WHERE id = ? AND sign_count < ?").bind(auth.signCount, credId, auth.signCount).run();
+      if (!r.meta || r.meta.changes === 0) throw new HttpError(401, "bad_counter");
+    }
   }
   const token = await newSession(env, row.id);
   return Response.json({ token, user: { id: row.id, name: row.name, glyph: row.glyph } });
@@ -260,8 +275,9 @@ async function listReviews(request, env, activityId) {
 
 async function putReview(request, env, user, activityId) {
   const body = await readJson(request);
-  const stars = Number(body.stars);
-  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new HttpError(400, "bad_stars", "Pick 1 to 5 stars.");
+  const stars = body.stars;
+  if (typeof stars !== "number" || !Number.isInteger(stars) || stars < 1 || stars > 5) throw new HttpError(400, "bad_stars", "Pick 1 to 5 stars.");
+  if (body.comment != null && typeof body.comment !== "string") throw new HttpError(400, "bad_comment_type", "The comment must be text.");
   const comment = cleanText(body.comment ?? "", COMMENT_MAX);
   if (comment === null) throw new HttpError(400, "bad_comment", `Keep your comment under ${COMMENT_MAX} characters.`);
   const now = Date.now();
@@ -480,8 +496,10 @@ function str(v, max) {
   return v;
 }
 
-// Control, private-use, unassigned and format characters (except ZWJ/ZWNJ); newlines are kept by cleanText.
-const INVISIBLE = /[\p{Cc}\p{Co}\p{Cn}\p{Cs}](?<!\n)|(?![\u200C\u200D])\p{Cf}/gu;
+// Control, private-use, unassigned and surrogate characters, plus an explicit set of harmful format characters
+// (bidi controls, zero-width space, word joiner and invisible operators, BOM, interlinear annotation).
+// Other format characters stay: ZWJ/ZWNJ, emoji tag sequences (flags), soft hyphen, Arabic signs. Newlines are kept.
+const INVISIBLE = /[\p{Cc}\p{Co}\p{Cn}\p{Cs}](?<!\n)|[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB]/gu;
 
 function cleanName(v) {
   if (typeof v !== "string") return null;
