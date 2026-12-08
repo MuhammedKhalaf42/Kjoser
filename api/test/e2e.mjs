@@ -131,6 +131,46 @@ try {
   await q.waitForFunction(() => document.querySelector("#acct-btn").textContent.trim() === "Log in", null, { timeout: 10000 });
   assert.equal(await q.evaluate(() => localStorage.getItem("kjoser-token")), null, "stale token removed");
 
+  log("a confirmed booking reaches the API and offers a WhatsApp message");
+  await p.goto(SITE + "#book-aswan-nubian-village"); await p.reload();
+  await p.waitForSelector("#book-form");
+  await p.fill("#name", "Sara Ahmed"); await p.fill("#email", "sara@example.com");
+  await p.fill("#phone", "+20 100 123 4567"); await p.fill("#notes", "Hotel Nile, one vegetarian");
+  await p.click("#rd-camel-plus");
+  await p.click("button[type=submit]");
+  await p.waitForSelector(".confirm");
+  const ref = (await p.textContent(".confirm .ref")).trim();
+  assert.match(ref, /^KJ-[A-Z0-9]{4}-EG$/, "the confirmation shows a reference");
+  assert.equal(await p.locator(".confirm .msg.bad").count(), 0, "saved, so no failure notice");
+  const href = await p.getAttribute("#wa-send", "href");
+  assert.match(href, /^https:\/\/wa\.me\/\d[\dX]*\?text=/, "a wa.me link with the operator's number");
+  assert.equal(await p.getAttribute("#wa-send", "rel"), "noopener");
+  const waText = decodeURIComponent(href.split("?text=")[1]);
+  for (const bit of [ref, "Nubian village visit", "Getting there: By felucca", "Camel ride: 1 rider", "People: 2", "Sara Ahmed", "+20 100 123 4567", "sara@example.com", "Hotel Nile, one vegetarian"]) {
+    assert.ok(waText.includes(bit), `the WhatsApp message says "${bit}" (got: ${waText})`);
+  }
+  if (SHOTS) await p.screenshot({ path: SHOTS + "/booked.png", fullPage: true });
+
+  log("the API refuses a booking for an unknown activity");
+  const refused = await p.evaluate(async () => {
+    const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "KJ-TEST-EG", activity_id: "not-an-activity", date: "2099-01-01", slot: "09:00",
+        people: 2, total: 100, currency: "EGP", name: "Test Traveller", phone: "+20 100 123 4567" }) });
+    return { status: r.status, body: await r.json().catch(() => ({})) };
+  });
+  assert.equal(refused.status, 404, "unknown activity is a 404");
+  assert.equal(refused.body.error, "unknown_activity");
+
+  log("the API refuses a booking with no phone number");
+  const noPhone = await p.evaluate(async () => {
+    const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ref: "KJ-TEST-EG", activity_id: "aswan-gym", date: "2099-01-01", slot: "06:00",
+        people: 2, total: 600, currency: "EGP", name: "Test Traveller", phone: "" }) });
+    return { status: r.status, body: await r.json().catch(() => ({})) };
+  });
+  assert.equal(noPhone.status, 400);
+  assert.equal(noPhone.body.error, "bad_phone");
+
   assert.deepEqual(errors, [], "no page errors");
   console.log("\nALL PASSED");
 } catch (e) {

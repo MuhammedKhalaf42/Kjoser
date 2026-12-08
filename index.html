@@ -242,6 +242,12 @@ legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09e
 .confirm .tick { width: 48px; height: 48px; border-radius: 50%; background: var(--ok); color: var(--surface); display: grid; place-items: center; }
 .confirm h2 { font-size: 26px; font-weight: 400; }
 .ref { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.08em; background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; justify-self: start; }
+/* Sending the booking on to the operator: the one thing left to do on the confirmation */
+.send-op { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--accent-soft); }
+.send-op p { margin: 0; font-size: 14px; }
+.send-op .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.send-op .btn svg { width: 20px; height: 20px; flex: none; }
+.confirm a.btn { text-align: center; }
 
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 footer .wrap { padding-block: 20px; }
@@ -379,6 +385,7 @@ b, strong { font-weight: 600; }
     <symbol id="i-cycling" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="32" r="8"/><circle cx="36" cy="32" r="8"/><path d="M12 32l8-14h12l4 14"/><path d="M20 18l6 14h-14"/><path d="M17 14h6M30 12h5l-3 6"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.6-4.8A8.5 8.5 0 1 1 21 11.5z"/></symbol>
     <symbol id="i-sailing" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 37 25 5"/><path d="M25 5c8 7 15 16 18 27H20z"/><path d="M5 35h38l-5 7H11z"/><path d="M3 46c3.5-2 7-2 10.5 0s7 2 10.5 0 7-2 10.5 0 7 2 10.5 0"/></symbol>
     <symbol id="i-culture" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24a16 14 0 0 1 32 0"/><path d="M8 24v18M40 24v18M4 42h40"/><path d="M19 42V33a5 5 0 0 1 10 0v9"/><path d="M12.5 31v4M35.5 31v4"/><path d="M24 10V5"/></symbol>
     <symbol id="i-gym" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="6" height="16" rx="1.5"/><rect x="35" y="16" width="6" height="16" rx="1.5"/><rect x="2" y="20" width="5" height="8" rx="1"/><rect x="41" y="20" width="5" height="8" rx="1"/><path d="M13 24h22"/></symbol>
@@ -468,6 +475,8 @@ b, strong { font-weight: 600; }
 </footer>
 
 <script>
+// Confirmed bookings are sent to the operator on WhatsApp. Swap the number to go live; digits only.
+const WHATSAPP_NUMBER = "20XXXXXXXXXX"; // operator's WhatsApp, country code first, digits only
 // To open a new country, add it here with live: true and add its listings to ACTIVITIES
 const COUNTRIES = [
   { code: "EG", name: "Egypt", live: true },
@@ -595,6 +604,8 @@ const STR = {
     errEmail: "Enter an email address like name@example.com.", errPhone: "Enter a phone number with country code so the guide can reach you.",
     booked: n => `You're booked, ${n}.`, refLabel: "Booking reference", payOnDay: "Pay on the day",
     showRef: (meet, slot) => `Show this reference at <strong style="color:var(--ink)">${meet}</strong> 15 minutes before ${slot}.`,
+    waNote: "One last step: send your booking to the operator on WhatsApp so they can confirm your place.",
+    waSend: "Send on WhatsApp", waUnsaved: "We couldn't reach Kjoser just now, so your booking is only on this screen. Send it on WhatsApp and the operator will have it.",
     another: "Find another activity",
     levels: { Easy: "Easy", Moderate: "Moderate", Challenging: "Challenging" },
     types: { kayaking: "Kayaking", cycling: "Cycling", gym: "Gym", sandboarding: "Sandboarding", surfing: "Surfing", hiking: "Hiking", snorkeling: "Snorkeling", diving: "Diving", desert: "Desert trek", canyoning: "Canyoning", sailing: "Felucca", culture: "Culture" },
@@ -631,6 +642,8 @@ const STR = {
     errEmail: "Escribe un correo como nombre@ejemplo.com.", errPhone: "Escribe un teléfono con prefijo internacional para que el guía pueda contactarte.",
     booked: n => `¡Reserva hecha, ${n}!`, refLabel: "Referencia de la reserva", payOnDay: "Pagas el mismo día",
     showRef: (meet, slot) => `Muestra esta referencia en <strong style="color:var(--ink)">${meet}</strong> 15 minutos antes de las ${slot}.`,
+    waNote: "Un último paso: envía tu reserva al operador por WhatsApp para que pueda confirmar tu plaza.",
+    waSend: "Enviar por WhatsApp", waUnsaved: "No pudimos conectar con Kjoser ahora mismo, así que tu reserva solo está en esta pantalla. Envíala por WhatsApp y el operador la tendrá.",
     another: "Buscar otra actividad",
     levels: { Easy: "Fácil", Moderate: "Moderado", Challenging: "Exigente" },
     types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo", sailing: "Faluca", culture: "Cultura" },
@@ -669,6 +682,8 @@ const STR = {
     errEmail: "请输入有效的邮箱地址，例如 name@example.com。", errPhone: "请输入带国家区号的电话号码，方便向导联系你。",
     booked: n => `预订成功，${n}！`, refLabel: "预订编号", payOnDay: "当天支付",
     showRef: (meet, slot) => `请在 ${slot} 前15分钟到 <strong style="color:var(--ink)">${meet}</strong> 出示此编号。`,
+    waNote: "还有最后一步：通过 WhatsApp 把预订发给运营商，他们就能为你确认名额。",
+    waSend: "通过 WhatsApp 发送", waUnsaved: "暂时无法连接 Kjoser，你的预订目前只显示在此页面。请通过 WhatsApp 发送，运营商即可收到。",
     another: "查找其他活动",
     levels: { Easy: "简单", Moderate: "中等", Challenging: "有挑战" },
     types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降", sailing: "三角帆船", culture: "文化体验" },
@@ -989,6 +1004,48 @@ function snapBooking() {
     riders: Object.fromEntries([...f.querySelectorAll("output[data-rider]")].map(x => [x.dataset.rider, +x.textContent])),
     name: $("#name").value, email: $("#email").value, phone: $("#phone").value, notes: $("#notes").value } : null };
 }
+// The booking as the operator reads it in WhatsApp: always English, whatever language the guest booked in,
+// and laid out to be read in a chat. The catalogue (ACTIVITIES) is the English copy, so it is used unchanged.
+function waMessage(a, b) {
+  const en = ACTIVITIES.find(x => x.id === a.id) || a;
+  const money = n => {
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: en.cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+    catch { return en.cur + " " + n; }
+  };
+  const date = new Date(b.iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  const lines = ["New Kjoser booking", b.ref, "", en.title,
+    `Date: ${date}`, `Start: ${b.slot}`, `People: ${b.people}`];
+  for (const c of en.choices || []) {
+    const o = c.options.find(x => x.id === (b.picks || {})[c.id]) || c.options[0];
+    lines.push(`${c.label}: ${o.label}`);
+  }
+  for (const o of en.addons.filter(o => o.per === "rider")) {
+    const n = (b.riders || {})[o.id] || 0;
+    if (n) lines.push(`${o.label}: ${n} ${n === 1 ? "rider" : "riders"}`);
+  }
+  for (const o of en.addons.filter(o => o.per !== "rider" && b.addons.includes(o.id))) {
+    lines.push(`Add-on: ${o.label}${o.per === "person" ? ` (× ${b.people})` : ""}`);
+  }
+  lines.push(`Total: ${money(b.total)} (pay on the day)`, "", `Name: ${b.name}`, `Phone: ${b.phone}`);
+  if (b.email) lines.push(`Email: ${b.email}`);
+  if (b.notes) lines.push(`Notes: ${b.notes}`);
+  return lines.join("\n");
+}
+const waLink = (a, b) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage(a, b))}`;
+
+// Store the booking with the API (api/src/index.js). Returns true if it was saved; a failure never
+// stops the guest seeing their reference, so it is reported, not thrown.
+async function saveBooking(a, b) {
+  try {
+    await api("/bookings", { method: "POST", body: {
+      ref: b.ref, activity_id: a.id, date: b.iso, slot: b.slot, people: b.people,
+      picks: b.picks, riders: Object.values(b.riders || {}).reduce((n, v) => n + v, 0),
+      addons: b.addons, total: b.total, currency: a.cur, lang,
+      name: b.name, email: b.email, phone: b.phone, notes: b.notes } });
+    return true;
+  } catch (err) { console.warn("booking not saved:", (err && err.code) || err); return false; }
+}
+
 function showConfirm(a, b) {
   const date = new Date(b.iso + "T00:00:00").toLocaleDateString(LANGS[lang].locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
   const chosen = a.addons.filter(o => b.addons.includes(o.id));
@@ -1007,8 +1064,13 @@ function showConfirm(a, b) {
           ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
           <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(b.total, a.cur)}</span></div>
         </div>
+        ${b.saved === false ? `<p class="msg bad">${t("waUnsaved")}</p>` : ""}
+        <div class="send-op">
+          <p>${t("waNote")}</p>
+          <a class="btn wide" id="wa-send" href="${esc(waLink(a, b))}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>${t("waSend")}</a>
+        </div>
         <p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), b.slot)}</p>
-        <button class="btn wide" type="button" data-home>${t("another")}</button>
+        <button class="btn wide ghost" type="button" data-home>${t("another")}</button>
       </div>`;
 }
 
@@ -1165,7 +1227,7 @@ function renderBooking(a, snap) {
   }
   update();
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const checks = [
       ["date", v => v && v >= $("#date").min && v <= $("#date").max, t("errDate")],
@@ -1185,7 +1247,16 @@ function renderBooking(a, snap) {
     const { total, chosen, picks } = update();
     const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
     const slot = form.querySelector("input[name=slot]:checked").value;
-    booked = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), picks, riders: { ...riders }, total, first: $("#name").value.trim().split(" ")[0] };
+    const b = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), picks, riders: { ...riders }, total,
+      first: $("#name").value.trim().split(" ")[0], name: $("#name").value.trim(),
+      email: $("#email").value.trim(), phone: $("#phone").value.trim(), notes: $("#notes").value.trim() };
+    // Send the booking to the operator's API first, then confirm. If it doesn't get through, the guest still
+    // gets their reference and the WhatsApp button — the booking is never lost to a failed request.
+    const submit = form.querySelector("button[type=submit]");
+    submit.disabled = true;
+    b.saved = await saveBooking(a, b);
+    submit.disabled = false;
+    booked = b;
     showConfirm(a, booked);
     $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });

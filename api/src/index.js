@@ -16,12 +16,24 @@
 //   GET    /reviews/:activityId                               -> { avg, count, reviews: [...] }
 //   PUT    /reviews/:activityId     (signed in) { stars, comment }
 //   DELETE /reviews/:activityId     (signed in)
+//   POST   /bookings                (public) a confirmed booking                 -> { ref }
 
 const CHALLENGE_TTL = 5 * 60 * 1000;            // a passkey prompt has 5 minutes
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;   // stay signed in for 30 days
 const MAX_BODY = 32 * 1024;
 const NAME_MAX = 30;
 const COMMENT_MAX = 500;
+// Bookings
+const PEOPLE_MAX = 50;          // the biggest group in the catalogue is 20; this is only a sanity cap
+const GUEST_NAME_MAX = 60;      // the lead traveller's name as on their ID, so roomier than an account name
+const TOTAL_MAX = 1e7;
+const NOTES_MAX = 500;
+const EMAIL_MAX = 100;
+const PHONE_MAX = 30;
+const SLOT_MAX = 5;
+const REF_MAX = 20;
+const PICK_MAX = 40;            // length of one choice/option/add-on id
+const LANGS = ["en", "es", "zh"];
 const GLYPHS = ["𓃒", "𓃗", "𓃠", "𓃭", "𓃯", "𓄿", "𓅃", "𓅓", "𓆈", "𓆉", "𓆏", "𓆣", "𓇋", "𓇳", "𓇼", "𓊝"];
 
 class HttpError extends Error {
@@ -94,6 +106,14 @@ async function route(request, env, url, origin, allowed) {
     const ratings = {};
     for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
     return Response.json({ ratings }, { headers: { "Cache-Control": "no-cache" } });
+  }
+
+  if (path === "/bookings") {
+    if (m !== "POST") throw new HttpError(405, "method_not_allowed");
+    // Guests book without an account; a signed-in guest is recorded, never required.
+    const user = await currentUser(request, env);
+    await limit(env.WRITE_LIMIT, user ? user.id : ip(request));
+    return createBooking(request, env, user);
   }
 
   const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
@@ -286,6 +306,90 @@ async function putReview(request, env, user, activityId) {
      ON CONFLICT (activity_id, user_id) DO UPDATE SET stars = excluded.stars, comment = excluded.comment, updated_at = excluded.updated_at`
   ).bind(activityId, user.id, stars, comment, now, now).run();
   return Response.json({ ok: true });
+}
+
+/* ---------------- Bookings ---------------- */
+
+// A guest fills in the form on the site, taps "Confirm booking", and the page posts the booking here before
+// showing the confirmation. Nobody has to be signed in: if a session token comes with it we note who booked.
+//
+// `total` is the figure the page worked out and showed the guest. The price list lives in index.html and the
+// Worker has no copy of it, so the total cannot be recomputed here and is stored as sent — together with
+// everything it is made of (people, picks, riders, addons), so a total that doesn't add up can be spotted
+// later. See api/README.md.
+async function createBooking(request, env, user) {
+  const body = await readJson(request);
+
+  const activityId = typeof body.activity_id === "string" ? body.activity_id : "";
+  if (!activityIds(env).includes(activityId)) throw new HttpError(404, "unknown_activity");
+
+  if (typeof body.ref !== "string" || body.ref.length > REF_MAX || !/^KJ-[A-Z0-9]{3,8}-[A-Z]{2}$/.test(body.ref)) {
+    throw new HttpError(400, "bad_ref", "That booking reference doesn't look right.");
+  }
+  const ref = body.ref;
+
+  const date = typeof body.date === "string" ? body.date : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDate(date)) throw new HttpError(400, "bad_date", "Use a date like 2027-01-31.");
+  // Whichever time zone the guest is in, their own "tomorrow" is never earlier than yesterday in UTC.
+  if (date < isoDay(Date.now() - 24 * 60 * 60 * 1000)) throw new HttpError(400, "past_date", "That date has already passed.");
+
+  if (typeof body.slot !== "string" || body.slot.length > SLOT_MAX || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.slot)) {
+    throw new HttpError(400, "bad_slot", "Pick a start time.");
+  }
+  const slot = body.slot;
+
+  const people = body.people;
+  if (!Number.isInteger(people) || people < 1 || people > PEOPLE_MAX) throw new HttpError(400, "bad_people", `Book for 1 to ${PEOPLE_MAX} people.`);
+
+  const riders = body.riders ?? 0;
+  if (!Number.isInteger(riders) || riders < 0 || riders > people) throw new HttpError(400, "bad_riders", "There can't be more riders than people.");
+
+  const total = body.total;
+  if (typeof total !== "number" || !Number.isFinite(total) || total < 0 || total > TOTAL_MAX) throw new HttpError(400, "bad_total", "That total doesn't look right.");
+
+  if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency)) throw new HttpError(400, "bad_currency");
+  const currency = body.currency;
+
+  const picks = cleanIdMap(body.picks);
+  if (picks === null) throw new HttpError(400, "bad_picks");
+  const addons = cleanIdList(body.addons);
+  if (addons === null) throw new HttpError(400, "bad_addons");
+
+  const name = cleanName(body.name, GUEST_NAME_MAX);
+  if (!name) throw new HttpError(400, "bad_name", `Use 1 to ${GUEST_NAME_MAX} characters for your name.`);
+  const phone = cleanText(body.phone ?? "", PHONE_MAX);
+  if (!phone || phone.replace(/\D/g, "").length < 7) throw new HttpError(400, "bad_phone", "Add a phone number with country code so the guide can reach you.");
+  // The email is optional: a booking is never turned away because the guest left it out.
+  const email = cleanText(body.email ?? "", EMAIL_MAX);
+  if (email === null || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new HttpError(400, "bad_email", "Use an email address like name@example.com.");
+  const notes = cleanText(body.notes ?? "", NOTES_MAX);
+  if (notes === null) throw new HttpError(400, "bad_notes", `Keep your notes under ${NOTES_MAX} characters.`);
+  const lang = LANGS.includes(body.lang) ? body.lang : "en";
+
+  await env.DB.prepare(
+    `INSERT INTO bookings (id, ref, activity_id, date, slot, people, picks, riders, addons, total, currency, name, email, phone, notes, lang, user_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+  ).bind(crypto.randomUUID(), ref, activityId, date, slot, people, JSON.stringify(picks), riders, JSON.stringify(addons), total, currency,
+    name, email, phone, notes, lang, user ? user.id : null, Date.now()).run();
+  console.log(JSON.stringify({ message: "booking saved", ref, activity: activityId, date, slot, people, riders, total, currency }));
+  return Response.json({ ref });
+}
+
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+const isRealDate = d => { const ms = Date.parse(d + "T00:00:00Z"); return Number.isFinite(ms) && isoDay(ms) === d; };   // rejects 2027-02-31
+// Choice, option and add-on ids as index.html writes them: short and lower-case, so nothing surprising is stored
+const isId = s => typeof s === "string" && s.length >= 1 && s.length <= PICK_MAX && /^[a-z0-9-]+$/.test(s);
+function cleanIdMap(v) {
+  if (v == null) return {};
+  if (typeof v !== "object" || Array.isArray(v)) return null;
+  const keys = Object.keys(v);
+  if (keys.length > 10 || !keys.every(k => isId(k) && isId(v[k]))) return null;
+  return Object.fromEntries(keys.map(k => [k, v[k]]));
+}
+function cleanIdList(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v) || v.length > 20 || !v.every(isId)) return null;
+  return [...v];
 }
 
 /* ---------------- Sessions ---------------- */
@@ -501,11 +605,11 @@ function str(v, max) {
 // Other format characters stay: ZWJ/ZWNJ, emoji tag sequences (flags), soft hyphen, Arabic signs. Newlines are kept.
 const INVISIBLE = /[\p{Cc}\p{Co}\p{Cn}\p{Cs}](?<!\n)|[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB]/gu;
 
-function cleanName(v) {
+function cleanName(v, max = NAME_MAX) {
   if (typeof v !== "string") return null;
   // Keeps ZWJ/ZWNJ (U+200C/D), which emoji and scripts like Persian need
   const s = v.normalize("NFC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
-  return s.length >= 1 && [...s].length <= NAME_MAX ? s : null;
+  return s.length >= 1 && [...s].length <= max ? s : null;
 }
 
 function cleanText(v, max) {

@@ -1,4 +1,4 @@
--- Kjoser accounts (passkeys) and activity reviews. Safe to run more than once.
+-- Kjoser accounts (passkeys), activity reviews and bookings. Safe to run more than once.
 CREATE TABLE IF NOT EXISTS users (
   id          TEXT PRIMARY KEY,           -- random UUID
   webauthn_id TEXT NOT NULL UNIQUE,       -- random 16 bytes (base64url), the passkey's user handle
@@ -39,3 +39,24 @@ CREATE TABLE IF NOT EXISTS reviews (
   PRIMARY KEY (activity_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS reviews_activity ON reviews(activity_id, updated_at DESC);
+CREATE TABLE IF NOT EXISTS bookings (
+  id          TEXT PRIMARY KEY,           -- random UUID
+  ref         TEXT NOT NULL,              -- the reference the guest is shown, e.g. KJ-7F3Q-EG
+  activity_id TEXT NOT NULL,              -- id from index.html (must be in ACTIVITY_IDS)
+  date        TEXT NOT NULL,              -- YYYY-MM-DD, the guest's own calendar day
+  slot        TEXT NOT NULL,              -- start time, HH:MM
+  people      INTEGER NOT NULL,
+  picks       TEXT NOT NULL DEFAULT '{}', -- JSON: pick-one choices, { choiceId: optionId } (e.g. transport)
+  riders      INTEGER NOT NULL DEFAULT 0, -- how many of the group take the per-rider add-on (camel ride)
+  addons      TEXT NOT NULL DEFAULT '[]', -- JSON: ids of the ticked add-ons
+  total       REAL NOT NULL,              -- what the page showed the guest; the server can't price yet (see src/index.js)
+  currency    TEXT NOT NULL,              -- ISO 4217, e.g. EGP
+  name        TEXT NOT NULL,
+  email       TEXT NOT NULL DEFAULT '',
+  phone       TEXT NOT NULL,
+  notes       TEXT NOT NULL DEFAULT '',
+  lang        TEXT NOT NULL DEFAULT 'en', -- the language the guest booked in: en, es or zh
+  user_id     TEXT REFERENCES users(id) ON DELETE SET NULL,   -- set only if the guest happened to be signed in
+  created_at  INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS bookings_created ON bookings(created_at DESC);

@@ -10,7 +10,12 @@ It is a single page, `index.html`, with no build step. Open it in a browser, or 
 ## Status: prototype
 
 - Prices, meeting points, coordinates and operator details are sample data.
-- Bookings are not stored and no payment is taken; the footer says so.
+- No payment is taken; guests pay the operator on the day.
+- A confirmed booking is stored by the API (`POST /bookings`, see `api/README.md`), and the confirmation
+  offers a "Send on WhatsApp" button that opens the booking, written in English, as a message to the operator.
+- **Before real bookings:** put the operator's real number in `WHATSAPP_NUMBER` at the top of the script in
+  `index.html` (it is the placeholder `20XXXXXXXXXX` today, so the button goes nowhere), then update the
+  footer, which still tells visitors that no operator is notified.
 
 ## Editing
 
