@@ -171,6 +171,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .price b { font-size: 19px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .price b .per { font-size: 13px; font-weight: 400; color: var(--muted); }
 .panel-head.tiered { display: grid; gap: 6px; }
+.panel-head .min { flex-basis: 100%; }
+.price small.min { margin-top: 2px; }
 .tiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; }
 .tiers li { display: flex; justify-content: space-between; gap: 12px; }
 .panel-head .tiers b { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -378,6 +380,7 @@ b, strong { font-weight: 600; }
     <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
     <symbol id="i-sailing" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 37 25 5"/><path d="M25 5c8 7 15 16 18 27H20z"/><path d="M5 35h38l-5 7H11z"/><path d="M3 46c3.5-2 7-2 10.5 0s7 2 10.5 0 7-2 10.5 0 7 2 10.5 0"/></symbol>
+    <symbol id="i-culture" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24a16 14 0 0 1 32 0"/><path d="M8 24v18M40 24v18M4 42h40"/><path d="M19 42V33a5 5 0 0 1 10 0v9"/><path d="M12.5 31v4M35.5 31v4"/><path d="M24 10V5"/></symbol>
     <symbol id="i-gym" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="6" height="16" rx="1.5"/><rect x="35" y="16" width="6" height="16" rx="1.5"/><rect x="2" y="20" width="5" height="8" rx="1"/><rect x="41" y="20" width="5" height="8" rx="1"/><path d="M13 24h22"/></symbol>
     <symbol id="i-sandboarding" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 40c10-14 22-22 42-24"/><path d="M12 36l20-12"/><circle cx="24" cy="12" r="3"/><path d="M24 15l-2 9 6 3M22 19l-6 2M24 19l7-3"/><circle cx="40" cy="7" r="3"/></symbol>
     <symbol id="i-surfing" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 34c6 0 8-6 14-6s8 6 14 6 8-6 14-6"/><path d="M3 42c6 0 8-4 14-4s8 4 14 4 8-4 14-4"/><path d="M14 22c6-14 18-16 26-14-4 8-14 14-26 14z"/><path d="M18 20l16-9"/></symbol>
@@ -484,6 +487,7 @@ const TYPES = {
   desert:       { label: "Desert trek",  art: "sand" },
   canyoning:    { label: "Canyoning",    art: "water" },
   sailing:      { label: "Felucca",      art: "water" },
+  culture:      { label: "Culture",      art: "land" },
 };
 const LEVELS = ["Easy", "Moderate", "Challenging"];
 
@@ -513,6 +517,11 @@ const ACTIVITIES = [
     blurb: "A 30-minute sail on the Nile in a traditional felucca, seeing Aswan from the water: Elephantine Island, the granite boulders, the Corniche and the west bank.",
     includes: ["Private felucca with captain", "30-minute sail", "Life jackets"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
     addons: [] },
+  { id: "aswan-nubian-village", country: "EG", city: "Aswan", type: "culture", title: "Nubian village visit", price: 300, minTotal: 1000, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "14:00"], season: "All year", pop: 90,
+    blurb: "Spend a morning or afternoon in a Nubian village on the west bank. Visit the village school, step inside a Nubian house to take in the colourful painted rooms over a glass of tea, and ride a camel if you like. You travel there by felucca or by car.",
+    includes: ["Visit to the village school", "Time inside a Nubian house", "Local guide"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
+    choices: [{ id: "transport", label: "Getting there", required: true, options: [{ id: "felucca", label: "By felucca", price: 1000 }, { id: "car", label: "By car", price: 300 }] }],
+    addons: [{ id: "camel", label: "Camel ride", price: 250, per: "rider" }] },
   { id: "aswan-gym", country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 300, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
     blurb: "Drop-in access for the day to a gym on the Corniche: free weights, machines and cardio, open until late.",
     includes: ["Gym floor access", "Locker and towel"], meet: "Corniche El Nil, Aswan, first floor reception", coords: "24.0910° N, 32.8870° E",
@@ -549,7 +558,7 @@ const ACTIVITIES = [
 ];
 
 // Photos from Wikimedia Commons, under the licences shown. "note" marks a photo not taken at the activity's own location.
-const PHOTOS = {"aswan-felucca": {"by": "Christian-wittmann-1964", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Feluke_vor_Elephantine.jpg"}, "aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-nubian-cycle": {"by": "Warren LeMay", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg"}, "aswan-simeon-camel": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
+const PHOTOS = {"aswan-nubian-village": {"by": "Hana Abdulla", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg"}, "aswan-felucca": {"by": "Christian-wittmann-1964", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Feluke_vor_Elephantine.jpg"}, "aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-nubian-cycle": {"by": "Warren LeMay", "lic": "CC0", "url": "https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg"}, "aswan-simeon-camel": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
 
 /* ---------- Languages: English, Spanish, Simplified Chinese ---------- */
 // Interface text per language. Functions take numbers or names; keep the three languages in step when you add a key.
@@ -575,7 +584,8 @@ const STR = {
     arrive: "Please arrive 15 minutes before your start time.", cancellation: "Cancellation",
     cancelText: "Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.",
     perPerson: "per person", date: "Date", startTime: "Start time", participants: "Participants", people: "People",
-    peopleHint: (a, g) => a ? `(age ${a}+, max ${g})` : `(all ages, max ${g})`, removePerson: "Remove a person", addPerson: "Add a person",
+    peopleHint: (a, g) => a ? `(age ${a}+, max ${g})` : `(all ages, max ${g})`,
+    minBooking: m => `min. ${m} per booking`, minNote: m => `(minimum ${m})`, perRider: "/ rider", riders: "Camel riders", removeRider: "Remove a camel rider", addRider: "Add a camel rider", removePerson: "Remove a person", addPerson: "Add a person",
     addons: "Add-ons", perPersonShort: "/ person", perBooking: "/ booking", yourDetails: "Your details",
     fullName: "Full name", namePh: "As on your ID", email: "Email", phone: "WhatsApp / phone",
     guideNotes: "Notes for the guide (optional)", notesPh: "Hotel name, dietary needs, swimming ability…",
@@ -587,7 +597,7 @@ const STR = {
     showRef: (meet, slot) => `Show this reference at <strong style="color:var(--ink)">${meet}</strong> 15 minutes before ${slot}.`,
     another: "Find another activity",
     levels: { Easy: "Easy", Moderate: "Moderate", Challenging: "Challenging" },
-    types: { kayaking: "Kayaking", cycling: "Cycling", gym: "Gym", sandboarding: "Sandboarding", surfing: "Surfing", hiking: "Hiking", snorkeling: "Snorkeling", diving: "Diving", desert: "Desert trek", canyoning: "Canyoning", sailing: "Felucca" },
+    types: { kayaking: "Kayaking", cycling: "Cycling", gym: "Gym", sandboarding: "Sandboarding", surfing: "Surfing", hiking: "Hiking", snorkeling: "Snorkeling", diving: "Diving", desert: "Desert trek", canyoning: "Canyoning", sailing: "Felucca", culture: "Culture" },
     places: {}, seasons: {}, notes: {},
   },
   es: {
@@ -610,7 +620,8 @@ const STR = {
     arrive: "Llega 15 minutos antes de la hora de inicio.", cancellation: "Cancelación",
     cancelText: "Cancelación gratuita hasta 24 horas antes de la hora de inicio. Si el operador cancela por el tiempo, puedes cambiar la fecha o recibir un reembolso completo.",
     perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", participants: "Participantes", people: "Personas",
-    peopleHint: (a, g) => a ? `(desde ${a} años, máx. ${g})` : `(todas las edades, máx. ${g})`, removePerson: "Quitar una persona", addPerson: "Añadir una persona",
+    peopleHint: (a, g) => a ? `(desde ${a} años, máx. ${g})` : `(todas las edades, máx. ${g})`,
+    minBooking: m => `mín. ${m} por reserva`, minNote: m => `(mínimo ${m})`, perRider: "/ jinete", riders: "Jinetes en camello", removeRider: "Quitar un jinete en camello", addRider: "Añadir un jinete en camello", removePerson: "Quitar una persona", addPerson: "Añadir una persona",
     addons: "Extras", perPersonShort: "/ persona", perBooking: "/ reserva", yourDetails: "Tus datos",
     fullName: "Nombre completo", namePh: "Como en tu documento", email: "Correo electrónico", phone: "WhatsApp / teléfono",
     guideNotes: "Notas para el guía (opcional)", notesPh: "Nombre del hotel, necesidades alimentarias, nivel de natación…",
@@ -622,7 +633,7 @@ const STR = {
     showRef: (meet, slot) => `Muestra esta referencia en <strong style="color:var(--ink)">${meet}</strong> 15 minutos antes de las ${slot}.`,
     another: "Buscar otra actividad",
     levels: { Easy: "Fácil", Moderate: "Moderado", Challenging: "Exigente" },
-    types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo", sailing: "Faluca" },
+    types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo", sailing: "Faluca", culture: "Cultura" },
     places: { Egypt: "Egipto", Aswan: "Asuán", "Sharm El Sheikh": "Sharm el-Sheij" },
     seasons: { "Oct – Apr": "oct. – abr.", "Oct – May": "oct. – may.", "Mar – Nov": "mar. – nov.", "All year": "Todo el año" },
     notes: { "not the venue": "no es el lugar de la actividad", "taken near Hurghada": "tomada cerca de Hurghada", "taken at another Red Sea reef": "tomada en otro arrecife del mar Rojo", "taken in Chile": "tomada en Chile" },
@@ -647,7 +658,8 @@ const STR = {
     arrive: "请在开始时间前15分钟到达。", cancellation: "取消政策",
     cancelText: "开始时间前24小时可免费取消。如运营商因天气原因取消，你可以改期或获得全额退款。",
     perPerson: "每人", date: "日期", startTime: "开始时间", participants: "参与人数", people: "人数",
-    peopleHint: (a, g) => a ? `（${a}岁以上，最多${g}人）` : `（所有年龄，最多${g}人）`, removePerson: "减少一人", addPerson: "增加一人",
+    peopleHint: (a, g) => a ? `（${a}岁以上，最多${g}人）` : `（所有年龄，最多${g}人）`,
+    minBooking: m => `每单最低 ${m}`, minNote: m => `（最低消费 ${m}）`, perRider: "/ 骑乘者", riders: "骑骆驼人数", removeRider: "减少一位骑骆驼者", addRider: "增加一位骑骆驼者", removePerson: "减少一人", addPerson: "增加一人",
     addons: "附加项目", perPersonShort: "/ 人", perBooking: "/ 单", yourDetails: "你的信息",
     fullName: "姓名", namePh: "与证件一致", email: "电子邮箱", phone: "WhatsApp / 电话",
     guideNotes: "给向导的备注（可选）", notesPh: "酒店名称、饮食需求、游泳能力……",
@@ -659,7 +671,7 @@ const STR = {
     showRef: (meet, slot) => `请在 ${slot} 前15分钟到 <strong style="color:var(--ink)">${meet}</strong> 出示此编号。`,
     another: "查找其他活动",
     levels: { Easy: "简单", Moderate: "中等", Challenging: "有挑战" },
-    types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降", sailing: "三角帆船" },
+    types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降", sailing: "三角帆船", culture: "文化体验" },
     places: { Egypt: "埃及", Aswan: "阿斯旺", "Sharm El Sheikh": "沙姆沙伊赫" },
     seasons: { "Oct – Apr": "10月–4月", "Oct – May": "10月–5月", "Mar – Nov": "3月–11月", "All year": "全年" },
     notes: { "not the venue": "非活动场地", "taken near Hurghada": "摄于赫尔格达附近", "taken at another Red Sea reef": "摄于红海另一处珊瑚礁", "taken in Chile": "摄于智利" },
@@ -693,6 +705,10 @@ const ACT_I18N = {
       blurb: "Un paseo de 30 minutos por el Nilo en una faluca tradicional para ver Asuán desde el agua: la isla Elefantina, las rocas de granito, la Corniche y la orilla oeste.",
       includes: ["Faluca privada con capitán", "Paseo de 30 minutos", "Chalecos salvavidas"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
       addons: {} },
+    "aswan-nubian-village": { title: "Visita a una aldea nubia",
+      blurb: "Pasa una mañana o una tarde en una aldea nubia de la orilla oeste. Visita la escuela del pueblo, entra en una casa nubia para disfrutar de sus habitaciones pintadas de colores con un té y, si quieres, monta en camello. Se llega en faluca o en coche.",
+      includes: ["Visita a la escuela del pueblo", "Tiempo dentro de una casa nubia", "Guía local"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
+      addons: { camel: "Paseo en camello" }, choices: { transport: { label: "Cómo llegar", options: { felucca: "En faluca", car: "En coche" } } } },
     "aswan-gym": { title: "Pase de día para un gimnasio en Asuán",
       blurb: "Acceso por un día a un gimnasio en la Corniche: pesas libres, máquinas y cardio, abierto hasta tarde.",
       includes: ["Acceso a la sala", "Taquilla y toalla"], meet: "Corniche del Nilo, Asuán, recepción en la primera planta",
@@ -723,6 +739,10 @@ const ACT_I18N = {
       blurb: "乘坐传统三角帆船在尼罗河上航行30分钟，从水面欣赏阿斯旺：象岛、花岗岩巨石、滨河路和西岸。",
       includes: ["含船长的私人三角帆船", "30分钟航行", "救生衣"], meet: "阿斯旺滨河路，费里亚尔花园码头",
       addons: {} },
+    "aswan-nubian-village": { title: "努比亚村庄参观",
+      blurb: "在西岸的努比亚村庄度过一个上午或下午。参观村里的学校，走进努比亚人的家，在色彩缤纷的彩绘房间里喝杯茶感受当地生活，也可以选择骑骆驼。可乘三角帆船或乘车前往。",
+      includes: ["参观村里的学校", "在努比亚人家中做客", "当地向导"], meet: "阿斯旺滨河路，费里亚尔花园码头",
+      addons: { camel: "骑骆驼" }, choices: { transport: { label: "前往方式", options: { felucca: "乘三角帆船", car: "乘车" } } } },
     "aswan-gym": { title: "阿斯旺健身房日票",
       blurb: "当天可进入滨河路上的一家健身房：自由重量、器械和有氧区，营业至深夜。",
       includes: ["健身区使用权", "储物柜和毛巾"], meet: "阿斯旺尼罗河滨河路，二楼前台",
@@ -822,7 +842,9 @@ const tx = a => {
   const tr = (ACT_I18N[lang] || {})[a.id];
   if (!tr) return a;
   return { ...a, title: tr.title, blurb: tr.blurb, includes: tr.includes, meet: tr.meet,
-    addons: a.addons.map(o => ({ ...o, label: (tr.addons || {})[o.id] || o.label })) };
+    addons: a.addons.map(o => ({ ...o, label: (tr.addons || {})[o.id] || o.label })),
+    choices: (a.choices || []).map(c => { const tc = (tr.choices || {})[c.id] || {};
+      return { ...c, label: tc.label || c.label, options: c.options.map(o => ({ ...o, label: (tc.options || {})[o.id] || o.label })) }; }) };
 };
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -835,7 +857,11 @@ const fmt = (n, cur) => {
 const fmtHours = h => h >= 12 ? t("fullDay") : h < 1 ? t("minutes", Math.round(h * 60)) : t("hours", h);
 // Pricing: per person by default; "group" activities charge per boat, tiered by group size (tiers: [{ upTo, price }], ascending)
 const isGroupPriced = a => a.pricing === "group" && Array.isArray(a.tiers) && a.tiers.length > 0;
-const priceFor = (a, people) => isGroupPriced(a) ? (a.tiers.find(x => people <= x.upTo) || a.tiers[a.tiers.length - 1]).price : a.price * people;
+const priceFor = (a, people) => isGroupPriced(a) ? (a.tiers.find(x => people <= x.upTo) || a.tiers[a.tiers.length - 1]).price : Math.max(a.minTotal || 0, a.price * people);
+// "choices" are pick-one options charged once per booking (how you get there); add-ons with per: "rider" are charged for however many of the group take part
+const extraLines = (a, picks, riders) => [
+  ...(a.choices || []).map(c => { const o = c.options.find(x => x.id === picks[c.id]) || c.options[0]; return { label: o.label, cost: o.price }; }),
+  ...a.addons.filter(o => o.per === "rider" && riders[o.id] > 0).map(o => ({ label: `${o.label} × ${riders[o.id]}`, cost: o.price * riders[o.id] }))];
 const tiersHtml = a => a.tiers.map((x, i) => `<li><span>${t("tierPeople", i ? a.tiers[i - 1].upTo + 1 : 1, x.upTo)}</span><b>${fmt(x.price, a.cur)}</b></li>`).join("");
 const ageShort = a => a.minAge ? t("age", a.minAge) : t("allAges");
 const ageLong = a => a.minAge ? t("years", a.minAge) : t("allAges");
@@ -927,7 +953,7 @@ function renderGrid() {
         </div>
       </div>
       <div class="card-foot">
-        <div class="price">${isGroupPriced(a) ? `<small>${t("fromShort")}</small><b>${fmt(a.price, a.cur)} <span class="per">${t("perBoatShort")}</span></b>` : `<small>${t("fromPP")}</small><b>${fmt(a.price, a.cur)}</b>`}</div>
+        <div class="price">${isGroupPriced(a) ? `<small>${t("fromShort")}</small><b>${fmt(a.price, a.cur)} <span class="per">${t("perBoatShort")}</span></b>` : a.minTotal ? `<small>${t("fromShort")}</small><b>${fmt(a.price, a.cur)} <span class="per">${t("perPersonShort")}</span></b><small class="min">${t("minBooking", fmt(a.minTotal, a.cur))}</small>` : `<small>${t("fromPP")}</small><b>${fmt(a.price, a.cur)}</b>`}</div>
         <span class="btn">${t("book")}</span>
       </div>
     </a>`).join("") :
@@ -959,6 +985,8 @@ function snapBooking() {
     people: +$("#people").textContent, date: $("#date").value,
     slot: (f.querySelector("input[name=slot]:checked") || {}).value,
     addons: [...f.querySelectorAll("input[type=checkbox]:checked")].map(x => x.value),
+    picks: Object.fromEntries([...f.querySelectorAll("input[data-choice]:checked")].map(x => [x.dataset.choice, x.value])),
+    riders: Object.fromEntries([...f.querySelectorAll("output[data-rider]")].map(x => [x.dataset.rider, +x.textContent])),
     name: $("#name").value, email: $("#email").value, phone: $("#phone").value, notes: $("#notes").value } : null };
 }
 function showConfirm(a, b) {
@@ -975,6 +1003,7 @@ function showConfirm(a, b) {
           <div class="row"><span>${t("date")}</span><span>${date}</span></div>
           <div class="row"><span>${t("startTime")}</span><span>${b.slot}</span></div>
           <div class="row"><span>${t("people")}</span><span>${b.people}</span></div>
+          ${extraLines(a, b.picks || {}, b.riders || {}).map(x => `<div class="row"><span>${esc(x.label)}</span><span>${fmt(x.cost, a.cur)}</span></div>`).join("")}
           ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
           <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(b.total, a.cur)}</span></div>
         </div>
@@ -1015,7 +1044,7 @@ function renderBooking(a, snap) {
     <aside class="panel" id="panel" tabindex="-1" aria-label="${t("bookThis")}">
       <form id="book-form" novalidate>
         <div style="display:grid;gap:18px">
-          ${isGroupPriced(a) ? `<div class="panel-head tiered"><span>${t("perBoat")}</span><ul class="tiers">${tiersHtml(a)}</ul></div>` : `<div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>${t("perPerson")}</span></div>`}
+          ${isGroupPriced(a) ? `<div class="panel-head tiered"><span>${t("perBoat")}</span><ul class="tiers">${tiersHtml(a)}</ul></div>` : `<div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>${t("perPerson")}</span>${a.minTotal ? `<span class="min">${t("minBooking", fmt(a.minTotal, a.cur))}</span>` : ""}</div>`}
 
           <div class="field" id="f-date">
             <label class="lbl" for="date">${t("date")}</label>
@@ -1040,7 +1069,20 @@ function renderBooking(a, snap) {
             </div>
           </fieldset>
 
-          ${a.addons.length ? `<fieldset><legend>${t("addons")}</legend>${a.addons.map(o => `
+          ${(a.choices || []).map(c => `<fieldset><legend>${esc(c.label)}</legend>${c.options.map((o, i) => `
+            <label class="addon" for="ch-${c.id}-${o.id}"><input type="radio" name="ch-${c.id}" id="ch-${c.id}-${o.id}" data-choice="${c.id}" value="${o.id}" ${c.required ? "required" : ""} ${i === 0 ? "checked" : ""}>
+              <span class="a-txt">${esc(o.label)}</span>
+              <span class="a-price">+${fmt(o.price, a.cur)}</span></label>`).join("")}</fieldset>`).join("")}
+
+          ${a.addons.length ? `<fieldset><legend>${t("addons")}</legend>${a.addons.map(o => o.per === "rider" ? `
+            <div class="stepper" role="group" aria-label="${t("riders")}">
+              <span>${esc(o.label)} <span style="color:var(--muted);font-size:13px">+${fmt(o.price, a.cur)} ${t("perRider")}</span></span>
+              <div class="ctrl">
+                <button type="button" id="rd-${o.id}-minus" aria-label="${t("removeRider")}">−</button>
+                <output id="rd-${o.id}" data-rider="${o.id}" aria-live="polite">0</output>
+                <button type="button" id="rd-${o.id}-plus" aria-label="${t("addRider")}">+</button>
+              </div>
+            </div>` : `
             <label class="addon" for="ad-${o.id}"><input type="checkbox" id="ad-${o.id}" value="${o.id}">
               <span class="a-txt">${esc(o.label)}</span>
               <span class="a-price">+${fmt(o.price, a.cur)} ${o.per === "person" ? t("perPersonShort") : t("perBooking")}</span></label>`).join("")}</fieldset>` : ""}
@@ -1084,26 +1126,41 @@ function renderBooking(a, snap) {
     $("#people").textContent = people;
     $("#minus").setAttribute("aria-disabled", people <= 1);
     $("#plus").setAttribute("aria-disabled", people >= a.group);
-    const chosen = a.addons.filter(o => $("#ad-" + o.id).checked);
+    for (const id in riders) { riders[id] = Math.min(riders[id], people); $("#rd-" + id).textContent = riders[id];   // riders can't outnumber the group
+      $("#rd-" + id + "-minus").setAttribute("aria-disabled", riders[id] <= 0);
+      $("#rd-" + id + "-plus").setAttribute("aria-disabled", riders[id] >= people); }
+    const chosen = a.addons.filter(o => o.per !== "rider" && $("#ad-" + o.id).checked);
+    const picks = Object.fromEntries([...form.querySelectorAll("input[data-choice]:checked")].map(x => [x.dataset.choice, x.value]));
     const base = priceFor(a, people);
+    const minNote = a.minTotal && a.price * people < a.minTotal ? " " + t("minNote", fmt(a.minTotal, a.cur)) : "";
     const rows = [isGroupPriced(a)
       ? `<div class="row"><span>${t("groupRow", typeLabel(a.type), t("nPeople", people))}</span><span>${fmt(base, a.cur)}</span></div>`
-      : `<div class="row"><span>${fmt(a.price, a.cur)} × ${t("nPeople", people)}</span><span>${fmt(base, a.cur)}</span></div>`];
+      : `<div class="row"><span>${fmt(a.price, a.cur)} × ${t("nPeople", people)}${minNote}</span><span>${fmt(base, a.cur)}</span></div>`];
     let total = base;
+    extraLines(a, picks, riders).forEach(x => { total += x.cost;
+      rows.push(`<div class="row"><span>${esc(x.label)}</span><span>${fmt(x.cost, a.cur)}</span></div>`); });
     chosen.forEach(o => { const c = o.per === "person" ? o.price * people : o.price; total += c;
       rows.push(`<div class="row"><span>${esc(o.label)}</span><span>${fmt(c, a.cur)}</span></div>`); });
     rows.push(`<div class="row total"><span>${t("total")}</span><span>${fmt(total, a.cur)}</span></div>`);
     $("#summary").innerHTML = rows.join("");
-    return { total, chosen };
+    return { total, chosen, picks, riders: { ...riders } };
   };
   $("#minus").onclick = () => { if (people > 1) { people--; update(); } };
   $("#plus").onclick = () => { if (people < a.group) { people++; update(); } };
+  const riders = {};   // how many of the group take each per-rider add-on
+  for (const o of a.addons.filter(o => o.per === "rider")) {
+    riders[o.id] = 0;
+    $("#rd-" + o.id + "-minus").onclick = () => { if (riders[o.id] > 0) { riders[o.id]--; update(); } };
+    $("#rd-" + o.id + "-plus").onclick = () => { if (riders[o.id] < people) { riders[o.id]++; update(); } };
+  }
   form.addEventListener("change", update);
   const f0 = snap && snap.form;
   if (f0) {
     people = f0.people; $("#date").value = f0.date;
     for (const r of form.querySelectorAll("input[name=slot]")) r.checked = r.value === f0.slot;
     for (const c of form.querySelectorAll("input[type=checkbox]")) c.checked = f0.addons.includes(c.value);
+    for (const [k, v] of Object.entries(f0.picks || {})) for (const r of form.querySelectorAll(`input[data-choice="${k}"]`)) r.checked = r.value === v;
+    for (const [k, v] of Object.entries(f0.riders || {})) if (k in riders) riders[k] = Math.min(v, people);
     for (const k of ["name", "email", "phone", "notes"]) $("#" + k).value = f0[k];
   }
   update();
@@ -1125,10 +1182,10 @@ function renderBooking(a, snap) {
     });
     if (firstBad) { firstBad.focus(); return; }
 
-    const { total, chosen } = update();
+    const { total, chosen, picks } = update();
     const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
     const slot = form.querySelector("input[name=slot]:checked").value;
-    booked = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), total, first: $("#name").value.trim().split(" ")[0] };
+    booked = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), picks, riders: { ...riders }, total, first: $("#name").value.trim().split(" ")[0] };
     showConfirm(a, booked);
     $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });

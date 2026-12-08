@@ -23,7 +23,8 @@ todo("Prices are positive numbers", { p: "P0", fix: "Set a positive price on eve
   noProblems(each(a => [
     !(a.price > 0) && `${a.id}: price ${a.price}`,
     ...a.addons.filter(o => !(o.price > 0)).map(o => `${a.id} add-on "${o.id}": price ${o.price}`),
-    ...a.addons.filter(o => !["person", "booking"].includes(o.per)).map(o => `${a.id} add-on "${o.id}": per "${o.per}" (must be person or booking)`),
+    ...a.addons.filter(o => !["person", "booking", "rider"].includes(o.per)).map(o => `${a.id} add-on "${o.id}": per "${o.per}" (must be person, booking or rider)`),
+    ...(a.choices || []).flatMap(c => c.options.filter(o => !(o.price >= 0)).map(o => `${a.id} choice "${c.id}" option "${o.id}": price ${o.price}`)),
   ].filter(Boolean)), "Bad prices");
 });
 
