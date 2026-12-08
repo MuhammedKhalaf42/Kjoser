@@ -1,0 +1,509 @@
+// Kjoser API — passkey accounts and activity reviews, on Cloudflare Workers + D1.
+//
+// Sign-up and login use passkeys (WebAuthn): no passwords and no email. The Worker
+// checks every passkey response itself (challenge, origin, site, signature), so
+// it never has to trust what the browser says.
+//
+// Routes (JSON):
+//   POST   /auth/register/options   { name }                  -> { challengeId, options }
+//   POST   /auth/register/verify    { challengeId, credential } -> { token, user }
+//   POST   /auth/login/options                                -> { challengeId, options }
+//   POST   /auth/login/verify       { challengeId, credential } -> { token, user }
+//   POST   /auth/logout             (signed in)
+//   GET    /me                      (signed in)                -> { user }
+//   DELETE /me                      (signed in) deletes the account, its passkeys and its reviews
+//   GET    /ratings                                           -> { ratings: { [activityId]: { avg, count } } }
+//   GET    /reviews/:activityId                               -> { avg, count, reviews: [...] }
+//   PUT    /reviews/:activityId     (signed in) { stars, comment }
+//   DELETE /reviews/:activityId     (signed in)
+
+const CHALLENGE_TTL = 5 * 60 * 1000;            // a passkey prompt has 5 minutes
+const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;   // stay signed in for 30 days
+const MAX_BODY = 32 * 1024;
+const NAME_MAX = 30;
+const COMMENT_MAX = 500;
+const GLYPHS = ["𓃒", "𓃗", "𓃠", "𓃭", "𓃯", "𓄿", "𓅃", "𓅓", "𓆈", "𓆉", "𓆏", "𓆣", "𓇋", "𓇳", "𓇼", "𓊝"];
+
+class HttpError extends Error {
+  constructor(status, code, message) { super(message || code); this.status = status; this.code = code; }
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const origin = request.headers.get("Origin");
+    const allowed = allowedOrigins(env);
+    const cors = origin && allowed.includes(origin) ? corsHeaders(origin) : {};
+
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: cors["Access-Control-Allow-Origin"] ? 204 : 403, headers: cors });
+    }
+    try {
+      const res = await route(request, env, url, origin, allowed);
+      for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
+      return res;
+    } catch (err) {
+      if (err instanceof HttpError) {
+        return Response.json({ error: err.code, message: err.message }, { status: err.status, headers: cors });
+      }
+      console.error(JSON.stringify({ message: "unhandled error", error: err instanceof Error ? err.message : String(err), path: url.pathname, method: request.method }));
+      return Response.json({ error: "server_error" }, { status: 500, headers: cors });
+    }
+  },
+};
+
+async function route(request, env, url, origin, allowed) {
+  const path = url.pathname.replace(/\/+$/, "") || "/";
+  const m = request.method;
+
+  if (m === "GET" && path === "/") return Response.json({ ok: true, service: "kjoser-api" });
+
+  if (path.startsWith("/auth/")) {
+    if (m !== "POST") throw new HttpError(405, "method_not_allowed");
+    // Passkeys only work from the website itself, so every auth call must come from an allowed site.
+    if (!origin || !allowed.includes(origin)) throw new HttpError(403, "origin_not_allowed");
+    await limit(env.AUTH_LIMIT, ip(request));
+    if (path === "/auth/register/options") return registerOptions(request, env, origin);
+    if (path === "/auth/register/verify") return registerVerify(request, env, origin);
+    if (path === "/auth/login/options") return loginOptions(env, origin);
+    if (path === "/auth/login/verify") return loginVerify(request, env, origin);
+    if (path === "/auth/logout") return logout(request, env);
+    throw new HttpError(404, "not_found");
+  }
+
+  if (path === "/me") {
+    const user = await requireUser(request, env);
+    if (m === "GET") return Response.json({ user: publicUser(user) });
+    if (m === "DELETE") {
+      await env.DB.batch([
+        env.DB.prepare("DELETE FROM reviews WHERE user_id = ?").bind(user.id),
+        env.DB.prepare("DELETE FROM sessions WHERE user_id = ?").bind(user.id),
+        env.DB.prepare("DELETE FROM credentials WHERE user_id = ?").bind(user.id),
+        env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
+      ]);
+      console.log(JSON.stringify({ message: "account deleted" }));
+      return Response.json({ ok: true });
+    }
+    throw new HttpError(405, "method_not_allowed");
+  }
+
+  if (path === "/ratings" && m === "GET") {
+    const { results } = await env.DB.prepare(
+      "SELECT activity_id, ROUND(AVG(stars), 1) AS avg, COUNT(*) AS count FROM reviews GROUP BY activity_id"
+    ).all();
+    const ratings = {};
+    for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
+    return Response.json({ ratings }, { headers: { "Cache-Control": "public, max-age=30" } });
+  }
+
+  const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
+  if (rm) {
+    const activityId = rm[1];
+    if (!activityIds(env).includes(activityId)) throw new HttpError(404, "unknown_activity");
+    if (m === "GET") return listReviews(request, env, activityId);
+    const user = await requireUser(request, env);
+    await limit(env.WRITE_LIMIT, user.id);
+    if (m === "PUT") return putReview(request, env, user, activityId);
+    if (m === "DELETE") {
+      await env.DB.prepare("DELETE FROM reviews WHERE activity_id = ? AND user_id = ?").bind(activityId, user.id).run();
+      return Response.json({ ok: true });
+    }
+    throw new HttpError(405, "method_not_allowed");
+  }
+
+  throw new HttpError(404, "not_found");
+}
+
+/* ---------------- Passkey sign-up ---------------- */
+
+async function registerOptions(request, env, origin) {
+  const body = await readJson(request);
+  const name = cleanName(body.name);
+  if (!name) throw new HttpError(400, "bad_name", `Use 1 to ${NAME_MAX} characters for your name.`);
+  const webauthnId = b64url(randomBytes(16));
+  const challenge = b64url(randomBytes(32));
+  const challengeId = crypto.randomUUID();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM challenges WHERE expires_at < ?").bind(now),
+    env.DB.prepare("INSERT INTO challenges (id, challenge, purpose, origin, pending, expires_at) VALUES (?, ?, 'register', ?, ?, ?)")
+      .bind(challengeId, challenge, origin, JSON.stringify({ name, webauthnId }), now + CHALLENGE_TTL),
+  ]);
+  const rpId = new URL(origin).hostname;
+  return Response.json({
+    challengeId,
+    options: {
+      challenge,
+      rp: { id: rpId, name: "Kjoser" },
+      user: { id: webauthnId, name, displayName: name },
+      pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -8 }, { type: "public-key", alg: -257 }],
+      authenticatorSelection: { residentKey: "required", requireResidentKey: true, userVerification: "preferred" },
+      attestation: "none",
+      timeout: CHALLENGE_TTL,
+    },
+  });
+}
+
+async function registerVerify(request, env, origin) {
+  const body = await readJson(request);
+  const ch = await takeChallenge(env, body.challengeId, "register", origin);
+  const pending = JSON.parse(ch.pending);
+  const cred = body.credential || {};
+  const resp = cred.response || {};
+  const rawId = b64urlDecode(str(cred.rawId || cred.id, 1024));
+  const clientDataJSON = b64urlDecode(str(resp.clientDataJSON, 4096));
+  const attObj = cborDecode(b64urlDecode(str(resp.attestationObject, 16384)));
+
+  checkClientData(clientDataJSON, "webauthn.create", ch);
+  if (!attObj || !(attObj.authData instanceof Uint8Array)) throw new HttpError(400, "bad_credential");
+  const auth = await parseAuthData(attObj.authData, ch.origin);
+  if (!auth.attested) throw new HttpError(400, "bad_credential", "The passkey sent no public key.");
+  if (!equalBytes(auth.credId, rawId)) throw new HttpError(400, "bad_credential");
+  const { jwk, alg } = coseToJwk(auth.coseKey);
+  await importKey(jwk, alg); // reject keys we couldn't use later
+
+  const credId = b64url(rawId);
+  if (await env.DB.prepare("SELECT 1 FROM credentials WHERE id = ?").bind(credId).first()) {
+    throw new HttpError(409, "already_registered", "This passkey already has an account. Log in instead.");
+  }
+  const userId = crypto.randomUUID();
+  const glyph = GLYPHS[randomBytes(1)[0] % GLYPHS.length];
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("INSERT INTO users (id, webauthn_id, name, glyph, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(userId, pending.webauthnId, pending.name, glyph, now),
+    env.DB.prepare("INSERT INTO credentials (id, user_id, public_key, alg, sign_count, created_at) VALUES (?, ?, ?, ?, ?, ?)")
+      .bind(credId, userId, JSON.stringify(jwk), alg, auth.signCount, now),
+  ]);
+  console.log(JSON.stringify({ message: "account created", alg }));
+  const token = await newSession(env, userId);
+  return Response.json({ token, user: { id: userId, name: pending.name, glyph } });
+}
+
+/* ---------------- Passkey login ---------------- */
+
+async function loginOptions(env, origin) {
+  const challenge = b64url(randomBytes(32));
+  const challengeId = crypto.randomUUID();
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM challenges WHERE expires_at < ?").bind(now),
+    env.DB.prepare("INSERT INTO challenges (id, challenge, purpose, origin, pending, expires_at) VALUES (?, ?, 'login', ?, NULL, ?)")
+      .bind(challengeId, challenge, origin, now + CHALLENGE_TTL),
+  ]);
+  return Response.json({
+    challengeId,
+    // No allowCredentials: the device shows the Kjoser passkeys it has, so nobody types a name.
+    options: { challenge, rpId: new URL(origin).hostname, userVerification: "preferred", timeout: CHALLENGE_TTL },
+  });
+}
+
+async function loginVerify(request, env, origin) {
+  const body = await readJson(request);
+  const ch = await takeChallenge(env, body.challengeId, "login", origin);
+  const cred = body.credential || {};
+  const resp = cred.response || {};
+  const credId = b64url(b64urlDecode(str(cred.rawId || cred.id, 1024)));
+  const clientDataJSON = b64urlDecode(str(resp.clientDataJSON, 4096));
+  const authData = b64urlDecode(str(resp.authenticatorData, 4096));
+  const signature = b64urlDecode(str(resp.signature, 2048));
+
+  const row = await env.DB.prepare(
+    "SELECT c.public_key, c.alg, c.sign_count, u.id, u.webauthn_id, u.name, u.glyph FROM credentials c JOIN users u ON u.id = c.user_id WHERE c.id = ?"
+  ).bind(credId).first();
+  if (!row) throw new HttpError(401, "unknown_passkey", "We don't know this passkey. Create an account first.");
+  if (resp.userHandle && b64url(b64urlDecode(str(resp.userHandle, 256))) !== row.webauthn_id) {
+    throw new HttpError(401, "bad_signature");
+  }
+
+  checkClientData(clientDataJSON, "webauthn.get", ch);
+  const auth = await parseAuthData(authData, ch.origin);
+  const signed = concat(authData, new Uint8Array(await crypto.subtle.digest("SHA-256", clientDataJSON)));
+  const ok = await verifySignature(JSON.parse(row.public_key), row.alg, signature, signed);
+  if (!ok) throw new HttpError(401, "bad_signature");
+  // A counter that goes backwards suggests a cloned authenticator. Synced passkeys always send 0.
+  if (auth.signCount > 0 || row.sign_count > 0) {
+    if (auth.signCount <= row.sign_count) throw new HttpError(401, "bad_counter");
+    await env.DB.prepare("UPDATE credentials SET sign_count = ? WHERE id = ?").bind(auth.signCount, credId).run();
+  }
+  const token = await newSession(env, row.id);
+  return Response.json({ token, user: { id: row.id, name: row.name, glyph: row.glyph } });
+}
+
+async function logout(request, env) {
+  const token = bearer(request);
+  if (token) await env.DB.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(await sha256hex(token)).run();
+  return Response.json({ ok: true });
+}
+
+/* ---------------- Reviews ---------------- */
+
+async function listReviews(request, env, activityId) {
+  const me = await currentUser(request, env);
+  const [summary, list] = await env.DB.batch([
+    env.DB.prepare("SELECT ROUND(AVG(stars), 1) AS avg, COUNT(*) AS count FROM reviews WHERE activity_id = ?").bind(activityId),
+    env.DB.prepare(
+      "SELECT r.user_id, r.stars, r.comment, r.updated_at, u.name, u.glyph FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.activity_id = ? ORDER BY r.updated_at DESC LIMIT 50"
+    ).bind(activityId),
+  ]);
+  const s = summary.results[0] || { avg: null, count: 0 };
+  let reviews = list.results.map(r => ({
+    name: r.name, glyph: r.glyph, stars: r.stars, comment: r.comment, updatedAt: r.updated_at, mine: !!me && r.user_id === me.id,
+  }));
+  // Your own review always comes back, even if it is older than the newest 50
+  if (me && !reviews.some(r => r.mine)) {
+    const own = await env.DB.prepare("SELECT stars, comment, updated_at FROM reviews WHERE activity_id = ? AND user_id = ?").bind(activityId, me.id).first();
+    if (own) reviews = [{ name: me.name, glyph: me.glyph, stars: own.stars, comment: own.comment, updatedAt: own.updated_at, mine: true }, ...reviews];
+  }
+  return Response.json({ avg: s.avg, count: s.count, reviews }, { headers: { "Cache-Control": "no-store" } });
+}
+
+async function putReview(request, env, user, activityId) {
+  const body = await readJson(request);
+  const stars = Number(body.stars);
+  if (!Number.isInteger(stars) || stars < 1 || stars > 5) throw new HttpError(400, "bad_stars", "Pick 1 to 5 stars.");
+  const comment = cleanText(body.comment ?? "", COMMENT_MAX);
+  if (comment === null) throw new HttpError(400, "bad_comment", `Keep your comment under ${COMMENT_MAX} characters.`);
+  const now = Date.now();
+  await env.DB.prepare(
+    `INSERT INTO reviews (activity_id, user_id, stars, comment, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+     ON CONFLICT (activity_id, user_id) DO UPDATE SET stars = excluded.stars, comment = excluded.comment, updated_at = excluded.updated_at`
+  ).bind(activityId, user.id, stars, comment, now, now).run();
+  return Response.json({ ok: true });
+}
+
+/* ---------------- Sessions ---------------- */
+
+async function newSession(env, userId) {
+  const token = b64url(randomBytes(32));
+  const now = Date.now();
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+    env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256hex(token), userId, now + SESSION_TTL),
+  ]);
+  return token;
+}
+
+async function currentUser(request, env) {
+  const token = bearer(request);
+  if (!token) return null;
+  return env.DB.prepare(
+    "SELECT u.id, u.name, u.glyph FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
+  ).bind(await sha256hex(token), Date.now()).first();
+}
+
+async function requireUser(request, env) {
+  const user = await currentUser(request, env);
+  if (!user) throw new HttpError(401, "signed_out", "Please log in again.");
+  return user;
+}
+
+function bearer(request) {
+  const h = request.headers.get("Authorization") || "";
+  const m = h.match(/^Bearer ([A-Za-z0-9_-]{20,100})$/);
+  return m ? m[1] : null;
+}
+
+const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph });
+
+/* ---------------- WebAuthn checks ---------------- */
+
+async function takeChallenge(env, id, purpose, origin) {
+  if (typeof id !== "string" || id.length > 64) throw new HttpError(400, "bad_challenge");
+  // DELETE ... RETURNING makes each challenge single-use, even if two requests race.
+  const ch = await env.DB.prepare("DELETE FROM challenges WHERE id = ? RETURNING challenge, purpose, origin, pending, expires_at").bind(id).first();
+  if (!ch || ch.purpose !== purpose || ch.origin !== origin || ch.expires_at < Date.now()) {
+    throw new HttpError(400, "challenge_expired", "That took too long. Please try again.");
+  }
+  return ch;
+}
+
+function checkClientData(bytes, type, ch) {
+  let cd;
+  try { cd = JSON.parse(new TextDecoder().decode(bytes)); } catch { throw new HttpError(400, "bad_credential"); }
+  if (cd.type !== type) throw new HttpError(400, "bad_credential");
+  if (cd.challenge !== ch.challenge) throw new HttpError(400, "bad_credential");
+  if (cd.origin !== ch.origin) throw new HttpError(400, "bad_origin");
+  if (cd.crossOrigin === true) throw new HttpError(400, "bad_origin");
+}
+
+async function parseAuthData(a, origin) {
+  if (!(a instanceof Uint8Array) || a.length < 37) throw new HttpError(400, "bad_credential");
+  const rpIdHash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(new URL(origin).hostname)));
+  if (!equalBytes(a.subarray(0, 32), rpIdHash)) throw new HttpError(400, "bad_rp");
+  const flags = a[32];
+  if (!(flags & 0x01)) throw new HttpError(400, "no_user_presence");
+  const signCount = new DataView(a.buffer, a.byteOffset + 33, 4).getUint32(0);
+  const out = { flags, signCount, attested: !!(flags & 0x40) };
+  if (out.attested) {
+    if (a.length < 55) throw new HttpError(400, "bad_credential");
+    const len = (a[53] << 8) | a[54];
+    if (a.length < 55 + len + 1) throw new HttpError(400, "bad_credential");
+    out.credId = a.slice(55, 55 + len);
+    out.coseKey = cborDecode(a.subarray(55 + len), true);
+  }
+  return out;
+}
+
+function coseToJwk(k) {
+  if (!(k instanceof Map)) throw new HttpError(400, "bad_key");
+  const kty = k.get(1), alg = k.get(3);
+  if (kty === 2 && alg === -7 && k.get(-1) === 1) {
+    return { alg, jwk: { kty: "EC", crv: "P-256", x: b64url(k.get(-2)), y: b64url(k.get(-3)), ext: true } };
+  }
+  if (kty === 1 && alg === -8 && k.get(-1) === 6) {
+    return { alg, jwk: { kty: "OKP", crv: "Ed25519", x: b64url(k.get(-2)), ext: true } };
+  }
+  if (kty === 3 && alg === -257) {
+    return { alg, jwk: { kty: "RSA", alg: "RS256", n: b64url(k.get(-1)), e: b64url(k.get(-2)), ext: true } };
+  }
+  throw new HttpError(400, "unsupported_key", "This device's passkey type isn't supported.");
+}
+
+function keyAlgorithm(alg) {
+  if (alg === -7) return { import: { name: "ECDSA", namedCurve: "P-256" }, verify: { name: "ECDSA", hash: "SHA-256" } };
+  if (alg === -8) return { import: { name: "Ed25519" }, verify: { name: "Ed25519" } };
+  if (alg === -257) return { import: { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, verify: { name: "RSASSA-PKCS1-v1_5" } };
+  throw new HttpError(400, "unsupported_key");
+}
+
+async function importKey(jwk, alg) {
+  try { return await crypto.subtle.importKey("jwk", jwk, keyAlgorithm(alg).import, false, ["verify"]); }
+  catch (e) { if (e instanceof HttpError) throw e; throw new HttpError(400, "bad_key"); }
+}
+
+async function verifySignature(jwk, alg, sig, data) {
+  const key = await importKey(jwk, alg);
+  // WebAuthn sends ECDSA signatures in DER; Web Crypto wants raw r||s.
+  const s = alg === -7 ? derToRaw(sig) : sig;
+  if (!s) return false;
+  try { return await crypto.subtle.verify(keyAlgorithm(alg).verify, key, s, data); } catch { return false; }
+}
+
+function derToRaw(der) {
+  try {
+    let i = 0;
+    if (der[i++] !== 0x30) return null;
+    if (der[i] & 0x80) i += 1 + (der[i] & 0x7f); else i++;
+    const part = () => {
+      if (der[i++] !== 0x02) throw 0;
+      const len = der[i++];
+      let v = der.subarray(i, i + len); i += len;
+      while (v.length > 32 && v[0] === 0) v = v.subarray(1);
+      if (v.length > 32) throw 0;
+      const out = new Uint8Array(32); out.set(v, 32 - v.length); return out;
+    };
+    return concat(part(), part());
+  } catch { return null; }
+}
+
+/* ---------------- Minimal CBOR (enough for WebAuthn) ---------------- */
+
+function cborDecode(bytes, allowTrailing = false) {
+  let i = 0, depth = 0;
+  const need = n => { if (i + n > bytes.length) throw new HttpError(400, "bad_cbor"); };
+  const uint = info => {
+    if (info < 24) return info;
+    const n = info === 24 ? 1 : info === 25 ? 2 : info === 26 ? 4 : 0;
+    if (!n) throw new HttpError(400, "bad_cbor");
+    need(n); let v = 0; for (let k = 0; k < n; k++) v = v * 256 + bytes[i++]; return v;
+  };
+  const item = () => {
+    if (++depth > 16) throw new HttpError(400, "bad_cbor");
+    need(1);
+    const b = bytes[i++], major = b >> 5, info = b & 31;
+    let v;
+    if (major === 0) v = uint(info);
+    else if (major === 1) v = -1 - uint(info);
+    else if (major === 2) { const n = uint(info); need(n); v = bytes.slice(i, i + n); i += n; }
+    else if (major === 3) { const n = uint(info); need(n); v = new TextDecoder().decode(bytes.subarray(i, i + n)); i += n; }
+    else if (major === 4) { const n = uint(info); if (n > 64) throw new HttpError(400, "bad_cbor"); v = []; for (let k = 0; k < n; k++) v.push(item()); }
+    else if (major === 5) {
+      const n = uint(info); if (n > 64) throw new HttpError(400, "bad_cbor");
+      const m = new Map(); for (let k = 0; k < n; k++) { const key = item(); m.set(key, item()); }
+      // Text-keyed maps (attestationObject) come back as plain objects
+      v = [...m.keys()].every(x => typeof x === "string") ? Object.fromEntries(m) : m;
+    }
+    else if (major === 7 && info === 20) v = false;
+    else if (major === 7 && info === 21) v = true;
+    else if (major === 7 && info === 22) v = null;
+    else throw new HttpError(400, "bad_cbor");
+    depth--;
+    return v;
+  };
+  const v = item();
+  if (!allowTrailing && i !== bytes.length) throw new HttpError(400, "bad_cbor");
+  return v;
+}
+
+/* ---------------- Helpers ---------------- */
+
+function allowedOrigins(env) { return String(env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean); }
+function activityIds(env) { return String(env.ACTIVITY_IDS || "").split(",").map(s => s.trim()).filter(Boolean); }
+
+function corsHeaders(origin) {
+  return {
+    "Access-Control-Allow-Origin": origin,
+    "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Max-Age": "86400",
+    "Vary": "Origin",
+  };
+}
+
+async function limit(binding, key) {
+  if (!binding) return; // not configured (e.g. some local runs)
+  const { success } = await binding.limit({ key });
+  if (!success) throw new HttpError(429, "slow_down", "Too many tries. Wait a minute and try again.");
+}
+
+function ip(request) { return request.headers.get("CF-Connecting-IP") || "local"; }
+
+async function readJson(request) {
+  const len = Number(request.headers.get("Content-Length") || 0);
+  if (len > MAX_BODY) throw new HttpError(413, "too_large");
+  const text = await request.text();
+  if (text.length > MAX_BODY) throw new HttpError(413, "too_large");
+  if (!text) return {};
+  try { const v = JSON.parse(text); return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+  catch { throw new HttpError(400, "bad_json"); }
+}
+
+function str(v, max) {
+  if (typeof v !== "string" || !v || v.length > max) throw new HttpError(400, "bad_credential");
+  return v;
+}
+
+// Letters, numbers, spaces and common punctuation; no control or invisible characters.
+function cleanName(v) {
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/[\p{C}]/gu, "").replace(/\s+/g, " ").trim();
+  return s.length >= 1 && [...s].length <= NAME_MAX ? s : null;
+}
+
+function cleanText(v, max) {
+  if (typeof v !== "string") return null;
+  const s = v.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[^\P{C}\n]/gu, "").replace(/\n{3,}/g, "\n\n").trim();
+  return [...s].length <= max ? s : null;
+}
+
+function randomBytes(n) { return crypto.getRandomValues(new Uint8Array(n)); }
+
+function b64url(bytes) {
+  let s = ""; for (const b of bytes) s += String.fromCharCode(b);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function b64urlDecode(s) {
+  if (!/^[A-Za-z0-9_-]*$/.test(s)) throw new HttpError(400, "bad_base64");
+  const bin = atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4));
+  return Uint8Array.from(bin, c => c.charCodeAt(0));
+}
+
+async function sha256hex(s) {
+  const d = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
+  return [...d].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+function concat(a, b) { const o = new Uint8Array(a.length + b.length); o.set(a); o.set(b, a.length); return o; }
+function equalBytes(a, b) { if (a.length !== b.length) return false; let d = 0; for (let k = 0; k < a.length; k++) d |= a[k] ^ b[k]; return d === 0; }

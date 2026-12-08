@@ -253,6 +253,63 @@ footer .wrap { padding-block: 20px; }
 .theme-toggle:hover { background: var(--accent-soft); }
 .theme-toggle svg { width: 18px; height: 18px; }
 
+/* Account button, sign-up dialog and reviews */
+.acct-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; border: 1px solid var(--control-border); border-radius: 999px; background: var(--surface); color: var(--ink); cursor: pointer; padding: 0 14px 0 4px; font-weight: 500; font-size: 14px; }
+.acct-btn:hover { background: var(--accent-soft); }
+.acct-btn.out { padding: 0 14px; background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.acct-btn .glyph { width: 26px; height: 26px; }
+.glyph { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--accent-soft); color: var(--accent-text); font-family: var(--font-glyph); font-size: 18px; line-height: 1; }
+.acct-name { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+dialog.acct { border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); padding: 0; width: min(420px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+dialog.acct::backdrop { background: var(--scrim); }
+.acct-inner { padding: 24px; display: grid; gap: 16px; }
+.acct-top { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.acct-top h2 { font-size: 24px; font-weight: 400; line-height: 1.15; margin: 0; }
+.x-btn { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; font-size: 18px; line-height: 1; }
+.acct p { margin: 0; color: var(--muted); }
+.cartouche { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 8px 30px 8px 22px; border: 3px double var(--sun-text); border-radius: 999px; background: var(--bg); }
+.cartouche::after { content: ""; position: absolute; right: 12px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--sun-text); }
+.cartouche .name { font-family: var(--font-display); font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.cartouche .name.empty { color: var(--muted); }
+.cartouche-note { font-size: 13px; text-align: center; }
+.btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--control-border); }
+.btn.danger { background: none; color: var(--err); border: 1px solid currentColor; }
+.btn[disabled] { opacity: .6; cursor: progress; }
+.or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+.or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.msg { font-size: 14px; min-height: 1.4em; margin: 0; }
+.msg.bad { color: var(--err); }
+.msg.good { color: var(--ok); }
+.rating { display: inline-flex; align-items: center; gap: 4px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rating .s { color: var(--sun-text); }
+.rating b { color: var(--ink); font-weight: 600; }
+.rating.new { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+.reviews { display: grid; gap: 16px; }
+.rev-sum { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.rev-sum .big { font-size: 34px; font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.stars-show { color: var(--sun-text); letter-spacing: 2px; }
+.rev-form { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+.star-pick { display: flex; gap: 4px; }
+.star-pick input { position: absolute; opacity: 0; pointer-events: none; }
+.star-pick label { font-size: 30px; line-height: 1; cursor: pointer; color: var(--line); padding: 4px; border-radius: 8px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.star-pick label.on { color: var(--sun-text); }
+.star-pick input:focus-visible + label { outline: 2px solid var(--accent-text); outline-offset: 1px; }
+.rev-form textarea { min-height: 84px; resize: vertical; font: inherit; color: inherit; }
+.rev-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.rev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rev-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.rev-item .who { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.rev-item .who b { font-weight: 600; }
+.rev-item .when { color: var(--muted); font-size: 13px; }
+.rev-item .text { grid-column: 2; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.rev-item .glyph { grid-row: span 2; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.star-pick-wrap legend { margin-bottom: 4px; }
+.you-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; background: var(--accent-soft); color: var(--accent-text); border-radius: 6px; padding: 1px 6px; }
+.lang-switch button { white-space: nowrap; }
+@media (max-width: 400px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .top .wrap { gap: 8px; } }
+@media (max-width: 600px) { .acct-name { display: none; } .top-end { gap: 8px; } .lang-switch button { padding: 4px 8px; } .acct-btn:not(.out) { padding: 0 4px; } }
+
 /* Lighter look: b/strong use semibold, not bold */
 b, strong { font-weight: 600; }
 
@@ -336,6 +393,7 @@ b, strong { font-weight: 600; }
       <span class="top-note" data-i18n="topNote">Local guides · Free cancellation up to 24h before</span>
       <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"></div>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button type="button" class="acct-btn out" id="acct-btn" aria-haspopup="dialog">Log in</button>
     </div>
   </div>
 </header>
@@ -380,6 +438,10 @@ b, strong { font-weight: 600; }
     <div class="book-layout" id="book-layout"></div>
   </div>
 </main>
+
+<dialog class="acct" id="acct" aria-labelledby="acct-title">
+  <div class="acct-inner" id="acct-inner"></div>
+</dialog>
 
 <div class="frieze foot-frieze" aria-hidden="true">𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛</div>
 <footer>
@@ -633,6 +695,80 @@ const ACT_I18N = {
   },
 };
 
+// Accounts and reviews
+const ACCT_STR = {
+  en: {
+    login: "Log in", accountOf: n => `Account: ${n}`, close: "Close",
+    joinTitle: "Join Kjoser in one step",
+    joinText: "No password and no email. Your phone or computer makes a passkey and unlocks it with your fingerprint, face or screen lock.",
+    nameLabel: "What should we call you?", nameHint: "Shown next to your reviews.",
+    cartoucheNote: "Your name in a cartouche, the way pharaohs wrote theirs.", yourName: "Your name",
+    createPasskey: "Create my passkey", haveOne: "Already joined?", loginPasskey: "Log in with my passkey",
+    working: "Waiting for your device…", welcome: n => `Welcome, ${n}! You're signed in.`, welcomeBack: n => `Welcome back, ${n}!`,
+    signedInTitle: "Your Kjoser account", signedInText: "You're signed in on this device. Log in on others with the same passkey.",
+    logout: "Log out", deleteAccount: "Delete my account", deleteConfirm: "Delete your account and all your reviews? This can't be undone.",
+    errName: "Type a name (up to 30 characters).", errCancelled: "Cancelled. Try again when you're ready.",
+    errExists: "This device already has a Kjoser passkey. Log in instead.", errUnknown: "We don't know this passkey. Create an account first.",
+    errNoPasskey: "This browser can't use passkeys. Try the latest Chrome, Safari, Edge or Firefox.",
+    errNetwork: "Couldn't reach Kjoser. Check your connection and try again.", errSlow: "Too many tries. Wait a minute and try again.",
+    errExpired: "That took too long. Please try again.", errSignedOut: "Please log in again.", errGeneric: "Something went wrong. Please try again.",
+    reviews: "Reviews", reviewsLoading: "Loading reviews…", reviewsError: "Reviews couldn't load right now.",
+    noReviews: "No reviews yet. Be the first to rate it!", reviewCount: n => n === 1 ? "1 review" : `${n} reviews`, newTag: "New",
+    ratedAria: (avg, n) => `Rated ${avg} out of 5 from ${n === 1 ? "1 review" : n + " reviews"}`,
+    yourRating: "Your rating", starN: n => n === 1 ? "1 star" : `${n} stars`, commentLabel: "Tell others about it (optional)",
+    charsLeft: n => `${n} characters left`, postReview: "Post review", updateReview: "Update review", deleteReview: "Delete my review",
+    errStars: "Pick 1 to 5 stars.", reviewSaved: "Thanks! Your review is posted.", reviewDeleted: "Your review was deleted.",
+    loginToReview: "Log in to rate this activity", you: "You",
+  },
+  es: {
+    login: "Entrar", accountOf: n => `Cuenta: ${n}`, close: "Cerrar",
+    joinTitle: "Únete a Kjoser en un paso",
+    joinText: "Sin contraseña y sin correo. Tu teléfono u ordenador crea una llave de acceso y la abre con tu huella, tu cara o el bloqueo de pantalla.",
+    nameLabel: "¿Cómo te llamamos?", nameHint: "Se muestra junto a tus opiniones.",
+    cartoucheNote: "Tu nombre en un cartucho, como escribían el suyo los faraones.", yourName: "Tu nombre",
+    createPasskey: "Crear mi llave de acceso", haveOne: "¿Ya te uniste?", loginPasskey: "Entrar con mi llave de acceso",
+    working: "Esperando a tu dispositivo…", welcome: n => `¡Bienvenido, ${n}! Ya has entrado.`, welcomeBack: n => `¡Hola de nuevo, ${n}!`,
+    signedInTitle: "Tu cuenta de Kjoser", signedInText: "Has entrado en este dispositivo. En otros, entra con la misma llave de acceso.",
+    logout: "Salir", deleteAccount: "Eliminar mi cuenta", deleteConfirm: "¿Eliminar tu cuenta y todas tus opiniones? No se puede deshacer.",
+    errName: "Escribe un nombre (hasta 30 caracteres).", errCancelled: "Cancelado. Inténtalo de nuevo cuando quieras.",
+    errExists: "Este dispositivo ya tiene una llave de Kjoser. Entra con ella.", errUnknown: "No conocemos esta llave. Crea una cuenta primero.",
+    errNoPasskey: "Este navegador no admite llaves de acceso. Prueba la última versión de Chrome, Safari, Edge o Firefox.",
+    errNetwork: "No se pudo conectar con Kjoser. Revisa tu conexión e inténtalo de nuevo.", errSlow: "Demasiados intentos. Espera un minuto y vuelve a probar.",
+    errExpired: "Ha tardado demasiado. Inténtalo de nuevo.", errSignedOut: "Vuelve a entrar, por favor.", errGeneric: "Algo salió mal. Inténtalo de nuevo.",
+    reviews: "Opiniones", reviewsLoading: "Cargando opiniones…", reviewsError: "Ahora no se pueden cargar las opiniones.",
+    noReviews: "Todavía no hay opiniones. ¡Escribe la primera!", reviewCount: n => n === 1 ? "1 opinión" : `${n} opiniones`, newTag: "Nuevo",
+    ratedAria: (avg, n) => `Valorado con ${avg} de 5 en ${n === 1 ? "1 opinión" : n + " opiniones"}`,
+    yourRating: "Tu valoración", starN: n => n === 1 ? "1 estrella" : `${n} estrellas`, commentLabel: "Cuéntaselo a otros (opcional)",
+    charsLeft: n => `Quedan ${n} caracteres`, postReview: "Publicar opinión", updateReview: "Actualizar opinión", deleteReview: "Eliminar mi opinión",
+    errStars: "Elige de 1 a 5 estrellas.", reviewSaved: "¡Gracias! Tu opinión está publicada.", reviewDeleted: "Tu opinión se ha eliminado.",
+    loginToReview: "Entra para valorar esta actividad", you: "Tú",
+  },
+  zh: {
+    login: "登录", accountOf: n => `账户：${n}`, close: "关闭",
+    joinTitle: "一步加入 Kjoser",
+    joinText: "无需密码，也无需邮箱。你的手机或电脑会创建一个通行密钥，用指纹、面容或锁屏密码解锁。",
+    nameLabel: "我们怎么称呼你？", nameHint: "会显示在你的评价旁边。",
+    cartoucheNote: "像法老一样，把你的名字写进王名圈。", yourName: "你的名字",
+    createPasskey: "创建我的通行密钥", haveOne: "已经加入？", loginPasskey: "用通行密钥登录",
+    working: "正在等待你的设备…", welcome: n => `欢迎，${n}！你已登录。`, welcomeBack: n => `欢迎回来，${n}！`,
+    signedInTitle: "你的 Kjoser 账户", signedInText: "你已在此设备登录。在其他设备上用同一个通行密钥登录。",
+    logout: "退出登录", deleteAccount: "删除我的账户", deleteConfirm: "删除你的账户和所有评价？此操作无法撤销。",
+    errName: "请输入名字（最多30个字符）。", errCancelled: "已取消。准备好后再试一次。",
+    errExists: "此设备已有 Kjoser 通行密钥，请直接登录。", errUnknown: "无法识别此通行密钥，请先创建账户。",
+    errNoPasskey: "此浏览器不支持通行密钥。请使用最新版 Chrome、Safari、Edge 或 Firefox。",
+    errNetwork: "无法连接 Kjoser。请检查网络后重试。", errSlow: "尝试次数过多，请一分钟后再试。",
+    errExpired: "等待时间过长，请重试。", errSignedOut: "请重新登录。", errGeneric: "出了点问题，请重试。",
+    reviews: "评价", reviewsLoading: "正在加载评价…", reviewsError: "暂时无法加载评价。",
+    noReviews: "还没有评价，来写第一条吧！", reviewCount: n => `${n} 条评价`, newTag: "新",
+    ratedAria: (avg, n) => `评分 ${avg}/5，共 ${n} 条评价`,
+    yourRating: "你的评分", starN: n => `${n} 星`, commentLabel: "分享你的体验（可选）",
+    charsLeft: n => `还可输入 ${n} 个字`, postReview: "发布评价", updateReview: "更新评价", deleteReview: "删除我的评价",
+    errStars: "请选择1到5星。", reviewSaved: "谢谢！你的评价已发布。", reviewDeleted: "你的评价已删除。",
+    loginToReview: "登录后为此活动评分", you: "你",
+  },
+};
+for (const k of Object.keys(ACCT_STR)) Object.assign(STR[k], ACCT_STR[k]);
+
 // The language: saved choice, else the browser's, else English
 let lang = (() => {
   try { const saved = localStorage.getItem("kjoser-lang"); if (LANGS[saved]) return saved; } catch {}
@@ -738,6 +874,7 @@ function renderGrid() {
       <div class="card-body">
         <h3>${esc(a.title)}</h3>
         <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>
+        ${ratingBadge(a.id)}
         <div class="facts">
           <span class="fact">${fmtHours(a.hours)}</span>
           <span class="fact lvl-${a.level}">${levelLabel(a.level)}</span>
@@ -785,6 +922,7 @@ function renderBooking(a) {
         <div class="meet"><strong style="display:flex;gap:6px;align-items:center"><svg width="18" height="18" aria-hidden="true"><use href="#i-pin"/></svg>${esc(a.meet)}</strong><span class="mono">${a.coords}</span><span style="color:var(--muted);font-size:14px">${t("arrive")}</span></div>
       </section>
       <section class="block"><h2>${t("cancellation")}</h2><p style="margin:0;max-width:62ch">${t("cancelText")}</p></section>
+      <section class="block reviews" id="reviews" aria-labelledby="rev-title"><h2 id="rev-title">${t("reviews")}</h2><div id="rev-body"><p class="msg">${t("reviewsLoading")}</p></div></section>
     </article>
 
     <aside class="panel" id="panel" tabindex="-1" aria-label="${t("bookThis")}">
@@ -923,8 +1061,8 @@ function show(id) {
   current = a ? a.id : null;
   $("#view-list").hidden = !!a;
   $("#view-book").hidden = !a;
-  if (a) { renderBooking(a); document.title = tx(a).title + " · Kjoser"; }
-  else document.title = t("docTitle");
+  if (a) { renderBooking(a); loadReviews(a.id); document.title = tx(a).title + " · Kjoser"; }
+  else { document.title = t("docTitle"); renderGrid(); }   // redraw so new ratings show on the cards
   window.scrollTo(0, 0);
 }
 
@@ -971,6 +1109,7 @@ function applyStatic() {
   const sw = $("#lang-switch");
   sw.setAttribute("aria-label", t("language"));
   if (typeof renderThemeToggle === "function") renderThemeToggle();
+  if (typeof renderAcctBtn === "function" && document.getElementById("acct-btn")) { try { renderAcctBtn(); if (dlg.open) renderAcct(); } catch {} }
   sw.innerHTML = Object.entries(LANGS).map(([code, l]) =>
     `<button type="button" lang="${code}" data-lang="${code}" aria-pressed="${code === lang}" title="${l.name}">${l.label}</button>`).join("");
 }
@@ -1003,8 +1142,240 @@ $("#theme-toggle").addEventListener("click", () => {
 });
 darkQuery.addEventListener("change", renderThemeToggle);
 
+/* ---------- Accounts (passkeys) and reviews ---------- */
+// The API is a Cloudflare Worker (see api/). Local testing talks to `wrangler dev`.
+const API = location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "http://localhost:8787" : "https://kjoser-api.wealth-engine.workers.dev";
+const COMMENT_MAX = 500;
+let me = null, token = null, RATINGS = {};
+try { token = localStorage.getItem("kjoser-token"); me = JSON.parse(localStorage.getItem("kjoser-user") || "null"); } catch {}
+
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+
+class ApiError extends Error { constructor(code, status) { super(code); this.code = code; this.status = status; } }
+async function api(path, { method = "GET", body } = {}) {
+  const headers = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers.Authorization = "Bearer " + token;
+  let res;
+  try { res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
+  catch { throw new ApiError("network", 0); }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    if (res.status === 401 && data.error === "signed_out") setSession(null, null);
+    throw new ApiError(data.error || "server_error", res.status);
+  }
+  return data;
+}
+function errText(e) {
+  const code = e && (e.code || e.name);
+  return t({
+    network: "errNetwork", slow_down: "errSlow", challenge_expired: "errExpired", signed_out: "errSignedOut",
+    unknown_passkey: "errUnknown", already_registered: "errExists", InvalidStateError: "errExists",
+    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "errName", bad_stars: "errStars",
+  }[code] || "errGeneric");
+}
+function setSession(newToken, user) {
+  token = newToken; me = user;
+  try {
+    if (token) { localStorage.setItem("kjoser-token", token); localStorage.setItem("kjoser-user", JSON.stringify(user)); }
+    else { localStorage.removeItem("kjoser-token"); localStorage.removeItem("kjoser-user"); }
+  } catch {}
+  renderAcctBtn();
+  if (current) loadReviews(current);
+}
+const passkeysOk = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
+
+async function signUp(name) {
+  const { challengeId, options: o } = await api("/auth/register/options", { method: "POST", body: { name } });
+  const cred = await navigator.credentials.create({ publicKey: { ...o, challenge: unb64u(o.challenge), user: { ...o.user, id: unb64u(o.user.id) } } });
+  const r = cred.response;
+  const out = await api("/auth/register/verify", { method: "POST", body: { challengeId, credential: {
+    id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
+    response: { clientDataJSON: b64u(r.clientDataJSON), attestationObject: b64u(r.attestationObject) } } } });
+  setSession(out.token, out.user);
+  return out.user;
+}
+async function logIn() {
+  const { challengeId, options: o } = await api("/auth/login/options", { method: "POST", body: {} });
+  const cred = await navigator.credentials.get({ publicKey: { ...o, challenge: unb64u(o.challenge) } });
+  const r = cred.response;
+  const out = await api("/auth/login/verify", { method: "POST", body: { challengeId, credential: {
+    id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
+    response: { clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData), signature: b64u(r.signature), userHandle: r.userHandle ? b64u(r.userHandle) : null } } } });
+  setSession(out.token, out.user);
+  return out.user;
+}
+
+function renderAcctBtn() {
+  const b = $("#acct-btn");
+  if (me) {
+    b.className = "acct-btn";
+    b.innerHTML = `<span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="acct-name">${esc(me.name)}</span>`;
+    b.setAttribute("aria-label", t("accountOf", me.name));
+  } else {
+    b.className = "acct-btn out";
+    b.textContent = t("login");
+    b.removeAttribute("aria-label");
+  }
+}
+
+const dlg = $("#acct");
+let afterAuth = null;   // e.g. return to the review form after logging in
+function openAcct(then) { afterAuth = then || null; renderAcct(); if (!dlg.open) dlg.showModal(); }
+function closeAcct() { if (dlg.open) dlg.close(); }
+dlg.addEventListener("close", () => $("#acct-btn").focus({ preventScroll: true }));
+dlg.addEventListener("click", e => { if (e.target === dlg) closeAcct(); });   // click outside the box
+$("#acct-btn").addEventListener("click", () => openAcct());
+
+function renderAcct(msg = "", kind = "") {
+  const inner = $("#acct-inner");
+  const top = title => `<div class="acct-top"><h2 id="acct-title">${title}</h2><button type="button" class="x-btn" data-close aria-label="${t("close")}">×</button></div>`;
+  const msgP = `<p class="msg ${kind}" id="acct-msg" role="status">${esc(msg)}</p>`;
+  if (me) {
+    inner.innerHTML = `${top(t("signedInTitle"))}
+      <div class="cartouche"><span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="name">${esc(me.name)}</span></div>
+      <p>${t("signedInText")}</p>${msgP}
+      <button type="button" class="btn ghost wide" id="do-logout">${t("logout")}</button>
+      <button type="button" class="btn danger wide" id="do-delete">${t("deleteAccount")}</button>`;
+    $("#do-logout").onclick = async () => { try { await api("/auth/logout", { method: "POST", body: {} }); } catch {} setSession(null, null); closeAcct(); };
+    $("#do-delete").onclick = async e => {
+      if (!confirm(t("deleteConfirm"))) return;
+      e.currentTarget.disabled = true;
+      try { await api("/me", { method: "DELETE" }); setSession(null, null); closeAcct(); RATINGS = {}; loadRatings(); }
+      catch (err) { renderAcct(errText(err), "bad"); }
+    };
+    return;
+  }
+  if (!passkeysOk()) { inner.innerHTML = `${top(t("joinTitle"))}<p class="msg bad">${t("errNoPasskey")}</p>`; return; }
+  inner.innerHTML = `${top(t("joinTitle"))}
+    <p>${t("joinText")}</p>
+    <form id="join-form" novalidate style="display:grid;gap:14px">
+      <div class="field">
+        <label class="lbl" for="join-name">${t("nameLabel")}</label>
+        <input id="join-name" name="name" maxlength="30" autocomplete="nickname" autocapitalize="words" required aria-describedby="join-hint">
+        <span id="join-hint" style="font-size:13px;color:var(--muted)">${t("nameHint")}</span>
+      </div>
+      <div class="cartouche" aria-hidden="true"><span class="glyph">𓂀</span><span class="name empty" id="cart-name">${t("yourName")}</span></div>
+      <p class="cartouche-note">${t("cartoucheNote")}</p>
+      ${msgP}
+      <button class="btn wide" id="do-join">${t("createPasskey")}</button>
+    </form>
+    <div class="or">${t("haveOne")}</div>
+    <button type="button" class="btn ghost wide" id="do-login">${t("loginPasskey")}</button>`;
+  const nameIn = $("#join-name"), cart = $("#cart-name");
+  nameIn.addEventListener("input", () => { const v = nameIn.value.trim(); if ($("#acct-msg").classList.contains("bad")) say(""); cart.textContent = v || t("yourName"); cart.classList.toggle("empty", !v); });
+  const busy = on => { for (const b of inner.querySelectorAll("button:not([data-close])")) b.disabled = on; };
+  const say = (text, k = "") => { const m = $("#acct-msg"); m.textContent = text; m.className = "msg " + k; };
+  const done = (text) => { say(text, "good"); const then = afterAuth; afterAuth = null; setTimeout(() => { closeAcct(); if (then) then(); }, 900); };
+  $("#join-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = nameIn.value.trim();
+    if (!name || [...name].length > 30) { say(t("errName"), "bad"); nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
+    nameIn.removeAttribute("aria-invalid");
+    busy(true); say(t("working"));
+    try { const u = await signUp(name); renderAcctBtn(); done(t("welcome", u.name)); }
+    catch (err) { say(errText(err), "bad"); busy(false); }
+  });
+  $("#do-login").onclick = async () => {
+    busy(true); say(t("working"));
+    try { const u = await logIn(); done(t("welcomeBack", u.name)); }
+    catch (err) { say(errText(err), "bad"); busy(false); }
+  };
+}
+document.addEventListener("click", e => { if (e.target.closest("#acct [data-close]")) closeAcct(); });
+
+// Ratings on the cards
+const starsText = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
+function ratingBadge(id) {
+  const r = RATINGS[id];
+  if (!r || !r.count) return "";
+  return `<div class="rating" aria-label="${esc(t("ratedAria", r.avg, r.count))}"><span class="s" aria-hidden="true">★</span><b aria-hidden="true">${r.avg.toFixed(1)}</b><span aria-hidden="true">(${r.count})</span></div>`;
+}
+async function loadRatings() {
+  try { RATINGS = (await api("/ratings")).ratings || {}; } catch { RATINGS = {}; }
+  if (!$("#view-list").hidden) renderGrid();
+}
+
+// Reviews on the booking page
+let reviewsFor = null;
+async function loadReviews(id) {
+  reviewsFor = id;
+  let data;
+  try { data = await api("/reviews/" + encodeURIComponent(id)); }
+  catch { if (reviewsFor === id && $("#rev-body")) $("#rev-body").innerHTML = `<p class="msg">${t("reviewsError")}</p>`; return; }
+  if (reviewsFor !== id || current !== id || !$("#rev-body")) return;
+  RATINGS[id] = { avg: data.avg, count: data.count };
+  renderReviews(id, data);
+}
+function renderReviews(id, data, msg = "", kind = "") {
+  const mine = data.reviews.find(r => r.mine);
+  const dateFmt = new Intl.DateTimeFormat(LANGS[lang].locale, { day: "numeric", month: "short", year: "numeric" });
+  const sum = data.count
+    ? `<div class="rev-sum" aria-label="${esc(t("ratedAria", data.avg, data.count))}"><span class="big" aria-hidden="true">${data.avg.toFixed(1)}</span><span class="stars-show" aria-hidden="true">${starsText(data.avg)}</span><span style="color:var(--muted)" aria-hidden="true">${t("reviewCount", data.count)}</span></div>`
+    : `<p style="margin:0;color:var(--muted)">${t("noReviews")}</p>`;
+  let form;
+  if (!me) form = `<div><button type="button" class="btn ghost" id="rev-login">${t("loginToReview")}</button></div>`;
+  else {
+    const v = mine ? mine.stars : 0;
+    form = `<form class="rev-form" id="rev-form" novalidate>
+      <fieldset class="star-pick-wrap"><legend>${t("yourRating")}</legend>
+        <div class="star-pick" id="star-pick">${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}"${n === v ? " checked" : ""}><label for="star-${n}" data-n="${n}" title="${t("starN", n)}" class="${n <= v ? "on" : ""}"><span aria-hidden="true">★</span><span class="sr">${t("starN", n)}</span></label>`).join("")}</div>
+      </fieldset>
+      <div class="field"><label for="rev-text">${t("commentLabel")}</label>
+        <textarea id="rev-text" maxlength="${COMMENT_MAX}" aria-describedby="rev-left">${esc(mine ? mine.comment : "")}</textarea>
+        <span id="rev-left" style="font-size:12px;color:var(--muted)"></span></div>
+      <p class="msg ${kind}" id="rev-msg" role="status">${esc(msg)}</p>
+      <div class="rev-actions"><button class="btn" id="rev-save">${t(mine ? "updateReview" : "postReview")}</button>
+        ${mine ? `<button type="button" class="btn danger" id="rev-del">${t("deleteReview")}</button>` : ""}</div>
+    </form>`;
+  }
+  const list = data.reviews.length ? `<ul class="rev-list">${data.reviews.map(r => `<li class="rev-item">
+      <span class="glyph" aria-hidden="true">${esc(r.glyph)}</span>
+      <div class="who"><b>${esc(r.name)}</b>${r.mine ? `<span class="you-tag">${t("you")}</span>` : ""}<span class="stars-show" role="img" aria-label="${esc(t("starN", r.stars))}">${starsText(r.stars)}</span><span class="when">${dateFmt.format(new Date(r.updatedAt))}</span></div>
+      ${r.comment ? `<p class="text">${esc(r.comment)}</p>` : ""}
+    </li>`).join("")}</ul>` : "";
+  $("#rev-body").innerHTML = `<div class="reviews">${sum}${form}${list}</div>`;
+
+  if (!me) { $("#rev-login").onclick = () => openAcct(() => { const f = $("#star-1"); if (f) f.focus(); }); return; }
+  const pick = $("#star-pick"), text = $("#rev-text"), left = $("#rev-left");
+  const paint = n => pick.querySelectorAll("label").forEach(l => l.classList.toggle("on", +l.dataset.n <= n));
+  const chosen = () => +((pick.querySelector("input:checked") || {}).value || 0);
+  pick.addEventListener("change", () => paint(chosen()));
+  pick.addEventListener("mouseover", e => { const l = e.target.closest("label"); if (l) paint(+l.dataset.n); });
+  pick.addEventListener("mouseleave", () => paint(chosen()));
+  const count = () => { left.textContent = t("charsLeft", COMMENT_MAX - [...text.value].length); };
+  text.addEventListener("input", count); count();
+  const say = (s, k = "") => { const m = $("#rev-msg"); m.textContent = s; m.className = "msg " + k; };
+  $("#rev-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const stars = chosen();
+    if (!stars) { say(t("errStars"), "bad"); $("#star-1").focus(); return; }
+    $("#rev-save").disabled = true;
+    try {
+      await api("/reviews/" + encodeURIComponent(id), { method: "PUT", body: { stars, comment: text.value } });
+      await reloadAfterWrite(id, t("reviewSaved"));
+    } catch (err) { say(errText(err), "bad"); $("#rev-save").disabled = false; if (err.code === "signed_out") loadReviews(id); }
+  });
+  const del = $("#rev-del");
+  if (del) del.onclick = async () => {
+    del.disabled = true;
+    try { await api("/reviews/" + encodeURIComponent(id), { method: "DELETE" }); await reloadAfterWrite(id, t("reviewDeleted")); }
+    catch (err) { say(errText(err), "bad"); del.disabled = false; }
+  };
+}
+async function reloadAfterWrite(id, msg) {
+  const data = await api("/reviews/" + encodeURIComponent(id));
+  RATINGS[id] = { avg: data.avg, count: data.count };
+  if (current === id) { renderReviews(id, data, msg, "good"); const m = $("#rev-msg"); if (m) m.focus?.(); }
+}
+// Check a saved login is still valid
+if (token) api("/me").then(d => { me = d.user; try { localStorage.setItem("kjoser-user", JSON.stringify(me)); } catch {} renderAcctBtn(); }).catch(() => {});
+
 applyStatic();
 renderThemeToggle();
+renderAcctBtn();
+loadRatings();
 renderChips();
 renderGrid();
 // A shared link ending in #book-<id> still opens that activity directly
