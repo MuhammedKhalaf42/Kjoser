@@ -291,7 +291,7 @@ dialog.acct::backdrop { background: var(--scrim); }
 .rev-form { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
 .star-pick { display: flex; gap: 4px; }
 .star-pick input { position: absolute; opacity: 0; pointer-events: none; }
-.star-pick label { font-size: 30px; line-height: 1; cursor: pointer; color: var(--line); padding: 4px; border-radius: 8px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+.star-pick label { font-size: 30px; line-height: 1; cursor: pointer; color: var(--control-border); padding: 4px; border-radius: 8px; min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 .star-pick label.on { color: var(--sun-text); }
 .star-pick input:focus-visible + label { outline: 2px solid var(--accent-text); outline-offset: 1px; }
 .rev-form textarea { min-height: 84px; resize: vertical; font: inherit; color: inherit; }
@@ -305,6 +305,8 @@ dialog.acct::backdrop { background: var(--scrim); }
 .rev-item .glyph { grid-row: span 2; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .star-pick-wrap legend { margin-bottom: 4px; }
+.rating-link { justify-self: start; background: none; border: 0; padding: 4px 0; color: var(--ink); cursor: pointer; font-size: 15px; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; }
+.rating-link:hover { text-decoration-color: currentColor; }
 .you-tag { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; background: var(--accent-soft); color: var(--accent-text); border-radius: 6px; padding: 1px 6px; }
 .lang-switch button { white-space: nowrap; }
 @media (max-width: 400px) { .brand-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); } .top .wrap { gap: 8px; } }
@@ -703,7 +705,7 @@ const ACCT_STR = {
     joinText: "No password and no email. Your phone or computer makes a passkey and unlocks it with your fingerprint, face or screen lock.",
     nameLabel: "What should we call you?", nameHint: "Shown next to your reviews.",
     cartoucheNote: "Your name in a cartouche, the way pharaohs wrote theirs.", yourName: "Your name",
-    createPasskey: "Create my passkey", haveOne: "Already joined?", loginPasskey: "Log in with my passkey",
+    createPasskey: "Join with fingerprint or face", haveOne: "Already joined?", loginPasskey: "Log in with fingerprint or face",
     working: "Waiting for your device…", welcome: n => `Welcome, ${n}! You're signed in.`, welcomeBack: n => `Welcome back, ${n}!`,
     signedInTitle: "Your Kjoser account", signedInText: "You're signed in on this device. Log in on others with the same passkey.",
     logout: "Log out", deleteAccount: "Delete my account", deleteConfirm: "Delete your account and all your reviews? This can't be undone.",
@@ -717,7 +719,7 @@ const ACCT_STR = {
     ratedAria: (avg, n) => `Rated ${avg} out of 5 from ${n === 1 ? "1 review" : n + " reviews"}`,
     yourRating: "Your rating", starN: n => n === 1 ? "1 star" : `${n} stars`, commentLabel: "Tell others about it (optional)",
     charsLeft: n => `${n} characters left`, postReview: "Post review", updateReview: "Update review", deleteReview: "Delete my review",
-    errStars: "Pick 1 to 5 stars.", reviewSaved: "Thanks! Your review is posted.", reviewDeleted: "Your review was deleted.",
+    errStars: "Pick 1 to 5 stars.", errComment: "Keep your comment to 500 characters or fewer.", reviewSaved: "Thanks! Your review is posted.", reviewDeleted: "Your review was deleted.",
     loginToReview: "Log in to rate this activity", you: "You",
   },
   es: {
@@ -726,8 +728,8 @@ const ACCT_STR = {
     joinText: "Sin contraseña y sin correo. Tu teléfono u ordenador crea una llave de acceso y la abre con tu huella, tu cara o el bloqueo de pantalla.",
     nameLabel: "¿Cómo te llamamos?", nameHint: "Se muestra junto a tus opiniones.",
     cartoucheNote: "Tu nombre en un cartucho, como escribían el suyo los faraones.", yourName: "Tu nombre",
-    createPasskey: "Crear mi llave de acceso", haveOne: "¿Ya te uniste?", loginPasskey: "Entrar con mi llave de acceso",
-    working: "Esperando a tu dispositivo…", welcome: n => `¡Bienvenido, ${n}! Ya has entrado.`, welcomeBack: n => `¡Hola de nuevo, ${n}!`,
+    createPasskey: "Unirme con huella o cara", haveOne: "¿Ya te uniste?", loginPasskey: "Entrar con huella o cara",
+    working: "Esperando a tu dispositivo…", welcome: n => `¡Te damos la bienvenida, ${n}! Ya has entrado.`, welcomeBack: n => `¡Hola de nuevo, ${n}!`,
     signedInTitle: "Tu cuenta de Kjoser", signedInText: "Has entrado en este dispositivo. En otros, entra con la misma llave de acceso.",
     logout: "Salir", deleteAccount: "Eliminar mi cuenta", deleteConfirm: "¿Eliminar tu cuenta y todas tus opiniones? No se puede deshacer.",
     errName: "Escribe un nombre (hasta 30 caracteres).", errCancelled: "Cancelado. Inténtalo de nuevo cuando quieras.",
@@ -740,7 +742,7 @@ const ACCT_STR = {
     ratedAria: (avg, n) => `Valorado con ${avg} de 5 en ${n === 1 ? "1 opinión" : n + " opiniones"}`,
     yourRating: "Tu valoración", starN: n => n === 1 ? "1 estrella" : `${n} estrellas`, commentLabel: "Cuéntaselo a otros (opcional)",
     charsLeft: n => `Quedan ${n} caracteres`, postReview: "Publicar opinión", updateReview: "Actualizar opinión", deleteReview: "Eliminar mi opinión",
-    errStars: "Elige de 1 a 5 estrellas.", reviewSaved: "¡Gracias! Tu opinión está publicada.", reviewDeleted: "Tu opinión se ha eliminado.",
+    errStars: "Elige de 1 a 5 estrellas.", errComment: "Tu comentario debe tener como máximo 500 caracteres.", reviewSaved: "¡Gracias! Tu opinión está publicada.", reviewDeleted: "Tu opinión se ha eliminado.",
     loginToReview: "Entra para valorar esta actividad", you: "Tú",
   },
   zh: {
@@ -749,7 +751,7 @@ const ACCT_STR = {
     joinText: "无需密码，也无需邮箱。你的手机或电脑会创建一个通行密钥，用指纹、面容或锁屏密码解锁。",
     nameLabel: "我们怎么称呼你？", nameHint: "会显示在你的评价旁边。",
     cartoucheNote: "像法老一样，把你的名字写进王名圈。", yourName: "你的名字",
-    createPasskey: "创建我的通行密钥", haveOne: "已经加入？", loginPasskey: "用通行密钥登录",
+    createPasskey: "用指纹或面容加入", haveOne: "已经加入？", loginPasskey: "用指纹或面容登录",
     working: "正在等待你的设备…", welcome: n => `欢迎，${n}！你已登录。`, welcomeBack: n => `欢迎回来，${n}！`,
     signedInTitle: "你的 Kjoser 账户", signedInText: "你已在此设备登录。在其他设备上用同一个通行密钥登录。",
     logout: "退出登录", deleteAccount: "删除我的账户", deleteConfirm: "删除你的账户和所有评价？此操作无法撤销。",
@@ -763,7 +765,7 @@ const ACCT_STR = {
     ratedAria: (avg, n) => `评分 ${avg}/5，共 ${n} 条评价`,
     yourRating: "你的评分", starN: n => `${n} 星`, commentLabel: "分享你的体验（可选）",
     charsLeft: n => `还可输入 ${n} 个字`, postReview: "发布评价", updateReview: "更新评价", deleteReview: "删除我的评价",
-    errStars: "请选择1到5星。", reviewSaved: "谢谢！你的评价已发布。", reviewDeleted: "你的评价已删除。",
+    errStars: "请选择1到5星。", errComment: "评论最多500个字。", reviewSaved: "谢谢！你的评价已发布。", reviewDeleted: "你的评价已删除。",
     loginToReview: "登录后为此活动评分", you: "你",
   },
 };
@@ -908,6 +910,7 @@ function renderBooking(a) {
       <div style="display:grid;gap:10px">
         <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>
         <h1>${esc(a.title)}</h1>
+        <div id="title-rating"></div>
         <p class="lead">${esc(a.blurb)}</p>
       </div>
       <dl class="spec">
@@ -1172,7 +1175,7 @@ function errText(e) {
   return t({
     network: "errNetwork", slow_down: "errSlow", challenge_expired: "errExpired", signed_out: "errSignedOut",
     unknown_passkey: "errUnknown", already_registered: "errExists", InvalidStateError: "errExists",
-    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "errName", bad_stars: "errStars",
+    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "errName", bad_stars: "errStars", bad_comment: "errComment",
   }[code] || "errGeneric");
 }
 function setSession(newToken, user) {
@@ -1222,9 +1225,10 @@ function renderAcctBtn() {
 
 const dlg = $("#acct");
 let afterAuth = null;   // e.g. return to the review form after logging in
-function openAcct(then) { afterAuth = then || null; renderAcct(); if (!dlg.open) dlg.showModal(); }
+function openAcct(then) { afterAuth = then || null; renderAcct(); if (!dlg.open) dlg.showModal(); const n = $("#join-name"); if (n) n.focus(); }
 function closeAcct() { if (dlg.open) dlg.close(); }
-dlg.addEventListener("close", () => $("#acct-btn").focus({ preventScroll: true }));
+let skipRefocus = false;
+dlg.addEventListener("close", () => { if (skipRefocus) { skipRefocus = false; return; } $("#acct-btn").focus({ preventScroll: true }); });
 dlg.addEventListener("click", e => { if (e.target === dlg) closeAcct(); });   // click outside the box
 $("#acct-btn").addEventListener("click", () => openAcct());
 
@@ -1253,7 +1257,7 @@ function renderAcct(msg = "", kind = "") {
     <form id="join-form" novalidate style="display:grid;gap:14px">
       <div class="field">
         <label class="lbl" for="join-name">${t("nameLabel")}</label>
-        <input id="join-name" name="name" maxlength="30" autocomplete="nickname" autocapitalize="words" required aria-describedby="join-hint">
+        <input id="join-name" name="name" autocomplete="nickname" autocapitalize="words" required aria-describedby="join-hint">
         <span id="join-hint" style="font-size:13px;color:var(--muted)">${t("nameHint")}</span>
       </div>
       <div class="cartouche" aria-hidden="true"><span class="glyph">𓂀</span><span class="name empty" id="cart-name">${t("yourName")}</span></div>
@@ -1267,7 +1271,7 @@ function renderAcct(msg = "", kind = "") {
   nameIn.addEventListener("input", () => { const v = nameIn.value.trim(); if ($("#acct-msg").classList.contains("bad")) say(""); cart.textContent = v || t("yourName"); cart.classList.toggle("empty", !v); });
   const busy = on => { for (const b of inner.querySelectorAll("button:not([data-close])")) b.disabled = on; };
   const say = (text, k = "") => { const m = $("#acct-msg"); m.textContent = text; m.className = "msg " + k; };
-  const done = (text) => { say(text, "good"); const then = afterAuth; afterAuth = null; setTimeout(() => { closeAcct(); if (then) then(); }, 900); };
+  const done = (text) => { say(text, "good"); const then = afterAuth; afterAuth = null; setTimeout(async () => { skipRefocus = !!then; closeAcct(); if (then) await then(); }, 900); };
   $("#join-form").addEventListener("submit", async e => {
     e.preventDefault();
     const name = nameIn.value.trim();
@@ -1290,13 +1294,20 @@ const starsText = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round
 function ratingBadge(id) {
   const r = RATINGS[id];
   if (!r || !r.count) return "";
-  return `<div class="rating" aria-label="${esc(t("ratedAria", r.avg, r.count))}"><span class="s" aria-hidden="true">★</span><b aria-hidden="true">${r.avg.toFixed(1)}</b><span aria-hidden="true">(${r.count})</span></div>`;
+  return `<div class="rating" role="img" aria-label="${esc(t("ratedAria", r.avg, r.count))}"><span class="s" aria-hidden="true">★</span><b aria-hidden="true">${r.avg.toFixed(1)}</b><span aria-hidden="true">(${r.count})</span></div>`;
 }
 async function loadRatings() {
   try { RATINGS = (await api("/ratings")).ratings || {}; } catch { RATINGS = {}; }
   if (!$("#view-list").hidden) renderGrid();
 }
 
+function renderTitleRating(id) {
+  const box = $("#title-rating"), r = RATINGS[id];
+  if (!box) return;
+  box.innerHTML = r && r.count ? `<button type="button" class="rating-link" id="to-reviews"><span class="stars-show" aria-hidden="true">${starsText(r.avg)}</span> <b>${r.avg.toFixed(1)}</b> · ${t("reviewCount", r.count)}</button>` : "";
+  const b = $("#to-reviews");
+  if (b) b.onclick = () => { const sec = $("#reviews"); sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("#rev-title").setAttribute("tabindex", "-1"); $("#rev-title").focus({ preventScroll: true }); };
+}
 // Reviews on the booking page
 let reviewsFor = null;
 async function loadReviews(id) {
@@ -1307,12 +1318,13 @@ async function loadReviews(id) {
   if (reviewsFor !== id || current !== id || !$("#rev-body")) return;
   RATINGS[id] = { avg: data.avg, count: data.count };
   renderReviews(id, data);
+  renderTitleRating(id);
 }
 function renderReviews(id, data, msg = "", kind = "") {
   const mine = data.reviews.find(r => r.mine);
   const dateFmt = new Intl.DateTimeFormat(LANGS[lang].locale, { day: "numeric", month: "short", year: "numeric" });
   const sum = data.count
-    ? `<div class="rev-sum" aria-label="${esc(t("ratedAria", data.avg, data.count))}"><span class="big" aria-hidden="true">${data.avg.toFixed(1)}</span><span class="stars-show" aria-hidden="true">${starsText(data.avg)}</span><span style="color:var(--muted)" aria-hidden="true">${t("reviewCount", data.count)}</span></div>`
+    ? `<div class="rev-sum" role="img" aria-label="${esc(t("ratedAria", data.avg, data.count))}"><span class="big" aria-hidden="true">${data.avg.toFixed(1)}</span><span class="stars-show" aria-hidden="true">${starsText(data.avg)}</span><span style="color:var(--muted)" aria-hidden="true">${t("reviewCount", data.count)}</span></div>`
     : `<p style="margin:0;color:var(--muted)">${t("noReviews")}</p>`;
   let form;
   if (!me) form = `<div><button type="button" class="btn ghost" id="rev-login">${t("loginToReview")}</button></div>`;
@@ -1323,9 +1335,9 @@ function renderReviews(id, data, msg = "", kind = "") {
         <div class="star-pick" id="star-pick">${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}"${n === v ? " checked" : ""}><label for="star-${n}" data-n="${n}" title="${t("starN", n)}" class="${n <= v ? "on" : ""}"><span aria-hidden="true">★</span><span class="sr">${t("starN", n)}</span></label>`).join("")}</div>
       </fieldset>
       <div class="field"><label for="rev-text">${t("commentLabel")}</label>
-        <textarea id="rev-text" maxlength="${COMMENT_MAX}" aria-describedby="rev-left">${esc(mine ? mine.comment : "")}</textarea>
+        <textarea id="rev-text" aria-describedby="rev-left">${esc(mine ? mine.comment : "")}</textarea>
         <span id="rev-left" style="font-size:12px;color:var(--muted)"></span></div>
-      <p class="msg ${kind}" id="rev-msg" role="status">${esc(msg)}</p>
+      <p class="msg ${kind}" id="rev-msg" role="status" tabindex="-1">${esc(msg)}</p>
       <div class="rev-actions"><button class="btn" id="rev-save">${t(mine ? "updateReview" : "postReview")}</button>
         ${mine ? `<button type="button" class="btn danger" id="rev-del">${t("deleteReview")}</button>` : ""}</div>
     </form>`;
@@ -1337,20 +1349,21 @@ function renderReviews(id, data, msg = "", kind = "") {
     </li>`).join("")}</ul>` : "";
   $("#rev-body").innerHTML = `<div class="reviews">${sum}${form}${list}</div>`;
 
-  if (!me) { $("#rev-login").onclick = () => openAcct(() => { const f = $("#star-1"); if (f) f.focus(); }); return; }
+  if (!me) { $("#rev-login").onclick = () => openAcct(async () => { await loadReviews(id); const f = $("#star-1"); if (f) f.focus(); }); return; }
   const pick = $("#star-pick"), text = $("#rev-text"), left = $("#rev-left");
   const paint = n => pick.querySelectorAll("label").forEach(l => l.classList.toggle("on", +l.dataset.n <= n));
   const chosen = () => +((pick.querySelector("input:checked") || {}).value || 0);
   pick.addEventListener("change", () => paint(chosen()));
   pick.addEventListener("mouseover", e => { const l = e.target.closest("label"); if (l) paint(+l.dataset.n); });
   pick.addEventListener("mouseleave", () => paint(chosen()));
-  const count = () => { left.textContent = t("charsLeft", COMMENT_MAX - [...text.value].length); };
+  const count = () => { const n = COMMENT_MAX - [...text.value].length; left.textContent = t("charsLeft", Math.max(0, n)); left.style.color = n < 0 ? "var(--err)" : ""; };
   text.addEventListener("input", count); count();
   const say = (s, k = "") => { const m = $("#rev-msg"); m.textContent = s; m.className = "msg " + k; };
   $("#rev-form").addEventListener("submit", async e => {
     e.preventDefault();
     const stars = chosen();
     if (!stars) { say(t("errStars"), "bad"); $("#star-1").focus(); return; }
+    if ([...text.value].length > COMMENT_MAX) { say(t("errComment"), "bad"); text.focus(); return; }
     $("#rev-save").disabled = true;
     try {
       await api("/reviews/" + encodeURIComponent(id), { method: "PUT", body: { stars, comment: text.value } });
@@ -1367,7 +1380,7 @@ function renderReviews(id, data, msg = "", kind = "") {
 async function reloadAfterWrite(id, msg) {
   const data = await api("/reviews/" + encodeURIComponent(id));
   RATINGS[id] = { avg: data.avg, count: data.count };
-  if (current === id) { renderReviews(id, data, msg, "good"); const m = $("#rev-msg"); if (m) m.focus?.(); }
+  if (current === id) { renderTitleRating(id); renderReviews(id, data, msg, "good"); const m = $("#rev-msg"); if (m) m.focus(); }
 }
 // Check a saved login is still valid
 if (token) api("/me").then(d => { me = d.user; try { localStorage.setItem("kjoser-user", JSON.stringify(me)); } catch {} renderAcctBtn(); }).catch(() => {});

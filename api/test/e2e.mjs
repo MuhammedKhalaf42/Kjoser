@@ -33,6 +33,7 @@ try {
   await p.click("#acct-btn");
   await p.click("#do-join");
   assert.match(await p.textContent("#acct-msg"), /Type a name/);
+  assert.equal(await p.evaluate(() => document.activeElement.id), "join-name", "name field has focus");
 
   log("name shows in the cartouche as you type");
   await p.fill("#join-name", "Layla");
@@ -69,6 +70,8 @@ try {
   await p.click("#rev-save");
   await p.waitForSelector(".rev-item");
   assert.match(await p.textContent("#rev-msg"), /Thanks/);
+  assert.equal(await p.evaluate(() => document.activeElement.id), "rev-msg", "focus stays on the confirmation");
+  assert.match(await p.textContent("#title-rating"), /5\.0/);
   assert.equal(await p.locator(".rev-item .text b").count(), 0, "HTML in comments is shown as text");
   assert.match(await p.textContent(".rev-item .text"), /<b>sunset<\/b>/);
   assert.match(await p.textContent(".rev-sum"), /5\.0/);
@@ -84,6 +87,7 @@ try {
   await q.goto(SITE + "#book-aswan-elephantine-kayak"); await q.waitForSelector("#rev-login");
   await q.click("#rev-login"); await q.fill("#join-name", "Chen 陈"); await q.click("#do-join");
   await q.waitForSelector("#rev-form", { timeout: 10000 });
+  await q.waitForFunction(() => document.activeElement && document.activeElement.id === "star-1", null, { timeout: 5000 });
   await q.click('label[for="star-5"]'); await q.click("#rev-save");
   await q.waitForFunction(() => /4\.0/.test(document.querySelector(".rev-sum")?.textContent || ""));
   assert.equal(await q.locator(".rev-item").count(), 2);
@@ -123,10 +127,9 @@ try {
 
   log("a stale token is dropped");
   await q.evaluate(() => { localStorage.setItem("kjoser-token", "x".repeat(43)); localStorage.setItem("kjoser-user", JSON.stringify({ name: "Ghost", glyph: "𓃒" })); });
-  await q.reload(); await q.waitForTimeout(1500);
-  await q.goto(SITE + "#book-aswan-gym"); await q.waitForSelector("#rev-body .reviews");
-  // /me fails -> token cleared on first signed-in call
-  await q.evaluate(() => fetch("http://localhost:8787/me", { headers: { Authorization: "Bearer " + "x".repeat(43) } }));
+  await q.goto(SITE + "#book-aswan-gym"); await q.reload();
+  await q.waitForFunction(() => document.querySelector("#acct-btn").textContent.trim() === "Log in", null, { timeout: 10000 });
+  assert.equal(await q.evaluate(() => localStorage.getItem("kjoser-token")), null, "stale token removed");
 
   assert.deepEqual(errors, [], "no page errors");
   console.log("\nALL PASSED");

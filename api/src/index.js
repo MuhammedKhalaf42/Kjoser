@@ -93,7 +93,7 @@ async function route(request, env, url, origin, allowed) {
     ).all();
     const ratings = {};
     for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
-    return Response.json({ ratings }, { headers: { "Cache-Control": "public, max-age=30" } });
+    return Response.json({ ratings }, { headers: { "Cache-Control": "no-cache" } });
   }
 
   const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
@@ -355,6 +355,8 @@ function coseToJwk(k) {
     return { alg, jwk: { kty: "OKP", crv: "Ed25519", x: b64url(k.get(-2)), ext: true } };
   }
   if (kty === 3 && alg === -257) {
+    const n = k.get(-1);
+    if (!(n instanceof Uint8Array) || n.length < 256) throw new HttpError(400, "unsupported_key"); // RSA keys must be 2048 bits or more
     return { alg, jwk: { kty: "RSA", alg: "RS256", n: b64url(k.get(-1)), e: b64url(k.get(-2)), ext: true } };
   }
   throw new HttpError(400, "unsupported_key", "This device's passkey type isn't supported.");
@@ -382,18 +384,22 @@ async function verifySignature(jwk, alg, sig, data) {
 
 function derToRaw(der) {
   try {
+    // Strict: SEQUENCE { INTEGER r, INTEGER s } with exact lengths and nothing after it
     let i = 0;
-    if (der[i++] !== 0x30) return null;
-    if (der[i] & 0x80) i += 1 + (der[i] & 0x7f); else i++;
+    if (der.length < 8 || der[i++] !== 0x30) return null;
+    const total = der[i++];
+    if (total & 0x80 || total !== der.length - 2) return null;
     const part = () => {
       if (der[i++] !== 0x02) throw 0;
       const len = der[i++];
+      if (len < 1 || len > 33 || i + len > der.length) throw 0;
       let v = der.subarray(i, i + len); i += len;
       while (v.length > 32 && v[0] === 0) v = v.subarray(1);
       if (v.length > 32) throw 0;
       const out = new Uint8Array(32); out.set(v, 32 - v.length); return out;
     };
-    return concat(part(), part());
+    const raw = concat(part(), part());
+    return i === der.length ? raw : null;
   } catch { return null; }
 }
 
@@ -474,16 +480,19 @@ function str(v, max) {
   return v;
 }
 
-// Letters, numbers, spaces and common punctuation; no control or invisible characters.
+// Control, private-use, unassigned and format characters (except ZWJ/ZWNJ); newlines are kept by cleanText.
+const INVISIBLE = /[\p{Cc}\p{Co}\p{Cn}\p{Cs}](?<!\n)|(?![\u200C\u200D])\p{Cf}/gu;
+
 function cleanName(v) {
   if (typeof v !== "string") return null;
-  const s = v.normalize("NFC").replace(/[\p{C}]/gu, "").replace(/\s+/g, " ").trim();
+  // Keeps ZWJ/ZWNJ (U+200C/D), which emoji and scripts like Persian need
+  const s = v.normalize("NFC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
   return s.length >= 1 && [...s].length <= NAME_MAX ? s : null;
 }
 
 function cleanText(v, max) {
   if (typeof v !== "string") return null;
-  const s = v.normalize("NFC").replace(/\r\n?/g, "\n").replace(/[^\P{C}\n]/gu, "").replace(/\n{3,}/g, "\n\n").trim();
+  const s = v.normalize("NFC").replace(/\r\n?/g, "\n").replace(/\t/g, " ").replace(INVISIBLE, "").replace(/\n{3,}/g, "\n\n").trim();
   return [...s].length <= max ? s : null;
 }
 
