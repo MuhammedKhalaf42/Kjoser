@@ -109,7 +109,7 @@ try {
   await p.click('#lang-switch [data-lang="en"]');
 
   log("delete own review");
-  await p.waitForSelector("#rev-del"); await p.click("#rev-del");
+  await p.waitForSelector("#rev-del"); p.once("dialog", d => d.accept()); await p.click("#rev-del");
   await p.waitForFunction(() => /review was deleted/.test(document.querySelector("#rev-msg")?.textContent || ""));
   assert.equal(await p.locator(".rev-item").count(), 1);
 

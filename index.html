@@ -276,7 +276,7 @@ dialog.acct::backdrop { background: var(--scrim); }
 .cartouche { position: relative; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 64px; padding: 8px 30px 8px 22px; border: 3px double var(--sun-text); border-radius: 999px; background: var(--bg); }
 .cartouche::after { content: ""; position: absolute; right: 12px; top: 14px; bottom: 14px; width: 3px; border-radius: 2px; background: var(--sun-text); }
 .cartouche .name { font-family: var(--font-display); font-size: 22px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
-.cartouche .name.empty { color: var(--muted); }
+.cartouche .name.placeholder { color: var(--muted); }
 .cartouche-note { font-size: 13px; text-align: center; }
 .btn.ghost { background: var(--bg); color: var(--ink); border: 1px solid var(--control-border); }
 .btn.danger { background: none; color: var(--err); border: 1px solid currentColor; }
@@ -303,11 +303,11 @@ dialog.acct::backdrop { background: var(--scrim); }
 .rev-form textarea { min-height: 84px; resize: vertical; font: inherit; color: inherit; }
 .rev-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .rev-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.rev-item { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
-.rev-item .who { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
-.rev-item .who b { font-weight: 600; }
+.rev-item { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+.rev-item .who { min-width: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; }
+.rev-item .who b { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
 .rev-item .when { color: var(--muted); font-size: 13px; }
-.rev-item .text { grid-column: 2; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
+.rev-item .text { grid-column: 2; min-width: 0; margin: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .rev-item .glyph { grid-row: span 2; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .star-pick-wrap legend { margin-bottom: 4px; }
@@ -724,6 +724,7 @@ const ACCT_STR = {
     errNoPasskey: "This browser can't use passkeys. Try the latest Chrome, Safari, Edge or Firefox.",
     errNetwork: "Couldn't reach Kjoser. Check your connection and try again.", errSlow: "Too many tries. Wait a minute and try again.",
     errExpired: "That took too long. Please try again.", errSignedOut: "Please log in again.", errGeneric: "Something went wrong. Please try again.",
+    errTimeout: "Kjoser took too long to answer. Please try again.", confirmDeleteReview: "Delete your review? This can't be undone.", retry: "Try again",
     reviews: "Reviews", reviewsLoading: "Loading reviews…", reviewsError: "Reviews couldn't load right now.",
     noReviews: "No reviews yet. Be the first to rate it!", reviewCount: n => n === 1 ? "1 review" : `${n} reviews`, newTag: "New",
     ratedAria: (avg, n) => `Rated ${avg} out of 5 from ${n === 1 ? "1 review" : n + " reviews"}`,
@@ -747,6 +748,7 @@ const ACCT_STR = {
     errNoPasskey: "Este navegador no admite llaves de acceso. Prueba la última versión de Chrome, Safari, Edge o Firefox.",
     errNetwork: "No se pudo conectar con Kjoser. Revisa tu conexión e inténtalo de nuevo.", errSlow: "Demasiados intentos. Espera un minuto y vuelve a probar.",
     errExpired: "Ha tardado demasiado. Inténtalo de nuevo.", errSignedOut: "Vuelve a entrar, por favor.", errGeneric: "Algo salió mal. Inténtalo de nuevo.",
+    errTimeout: "Kjoser ha tardado demasiado en responder. Inténtalo de nuevo.", confirmDeleteReview: "¿Eliminar tu opinión? No se puede deshacer.", retry: "Reintentar",
     reviews: "Opiniones", reviewsLoading: "Cargando opiniones…", reviewsError: "Ahora no se pueden cargar las opiniones.",
     noReviews: "Todavía no hay opiniones. ¡Escribe la primera!", reviewCount: n => n === 1 ? "1 opinión" : `${n} opiniones`, newTag: "Nuevo",
     ratedAria: (avg, n) => `Valorado con ${avg} de 5 en ${n === 1 ? "1 opinión" : n + " opiniones"}`,
@@ -770,6 +772,7 @@ const ACCT_STR = {
     errNoPasskey: "此浏览器不支持通行密钥。请使用最新版 Chrome、Safari、Edge 或 Firefox。",
     errNetwork: "无法连接 Kjoser。请检查网络后重试。", errSlow: "尝试次数过多，请一分钟后再试。",
     errExpired: "等待时间过长，请重试。", errSignedOut: "请重新登录。", errGeneric: "出了点问题，请重试。",
+    errTimeout: "Kjoser 响应时间过长，请重试。", confirmDeleteReview: "删除你的评价？此操作无法撤销。", retry: "重试",
     reviews: "评价", reviewsLoading: "正在加载评价…", reviewsError: "暂时无法加载评价。",
     noReviews: "还没有评价，来写第一条吧！", reviewCount: n => `${n} 条评价`, newTag: "新",
     ratedAria: (avg, n) => `评分 ${avg}/5，共 ${n} 条评价`,
@@ -1204,7 +1207,7 @@ darkQuery.addEventListener("change", renderThemeToggle);
 /* ---------- Accounts (passkeys) and reviews ---------- */
 // The API is a Cloudflare Worker (see api/). Local testing talks to `wrangler dev`.
 const API = location.hostname === "localhost" || location.hostname === "127.0.0.1" ? "http://localhost:8787" : "https://kjoser-api.wealth-engine.workers.dev";
-const COMMENT_MAX = 500;
+const COMMENT_MAX = 500, API_TIMEOUT = 15000;
 let me = null, token = null, RATINGS = {};
 try { token = localStorage.getItem("kjoser-token"); me = JSON.parse(localStorage.getItem("kjoser-user") || "null"); } catch {}
 
@@ -1216,10 +1219,13 @@ async function api(path, { method = "GET", body } = {}) {
   const headers = {};
   if (body !== undefined) headers["Content-Type"] = "application/json";
   if (token) headers.Authorization = "Bearer " + token;
-  let res;
-  try { res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) }); }
-  catch { throw new ApiError("network", 0); }
-  const data = await res.json().catch(() => ({}));
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), API_TIMEOUT);
+  let res, data;
+  try {
+    res = await fetch(API + path, { method, headers, signal: ctl.signal, body: body === undefined ? undefined : JSON.stringify(body) });
+    data = await res.json().catch(() => ({}));
+  } catch { throw new ApiError(ctl.signal.aborted ? "timeout" : "network", 0); }
+  finally { clearTimeout(timer); }
   if (!res.ok) {
     if (res.status === 401 && data.error === "signed_out") setSession(null, null);
     throw new ApiError(data.error || "server_error", res.status);
@@ -1229,9 +1235,9 @@ async function api(path, { method = "GET", body } = {}) {
 function errText(e) {
   const code = e && (e.code || e.name);
   return t({
-    network: "errNetwork", slow_down: "errSlow", challenge_expired: "errExpired", signed_out: "errSignedOut",
+    network: "errNetwork", timeout: "errTimeout", slow_down: "errSlow", challenge_expired: "errExpired", signed_out: "errSignedOut",
     unknown_passkey: "errUnknown", already_registered: "errExists", InvalidStateError: "errExists",
-    NotAllowedError: "errCancelled", AbortError: "errCancelled", bad_name: "acctErrName", bad_stars: "errStars", bad_comment: "errComment",
+    NotAllowedError: "errCancelled", AbortError: "errCancelled", OperationError: "errCancelled", bad_name: "acctErrName", bad_stars: "errStars", bad_comment: "errComment",
   }[code] || "errGeneric");
 }
 function setSession(newToken, user) {
@@ -1245,9 +1251,14 @@ function setSession(newToken, user) {
 }
 const passkeysOk = () => !!(window.PublicKeyCredential && navigator.credentials && navigator.credentials.create);
 
-async function signUp(name) {
+// One abortable passkey prompt at a time; closing the account dialog cancels it
+let pkAbort = null;
+function newPkSignal() { if (pkAbort) pkAbort.abort(); pkAbort = new AbortController(); return pkAbort.signal; }
+const abortErr = () => new DOMException("Aborted", "AbortError");
+async function signUp(name, signal) {
   const { challengeId, options: o } = await api("/auth/register/options", { method: "POST", body: { name } });
-  const cred = await navigator.credentials.create({ publicKey: { ...o, challenge: unb64u(o.challenge), user: { ...o.user, id: unb64u(o.user.id) } } });
+  const cred = await navigator.credentials.create({ signal, publicKey: { ...o, challenge: unb64u(o.challenge), user: { ...o.user, id: unb64u(o.user.id) } } });
+  if (signal && signal.aborted) throw abortErr();
   const r = cred.response;
   const out = await api("/auth/register/verify", { method: "POST", body: { challengeId, credential: {
     id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
@@ -1255,9 +1266,10 @@ async function signUp(name) {
   setSession(out.token, out.user);
   return out.user;
 }
-async function logIn() {
+async function logIn(signal) {
   const { challengeId, options: o } = await api("/auth/login/options", { method: "POST", body: {} });
-  const cred = await navigator.credentials.get({ publicKey: { ...o, challenge: unb64u(o.challenge) } });
+  const cred = await navigator.credentials.get({ signal, publicKey: { ...o, challenge: unb64u(o.challenge) } });
+  if (signal && signal.aborted) throw abortErr();
   const r = cred.response;
   const out = await api("/auth/login/verify", { method: "POST", body: { challengeId, credential: {
     id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
@@ -1270,7 +1282,7 @@ function renderAcctBtn() {
   const b = $("#acct-btn");
   if (me) {
     b.className = "acct-btn";
-    b.innerHTML = `<span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="acct-name">${esc(me.name)}</span>`;
+    b.innerHTML = `<span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="acct-name" dir="auto">${esc(me.name)}</span>`;
     b.setAttribute("aria-label", t("accountOf", me.name));
   } else {
     b.className = "acct-btn out";
@@ -1284,7 +1296,7 @@ let afterAuth = null;   // e.g. return to the review form after logging in
 function openAcct(then) { afterAuth = then || null; renderAcct(); if (!dlg.open) dlg.showModal(); const n = $("#join-name"); if (n) n.focus(); }
 function closeAcct() { if (dlg.open) dlg.close(); }
 let skipRefocus = false;
-dlg.addEventListener("close", () => { if (skipRefocus) { skipRefocus = false; return; } $("#acct-btn").focus({ preventScroll: true }); });
+dlg.addEventListener("close", () => { if (pkAbort) { pkAbort.abort(); pkAbort = null; } if (skipRefocus) { skipRefocus = false; return; } $("#acct-btn").focus({ preventScroll: true }); });
 dlg.addEventListener("click", e => { if (e.target === dlg) closeAcct(); });   // click outside the box
 $("#acct-btn").addEventListener("click", () => openAcct());
 
@@ -1294,7 +1306,7 @@ function renderAcct(msg = "", kind = "") {
   const msgP = `<p class="msg ${kind}" id="acct-msg" role="status">${esc(msg)}</p>`;
   if (me) {
     inner.innerHTML = `${top(t("signedInTitle"))}
-      <div class="cartouche"><span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="name">${esc(me.name)}</span></div>
+      <div class="cartouche"><span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="name" dir="auto">${esc(me.name)}</span></div>
       <p>${t("signedInText")}</p>${msgP}
       <button type="button" class="btn ghost wide" id="do-logout">${t("logout")}</button>
       <button type="button" class="btn danger wide" id="do-delete">${t("deleteAccount")}</button>`;
@@ -1316,7 +1328,7 @@ function renderAcct(msg = "", kind = "") {
         <input id="join-name" name="name" autocomplete="nickname" autocapitalize="words" required aria-describedby="join-hint">
         <span id="join-hint" style="font-size:13px;color:var(--muted)">${t("nameHint")}</span>
       </div>
-      <div class="cartouche" aria-hidden="true"><span class="glyph">𓂀</span><span class="name empty" id="cart-name">${t("yourName")}</span></div>
+      <div class="cartouche" aria-hidden="true"><span class="glyph">𓂀</span><span class="name placeholder" id="cart-name">${t("yourName")}</span></div>
       <p class="cartouche-note">${t("cartoucheNote")}</p>
       ${msgP}
       <button class="btn wide" id="do-join">${t("createPasskey")}</button>
@@ -1324,7 +1336,7 @@ function renderAcct(msg = "", kind = "") {
     <div class="or">${t("haveOne")}</div>
     <button type="button" class="btn ghost wide" id="do-login">${t("loginPasskey")}</button>`;
   const nameIn = $("#join-name"), cart = $("#cart-name");
-  nameIn.addEventListener("input", () => { const v = nameIn.value.trim(); if ($("#acct-msg").classList.contains("bad")) say(""); cart.textContent = v || t("yourName"); cart.classList.toggle("empty", !v); });
+  nameIn.addEventListener("input", () => { const v = nameIn.value.trim(); if ($("#acct-msg").classList.contains("bad")) say(""); cart.textContent = v || t("yourName"); cart.classList.toggle("placeholder", !v); });
   const busy = on => { for (const b of inner.querySelectorAll("button:not([data-close])")) b.disabled = on; };
   const say = (text, k = "") => { const m = $("#acct-msg"); m.textContent = text; m.className = "msg " + k; };
   const done = (text) => { say(text, "good"); const then = afterAuth; afterAuth = null; setTimeout(async () => { skipRefocus = !!then; closeAcct(); if (then) await then(); }, 900); };
@@ -1334,23 +1346,26 @@ function renderAcct(msg = "", kind = "") {
     if (!name || [...name].length > 30) { say(t("acctErrName"), "bad"); nameIn.setAttribute("aria-invalid", "true"); nameIn.focus(); return; }
     nameIn.removeAttribute("aria-invalid");
     busy(true); say(t("working"));
-    try { const u = await signUp(name); renderAcctBtn(); done(t("welcome", u.name)); }
-    catch (err) { say(errText(err), "bad"); busy(false); }
+    const sig = newPkSignal();
+    try { const u = await signUp(name, sig); renderAcctBtn(); done(t("welcome", u.name)); }
+    catch (err) { if (sig.aborted) return; say(errText(err), "bad"); busy(false); }
   });
   $("#do-login").onclick = async () => {
     busy(true); say(t("working"));
-    try { const u = await logIn(); done(t("welcomeBack", u.name)); }
-    catch (err) { say(errText(err), "bad"); busy(false); }
+    const sig = newPkSignal();
+    try { const u = await logIn(sig); done(t("welcomeBack", u.name)); }
+    catch (err) { if (sig.aborted) return; say(errText(err), "bad"); busy(false); }
   };
 }
 document.addEventListener("click", e => { if (e.target.closest("#acct [data-close]")) closeAcct(); });
 
 // Ratings on the cards
+const fmt1 = n => new Intl.NumberFormat(LANGS[lang].locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(n);
 const starsText = n => "★".repeat(Math.round(n)) + "☆".repeat(5 - Math.round(n));
 function ratingBadge(id) {
   const r = RATINGS[id];
   if (!r || !r.count) return "";
-  return `<div class="rating" role="img" aria-label="${esc(t("ratedAria", r.avg, r.count))}"><span class="s" aria-hidden="true">★</span><b aria-hidden="true">${r.avg.toFixed(1)}</b><span aria-hidden="true">(${r.count})</span></div>`;
+  return `<div class="rating" role="img" aria-label="${esc(t("ratedAria", fmt1(r.avg), r.count))}"><span class="s" aria-hidden="true">★</span><b aria-hidden="true">${fmt1(r.avg)}</b><span aria-hidden="true">(${r.count})</span></div>`;
 }
 async function loadRatings() {
   try { RATINGS = (await api("/ratings")).ratings || {}; } catch { RATINGS = {}; }
@@ -1360,12 +1375,12 @@ async function loadRatings() {
 function renderTitleRating(id) {
   const box = $("#title-rating"), r = RATINGS[id];
   if (!box) return;
-  box.innerHTML = r && r.count ? `<button type="button" class="rating-link" id="to-reviews"><span class="stars-show" aria-hidden="true">${starsText(r.avg)}</span> <b>${r.avg.toFixed(1)}</b> · ${t("reviewCount", r.count)}</button>` : "";
+  box.innerHTML = r && r.count ? `<button type="button" class="rating-link" id="to-reviews"><span class="stars-show" aria-hidden="true">${starsText(r.avg)}</span> <b>${fmt1(r.avg)}</b> · ${t("reviewCount", r.count)}</button>` : "";
   const b = $("#to-reviews");
   if (b) b.onclick = () => { const sec = $("#reviews"); sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); $("#rev-title").setAttribute("tabindex", "-1"); $("#rev-title").focus({ preventScroll: true }); };
 }
 // Reviews on the booking page
-let reviewsFor = null, revDraft = null;
+let reviewsFor = null, revDraft = null, lastReviews = {};
 // An unsent review (stars and text) survives a language switch: saved before the redraw, put back when the form is drawn again
 function captureDraft() {
   const text = $("#rev-text");
@@ -1375,17 +1390,24 @@ async function loadReviews(id) {
   reviewsFor = id;
   let data;
   try { data = await api("/reviews/" + encodeURIComponent(id)); }
-  catch { if (reviewsFor === id && $("#rev-body")) $("#rev-body").innerHTML = `<p class="msg">${t("reviewsError")}</p>`; return; }
+  catch {
+    if (reviewsFor === id && $("#rev-body")) {
+      $("#rev-body").innerHTML = `<p class="msg">${t("reviewsError")}</p><button type="button" class="btn ghost" id="rev-retry">${t("retry")}</button>`;
+      $("#rev-retry").onclick = () => { $("#rev-body").innerHTML = `<p class="msg">${t("reviewsLoading")}</p>`; loadReviews(id); };
+    }
+    return;
+  }
   if (reviewsFor !== id || current !== id || !$("#rev-body")) return;
   RATINGS[id] = { avg: data.avg, count: data.count };
   renderReviews(id, data);
   renderTitleRating(id);
 }
 function renderReviews(id, data, msg = "", kind = "") {
+  lastReviews[id] = data;
   const mine = data.reviews.find(r => r.mine);
   const dateFmt = new Intl.DateTimeFormat(LANGS[lang].locale, { day: "numeric", month: "short", year: "numeric" });
   const sum = data.count
-    ? `<div class="rev-sum" role="img" aria-label="${esc(t("ratedAria", data.avg, data.count))}"><span class="big" aria-hidden="true">${data.avg.toFixed(1)}</span><span class="stars-show" aria-hidden="true">${starsText(data.avg)}</span><span style="color:var(--muted)" aria-hidden="true">${t("reviewCount", data.count)}</span></div>`
+    ? `<div class="rev-sum" role="img" aria-label="${esc(t("ratedAria", fmt1(data.avg), data.count))}"><span class="big" aria-hidden="true">${fmt1(data.avg)}</span><span class="stars-show" aria-hidden="true">${starsText(data.avg)}</span><span style="color:var(--muted)" aria-hidden="true">${t("reviewCount", data.count)}</span></div>`
     : `<p style="margin:0;color:var(--muted)">${t("noReviews")}</p>`;
   let form;
   if (!me) form = `<div><button type="button" class="btn ghost" id="rev-login">${t("loginToReview")}</button></div>`;
@@ -1396,7 +1418,7 @@ function renderReviews(id, data, msg = "", kind = "") {
         <div class="star-pick" id="star-pick">${[1, 2, 3, 4, 5].map(n => `<input type="radio" name="stars" id="star-${n}" value="${n}"${n === v ? " checked" : ""}><label for="star-${n}" data-n="${n}" title="${t("starN", n)}" class="${n <= v ? "on" : ""}"><span aria-hidden="true">★</span><span class="sr">${t("starN", n)}</span></label>`).join("")}</div>
       </fieldset>
       <div class="field"><label for="rev-text">${t("commentLabel")}</label>
-        <textarea id="rev-text" aria-describedby="rev-left">${esc(mine ? mine.comment : "")}</textarea>
+        <textarea id="rev-text" dir="auto" aria-describedby="rev-left">${esc(mine ? mine.comment : "")}</textarea>
         <span id="rev-left" style="font-size:12px;color:var(--muted)"></span></div>
       <p class="msg ${kind}" id="rev-msg" role="status" tabindex="-1">${esc(msg)}</p>
       <div class="rev-actions"><button class="btn" id="rev-save">${t(mine ? "updateReview" : "postReview")}</button>
@@ -1405,8 +1427,8 @@ function renderReviews(id, data, msg = "", kind = "") {
   }
   const list = data.reviews.length ? `<ul class="rev-list">${data.reviews.map(r => `<li class="rev-item">
       <span class="glyph" aria-hidden="true">${esc(r.glyph)}</span>
-      <div class="who"><b>${esc(r.name)}</b>${r.mine ? `<span class="you-tag">${t("you")}</span>` : ""}<span class="stars-show" role="img" aria-label="${esc(t("starN", r.stars))}">${starsText(r.stars)}</span><span class="when">${dateFmt.format(new Date(r.updatedAt))}</span></div>
-      ${r.comment ? `<p class="text">${esc(r.comment)}</p>` : ""}
+      <div class="who"><b dir="auto">${esc(r.name)}</b>${r.mine ? `<span class="you-tag">${t("you")}</span>` : ""}<span class="stars-show" role="img" aria-label="${esc(t("starN", r.stars))}">${starsText(r.stars)}</span><span class="when">${dateFmt.format(new Date(r.updatedAt))}</span></div>
+      ${r.comment ? `<p class="text" dir="auto">${esc(r.comment)}</p>` : ""}
     </li>`).join("")}</ul>` : "";
   $("#rev-body").innerHTML = `<div class="reviews">${sum}${form}${list}</div>`;
 
@@ -1432,22 +1454,57 @@ function renderReviews(id, data, msg = "", kind = "") {
     $("#rev-save").disabled = true;
     try {
       await api("/reviews/" + encodeURIComponent(id), { method: "PUT", body: { stars, comment: text.value } });
-      await reloadAfterWrite(id, t("reviewSaved"));
-    } catch (err) { say(errText(err), "bad"); $("#rev-save").disabled = false; if (err.code === "signed_out") loadReviews(id); }
+    } catch (err) {
+      if (err.status === 401) { sessionExpired(id, stars, text.value); return; }
+      say(errText(err), "bad"); $("#rev-save").disabled = false; return;
+    }
+    await reloadAfterWrite(id, t("reviewSaved"), d => patchMine(d, { stars, comment: text.value }));
   });
   const del = $("#rev-del");
   if (del) del.onclick = async () => {
+    if (!confirm(t("confirmDeleteReview"))) return;
     del.disabled = true;
-    try { await api("/reviews/" + encodeURIComponent(id), { method: "DELETE" }); await reloadAfterWrite(id, t("reviewDeleted")); }
-    catch (err) { say(errText(err), "bad"); del.disabled = false; }
+    try { await api("/reviews/" + encodeURIComponent(id), { method: "DELETE" }); }
+    catch (err) {
+      if (err.status === 401) { sessionExpired(id, chosen(), text.value); return; }
+      say(errText(err), "bad"); del.disabled = false; return;
+    }
+    await reloadAfterWrite(id, t("reviewDeleted"), d => patchMine(d, null));
   };
 }
-async function reloadAfterWrite(id, msg) {
-  const data = await api("/reviews/" + encodeURIComponent(id));
+// The login ran out while writing: keep the draft, clear the session, ask for a new login, and put the draft back afterwards
+function sessionExpired(id, stars, text) {
+  const draft = { id, stars, text };
+  revDraft = draft;
+  if (token) setSession(null, null);
+  // set again right before the reload that follows login: the reload triggered by logging in itself would otherwise use it up
+  openAcct(async () => { revDraft = draft; await loadReviews(id); const f = $("#star-1"); if (f) f.focus(); });
+  renderAcct(t("errSignedOut"), "bad");
+}
+// Local copy of a list after our own write, used when the reload after it fails
+function patchMine(data, mineNew) {
+  const reviews = data.reviews.filter(r => !r.mine);
+  if (mineNew) reviews.unshift({ mine: true, name: me ? me.name : "", glyph: me ? me.glyph : "", stars: mineNew.stars, comment: mineNew.comment, updatedAt: new Date().toISOString() });
+  const count = reviews.length, avg = count ? Math.round(reviews.reduce((a, r) => a + r.stars, 0) / count * 10) / 10 : 0;
+  return { ...data, reviews, count, avg };
+}
+async function reloadAfterWrite(id, msg, patch) {
+  let data;
+  try { data = await api("/reviews/" + encodeURIComponent(id)); }
+  catch { if (!lastReviews[id]) return; data = patch(lastReviews[id]); }
   RATINGS[id] = { avg: data.avg, count: data.count };
   if (current === id) { renderTitleRating(id); renderReviews(id, data, msg, "good"); const m = $("#rev-msg"); if (m) m.focus(); }
 }
 // Check a saved login is still valid
+// Logged out in another tab
+window.addEventListener("storage", e => {
+  if ((e.key === "kjoser-token" || e.key === null) && !localStorage.getItem("kjoser-token") && token) {
+    token = null; me = null;
+    renderAcctBtn();
+    if (dlg.open) renderAcct();
+    if (current) loadReviews(current);
+  }
+});
 if (token) api("/me").then(d => { me = d.user; try { localStorage.setItem("kjoser-user", JSON.stringify(me)); } catch {} renderAcctBtn(); }).catch(() => {});
 
 applyStatic();
