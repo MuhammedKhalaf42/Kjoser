@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Kjoser Activities</title>
 <meta name="description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides. Pick a date and confirm in two minutes.">
 <meta property="og:title" content="Kjoser Activities">
@@ -12,9 +12,8 @@
 <link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
+<!-- One request for the faces the first screen needs. The frieze glyphs and the Chinese faces are large and are fetched later, from the script at the end of the body. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Marcellus&display=swap">
 <style>
 /* Layout: filter rail on top, card grid of activities; booking view = details column + sticky booking panel */
 @font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -114,7 +113,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Filters */
 .filters { display: grid; gap: 14px; padding-block: 8px 20px; }
-.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+/* The chips and the card grid are filled in by the script at the end of the body: the min-heights here
+   and on .grid:empty hold their space so the first paint does not jump once they arrive. */
+.filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-height: 44px; }
 .filter-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 600; width: 74px; flex-shrink: 0; }
 .chip {
   border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
@@ -138,6 +139,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 
 /* Grid */
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; padding-bottom: 56px; }
+.grid:empty { min-height: 100vh; }
 .card {
   background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
   display: flex; flex-direction: column; text-decoration: none; color: inherit; transition: transform .15s, border-color .15s;
@@ -261,6 +263,8 @@ footer .wrap { padding-block: 20px; }
 .frieze { font-family: var(--font-glyph); font-size: 20px; line-height: 1; color: var(--brand-101); white-space: nowrap; overflow: hidden; letter-spacing: 0.6em; padding-block: 8px; user-select: none; text-align: center; }
 .frieze.top-frieze { background: var(--surface); border-bottom: 1px solid var(--line); }
 .frieze.foot-frieze { border-top: 1px solid var(--line); }
+/* The glyph font arrives after the first paint: keep the glyphs invisible until then, rather than flash a row of missing-glyph boxes */
+:root:not([data-glyphs]) .frieze, :root:not([data-glyphs]) .glyph { color: transparent; }
 
 /* Languages: Marcellus and Langita have no Chinese, so Chinese swaps faces */
 :root[lang="zh"] { --font-display: "Noto Serif SC", "Songti SC", serif; --font-brand: "Langita Personal Used", "Noto Serif SC", serif; --font-body: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -378,6 +382,8 @@ b, strong { font-weight: 600; }
 }
 @media (prefers-reduced-motion: reduce) { .loader, .card, .art img.photo, .mbar { transition: none; } .card:hover, .card:hover .art img.photo { transform: none; } }
 </style>
+</head>
+<body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1304,6 +1310,31 @@ window.addEventListener("hashchange", onRoute);
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
 $("#sort").addEventListener("change", e => { state.sort = e.target.value; renderGrid(); });
 
+/* ---------- Fonts that are not needed for the first screen ----------
+   The hieroglyph face is ~400 KB and only draws decoration; the Chinese faces are ~120 KB of
+   @font-face rules and only matter in Chinese. Keeping both out of the <head> means the first
+   paint waits on one small stylesheet instead of three. */
+function addFontSheet(id, href, onReady) {
+  if (document.getElementById(id)) return;
+  const l = document.createElement("link");
+  l.id = id; l.rel = "stylesheet"; l.href = href;
+  if (onReady) { l.addEventListener("load", onReady, { once: true }); l.addEventListener("error", onReady, { once: true }); }
+  document.head.appendChild(l);
+}
+function loadGlyphFont() {
+  const reveal = () => document.documentElement.setAttribute("data-glyphs", "on");
+  // Show the glyphs once their face is in; never leave them blank if it does not arrive
+  setTimeout(reveal, 2500);
+  addFontSheet("font-glyphs", "https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap", () => {
+    const fonts = document.fonts;
+    if (!fonts || !fonts.load) return reveal();
+    fonts.load('20px "Noto Sans Egyptian Hieroglyphs"').then(reveal, reveal);
+  });
+}
+function loadChineseFonts() {
+  addFontSheet("font-zh", "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap");
+}
+
 /* ---------- Language switch ---------- */
 function applyStatic() {
   document.documentElement.lang = lang;
@@ -1320,6 +1351,7 @@ function applyStatic() {
 function setLang(next) {
   if (!LANGS[next] || next === lang) return;
   lang = next;
+  if (lang === "zh") loadChineseFonts();
   try { localStorage.setItem("kjoser-lang", lang); } catch {}
   const snap = current ? { ...snapBooking(), scroll: window.scrollY } : null;
   if (snap) captureDraft();
@@ -1651,6 +1683,7 @@ window.addEventListener("storage", e => {
 });
 if (token) api("/me").then(d => { me = d.user; try { localStorage.setItem("kjoser-user", JSON.stringify(me)); } catch {} renderAcctBtn(); }).catch(() => {});
 
+if (lang === "zh") loadChineseFonts();
 applyStatic();
 renderThemeToggle();
 renderAcctBtn();
@@ -1662,6 +1695,9 @@ show(routeId());
 // First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
 document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken);
+// The frieze font is decoration: fetch it once the first screen has had the network to itself
+if (document.readyState === "complete") loadGlyphFont();
+else addEventListener("load", loadGlyphFont, { once: true });
 </script>
 
 </body></html>
