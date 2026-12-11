@@ -13,11 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
 <style>
 /* Layout: filter rail on top, card grid of activities; booking view = details column + sticky booking panel */
-@font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* The frieze and the account/review avatars need six hieroglyphs plus the sixteen in the API's GLYPHS list.
+   fonts/kjoser-glyphs.woff2 holds just those, instead of the 270 KB Noto Sans Egyptian Hieroglyphs webfont.
+   Any sign not in the subset falls through to the Google Fonts face below, so adding one to api/src/index.js
+   still renders; regenerate the subset (see README) to keep it off the network. */
+@font-face { font-family: "Kjoser Glyphs"; src: url("fonts/kjoser-glyphs.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+13000-1342F; }
 /* Tokens: Kjoser design system, brand v2 (names match the design system's tokens.json) */
 :root {
   --brand-1: #00cee1;
@@ -54,7 +58,7 @@
   --font-brand: "Langita Personal Used", "Marcellus", Georgia, serif;
   --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --font-glyph: "Noto Sans Egyptian Hieroglyphs", serif;
+  --font-glyph: "Kjoser Glyphs", serif;
   --space-2: 2px;
   --space-4: 4px;
   --space-6: 6px;
@@ -157,6 +161,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .art.land { background: var(--art-land); --art-2: var(--art-land-2); }
 .art.gym { background: var(--art-gym); --art-2: var(--art-gym-2); }
 .card .art { height: 168px; }
+.art picture { display: contents; }   /* the <picture> only picks a format; the <img> is what fills the frame */
 .art img.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .art.has-photo::after { display: none; }
 .card:hover .art img.photo { transform: scale(1.03); }
@@ -579,7 +584,7 @@ const ACTIVITIES = [
 for (const a of ACTIVITIES) a.addons ||= [];
 
 // Photos from Wikimedia Commons, under the licences shown. "note" marks a photo not taken at the activity's own location.
-const PHOTOS = {"aswan-cataract-tea": {"by": "Sigurd Gartmann", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Old_Cataract_Hotel,_Aswan-2365535038.jpg"}, "aswan-sunset-felucca": {"by": "Jorge L\u00e1scar", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Feluccas_and_The_Nile_at_sunset_(14284288808).jpg"}, "aswan-highdam-philae": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Isis_from_Philae,_Lake_Nasser,_Egypt.jpg"}, "aswan-nubian-village": {"by": "Hana Abdulla", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg"}, "aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
+const PHOTOS = {"aswan-cataract-tea": {"by": "Sigurd Gartmann", "lic": "CC BY-SA 2.0", "url": "https://commons.wikimedia.org/wiki/File:Old_Cataract_Hotel,_Aswan-2365535038.jpg", "w": 800, "h": 529}, "aswan-sunset-felucca": {"by": "Jorge L\u00e1scar", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Feluccas_and_The_Nile_at_sunset_(14284288808).jpg", "w": 800, "h": 531}, "aswan-highdam-philae": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Isis_from_Philae,_Lake_Nasser,_Egypt.jpg", "w": 800, "h": 533}, "aswan-nubian-village": {"by": "Hana Abdulla", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg", "w": 800, "h": 500}, "aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg", "w": 800, "h": 533}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg", "w": 800, "h": 473}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg", "w": 800, "h": 533}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue", "w": 668, "h": 1000}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada", "w": 800, "h": 533}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef", "w": 800, "h": 600}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg", "w": 800, "h": 600}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile", "w": 800, "h": 533}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg", "w": 800, "h": 600}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg", "w": 800, "h": 531}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue", "w": 800, "h": 600}};
 
 /* ---------- Languages: English, Spanish, Simplified Chinese ---------- */
 // Interface text per language. Functions take numbers or names; keep the three languages in step when you add a key.
@@ -916,7 +921,22 @@ const ageShort = a => a.minAge ? t("age", a.minAge) : t("allAges");
 const ageLong = a => a.minAge ? t("years", a.minAge) : t("allAges");
 const icon = (type, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${type}"/></svg>`;
 // Photo if there is one, the drawn icon otherwise (also shown if the photo fails to load)
-const art = a => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${PHOTOS[a.id] ? `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" loading="lazy" onerror="this.parentNode.classList.remove('has-photo');this.remove()">` : ""}<span class="tag">${typeLabel(a.type)}</span></div>`;
+/* How many cards load their photo straight away: the first row on a wide screen, the first
+   couple of cards on a phone. Everything after that waits until it is scrolled near. */
+const EAGER_CARDS = 4;
+/* Photos ship as AVIF, WebP and JPEG side by side; the browser takes the first format it knows.
+   If none of them loads, the drawn icon underneath is uncovered again. `eager` is for the picture
+   that is on screen before any scrolling: the first cards, and the photo on a booking page. */
+const photo = (a, eager) => {
+  const p = PHOTOS[a.id];
+  if (!p) return "";
+  const drop = "this.closest('.art').classList.remove('has-photo');this.closest('picture').remove()";
+  return `<picture><source type="image/avif" srcset="photos/${a.id}.avif"><source type="image/webp" srcset="photos/${a.id}.webp">`
+    + `<img class="photo" src="photos/${a.id}.jpg" alt="${esc(a.title)}" width="${p.w}" height="${p.h}"`
+    + ` loading="${eager ? "eager" : "lazy"}" decoding="async"${eager ? ` fetchpriority="high"` : ""}`
+    + ` onerror="${drop}"></picture>`;
+};
+const art = (a, eager = false) => `<div class="art ${TYPES[a.type].art}${PHOTOS[a.id] ? " has-photo" : ""}">${icon(a.type)}${photo(a, eager)}<span class="tag">${typeLabel(a.type)}</span></div>`;
 const credit = a => { const p = PHOTOS[a.id]; return p ? `<p class="credit">${t("photo")}: ${esc(p.by)}, ${esc(p.lic)}, ${t("via")}<a href="${esc(p.url)}" target="_blank" rel="noopener">Wikimedia Commons</a>${p.note ? ` (${esc(STR[lang].notes[p.note] || p.note)})` : ""}</p>` : ""; };
 
 const state = { country: COUNTRIES.find(c => c.live).code, city: "all", type: "all", q: "", sort: "pop" };
@@ -989,8 +1009,8 @@ function renderGrid() {
   list.sort((x, y) => (isOpen(y) ? 1 : 0) - (isOpen(x) ? 1 : 0) || sorters[state.sort](x, y));   // what's on sale first
   $("#count").textContent = t("count", list.length);
   // A listing that isn't on sale yet keeps its card, marked Soon, but isn't a link to the booking page
-  const card = a => `
-      ${art(a)}
+  const card = (a, i) => `
+      ${art(a, i < EAGER_CARDS)}
       <div class="card-body">
         <h3>${esc(a.title)}</h3>
         <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>
@@ -1005,9 +1025,9 @@ function renderGrid() {
         <div class="price">${priceBlock(a)}</div>
         ${isOpen(a) ? `<span class="btn">${t("book")}</span>` : `<span class="soon">${t("soon")}</span>`}
       </div>`;
-  $("#grid").innerHTML = list.length ? list.map(a => isOpen(a)
-    ? `<a class="card" href="#book-${a.id}" data-id="${a.id}" data-open="${a.id}">${card(a)}</a>`
-    : `<div class="card off" data-id="${a.id}" title="${esc(t("notYet"))}">${card(a)}</div>`).join("") :
+  $("#grid").innerHTML = list.length ? list.map((a, i) => isOpen(a)
+    ? `<a class="card" href="#book-${a.id}" data-id="${a.id}" data-open="${a.id}">${card(a, i)}</a>`
+    : `<div class="card off" data-id="${a.id}" title="${esc(t("notYet"))}">${card(a, i)}</div>`).join("") :
     `<div class="empty">${t("noMatch")}<br><button class="btn" type="button" id="reset">${t("clear")}</button></div>`;
   const r = $("#reset");
   if (r) r.onclick = () => { state.city = "all"; state.type = "all"; state.q = ""; $("#q").value = "";
@@ -1069,7 +1089,7 @@ function renderBooking(a, snap) {
   booked = snap ? snap.booked : null;
   $("#book-layout").innerHTML = `
     <article class="detail">
-      ${art(a)}
+      ${art(a, true)}
       ${credit(a)}
       <div style="display:grid;gap:10px">
         <div class="place">${esc(place(a.city))}, ${countryName(a.country)}</div>

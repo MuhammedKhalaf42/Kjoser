@@ -82,7 +82,7 @@ todo("A #book- link opens that activity; an unknown one shows the list", { p: "P
 });
 
 todo("Cards fall back to the drawn icon when a photo fails", { p: "P2", fix: "Keep the onerror fallback on card photos working" }, async ({ page }) => {
-  await page.route("**/photos/*.jpg", r => r.abort());
+  await page.route("**/photos/*", r => r.abort());   // every format the <picture> can pick, not just the JPEG
   await page.goto("/");
   await expect(page.locator("#grid img.photo")).toHaveCount(0);
   await expect(page.locator("#grid .art.has-photo")).toHaveCount(0);
