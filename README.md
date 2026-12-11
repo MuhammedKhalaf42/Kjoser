@@ -79,6 +79,7 @@ All photos come from Wikimedia Commons under the licences below. CC BY-SA photos
 | `photos/aswan-gym.jpg` | Nenad Stojkovic | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg) |
 | `photos/aswan-felucca.jpg` | Christian-wittmann-1964 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Feluke_vor_Elephantine.jpg) |
 | `photos/aswan-nubian-village.jpg` | Hana Abdulla | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg) |
+| `photos/aswan-highdam-philae.jpg` | Vyacheslav Argenberg | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:The_Temple_of_Isis_from_Philae,_Lake_Nasser,_Egypt.jpg) |
 | `photos/sharm-rasmo-snorkel.jpg` | Fanny S Forsdik | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg) |
 | `photos/sharm-try-dive.jpg` | Derek Keats from Johannesburg, South Africa | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg) |
 | `photos/sharm-nabq-kayak.jpg` | Hatem Moushir | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg) |
