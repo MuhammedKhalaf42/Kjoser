@@ -1691,8 +1691,11 @@ renderThemeToggle();
 renderAcctBtn();
 loadRatings();
 renderChips();
-// A shared link ending in #book-<id> still opens that activity directly; show() draws the grid for the list view
-show(routeId());
+// A shared link ending in #book-<id> still opens that activity directly. show() draws the grid when it
+// lands on the list, so the grid is only drawn here when the booking view is what opens on top of it.
+const startId = routeId();
+if (startId) renderGrid();
+show(startId);
 // First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
 document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken, 0);
