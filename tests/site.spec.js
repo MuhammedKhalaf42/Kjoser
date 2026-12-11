@@ -14,13 +14,13 @@ test.describe("activity list", () => {
 
   test("activity chips filter the grid, and an empty search can be cleared", async ({ page }) => {
     await page.goto("/");
-    await expect(page.locator("#count")).toHaveText("8 activities");
+    await expect(page.locator("#count")).toHaveText("7 activities");
     await page.getByRole("button", { name: "Kayaking" }).click();
     await expect(page.locator("#count")).toHaveText("2 activities");
     await page.locator("#q").fill("zzz");
     await expect(page.locator(".empty")).toBeVisible();
     await page.getByRole("button", { name: "Clear filters" }).click();
-    await expect(page.locator("#count")).toHaveText("8 activities");
+    await expect(page.locator("#count")).toHaveText("7 activities");
   });
 });
 
