@@ -57,8 +57,10 @@ todo("Type filter, search and 'Clear filters' work", { p: "P1", fix: "Fix filter
   await page.click("#reset");
   await expect(page.locator("#count")).toHaveText(`${listed.length} activities`);
   await expect(page.locator("#q")).toHaveValue("");
-  await page.fill("#q", "camel");
-  await expect(page.locator("#grid .card")).toHaveCount(1);
+  const word = "felucca";   // matches one listing by title, whatever else is in the catalogue
+  const hits = listed.filter(a => (a.title + " " + a.type).toLowerCase().includes(word)).length;
+  await page.fill("#q", word);
+  await expect(page.locator("#grid .card")).toHaveCount(hits);
 });
 
 todo("Sorting by duration and difficulty works", { p: "P1", fix: "Fix the sorters in renderGrid()" }, async ({ page }) => {

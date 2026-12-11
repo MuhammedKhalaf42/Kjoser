@@ -3,7 +3,7 @@
 A website where tourists browse and book adventure activities in Egypt: kayaking on the Nile, dune sandboarding, camel rides, cycling, diving and more.
 
 - **On sale now:** Aswan, High Dam and Philae Temple
-- **Listed, not on sale:** the other eight Aswan activities (shown with a "Soon" badge; `open: false` in `ACTIVITIES`)
+- **Listed, not on sale:** the other six Aswan activities (shown with a "Soon" badge; `open: false` in `ACTIVITIES`)
 - **Coming soon:** Sharm El Sheikh (7 activities; listed in the code but hidden)
 
 It is a single page, `index.html`, with no build step. Open it in a browser, or serve the folder with any static host (for example GitHub Pages).
@@ -48,7 +48,7 @@ Marcellus, Figtree and IBM Plex Mono load from Google Fonts (SIL Open Font Licen
 The site works in English, Spanish and Chinese (Simplified). The EN / ES / 中文 switch in the top bar sets the language; the choice is saved in the browser, and on a first visit the site follows the browser's language.
 
 - All interface text lives in the `STR` object in `index.html`, one block per language. Add a key to all three blocks.
-- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The nine Aswan activities are translated; anything missing falls back to English.
+- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The seven Aswan activities are translated; anything missing falls back to English.
 - Spanish uses the same fonts as English. Chinese uses Noto Serif SC for headings and Noto Sans SC for body text, because the brand fonts have no Chinese characters.
 
 ## Tests
@@ -74,8 +74,6 @@ All photos come from Wikimedia Commons under the licences below. CC BY-SA photos
 | `photos/aswan-elephantine-kayak.jpg` | Hananelmahmoudy123 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg) |
 | `photos/aswan-cataract-kayak.jpg` | David Broad | CC BY 3.0 | [source](https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg) |
 | `photos/aswan-westbank-sandboard.jpg` | Gildas Guionnet | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg) |
-| `photos/aswan-nubian-cycle.jpg` | Warren LeMay from Chicago, IL, United States | CC0 | [source](https://commons.wikimedia.org/wiki/File:Nubian_House,_Nagaa_Suhayl_Gharb,_AG,_EGY_(48026602843).jpg) |
-| `photos/aswan-simeon-camel.jpg` | Vyacheslav Argenberg | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_desert,_Aswan,_Egypt.jpg) |
 | `photos/aswan-gym.jpg` | Nenad Stojkovic | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg) |
 | `photos/aswan-felucca.jpg` | Christian-wittmann-1964 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Feluke_vor_Elephantine.jpg) |
 | `photos/aswan-nubian-village.jpg` | Hana Abdulla | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg) |
