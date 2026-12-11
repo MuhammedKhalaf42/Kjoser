@@ -2,8 +2,8 @@
 
 A website where tourists browse and book adventure activities in Egypt: kayaking on the Nile, dune sandboarding, camel rides, cycling, diving and more.
 
-- **On sale now:** Aswan — High Dam and Philae Temple, Sunset felucca sail
-- **Listed, not on sale:** the other five Aswan activities (shown with a "Soon" badge; `open: false` in `ACTIVITIES`)
+- **On sale now:** Aswan — High Dam and Philae Temple, Sunset felucca sail, Nubian village visit, Sunset tea at the Old Cataract
+- **Listed, not on sale:** the other four Aswan activities (shown with a "Soon" badge; `open: false` in `ACTIVITIES`)
 - **Coming soon:** Sharm El Sheikh (7 activities; listed in the code but hidden)
 
 It is a single page, `index.html`, with no build step. Open it in a browser, or serve the folder with any static host (for example GitHub Pages).

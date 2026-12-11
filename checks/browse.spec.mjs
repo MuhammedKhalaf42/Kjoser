@@ -88,3 +88,33 @@ todo("Cards fall back to the drawn icon when a photo fails", { p: "P2", fix: "Ke
   await expect(page.locator("#grid .art.has-photo")).toHaveCount(0);
   await expect(page.locator("#grid .art svg.icon").first()).toBeVisible();
 });
+
+todo("Switching language keeps every page working and the prices the same", { p: "P0", fix: "Make tx() leave the pricing shape alone, and keep the price helpers tolerant of a fee with no tiers" }, async ({ page }) => {
+  test.skip(!live.length, "nothing is on sale");
+  const errs = [];
+  page.on("pageerror", e => errs.push(String(e)));
+  const langs = ["es", "zh", "en"];
+  const total = () => page.locator("#summary").innerText().then(s => s.split("\n").pop().replace(/[^\d]/g, ""));
+
+  // The grid, switched through every language while it is on screen
+  await page.goto("/");
+  for (const l of langs) {
+    await page.click(`#lang-switch button[data-lang="${l}"]`);
+    await expect(page.locator("#grid .card"), `cards in ${l}`).toHaveCount(listed.length);
+  }
+
+  // Every listing's booking panel: the total must not move when only the language does
+  for (const a of live) {
+    await page.click('#lang-switch button[data-lang="en"]');
+    await page.goto(`/#book-${a.id}`);
+    // Wait for this activity's panel before reading its total, or we read the previous one's
+    await expect(page.locator("#view-book h1")).toHaveText(a.title);
+    const due = await total();
+    for (const l of langs) {
+      await page.click(`#lang-switch button[data-lang="${l}"]`);
+      await expect(page.locator("#view-book h1"), `title in ${l}`).not.toBeEmpty();
+      expect(await total(), `${a.id} total in ${l}`).toBe(due);
+    }
+  }
+  expect(errs, "Page errors while switching language").toEqual([]);
+});

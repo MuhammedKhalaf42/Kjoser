@@ -15,7 +15,7 @@
     // Sites allowed to use passkeys and call this API (comma separated, no trailing slash)
     "ALLOWED_ORIGINS": "https://muhammedkhalaf42.github.io",
     // Activities that can be reviewed (ids from index.html)
-    "ACTIVITY_IDS": "aswan-sunset-felucca,aswan-highdam-philae,aswan-nubian-village,aswan-elephantine-kayak,aswan-cataract-kayak,aswan-gym,aswan-westbank-sandboard,sharm-nabq-kayak,sharm-rasmo-snorkel,sharm-try-dive,sharm-peace-cycle,sharm-naama-gym,sharm-desert-sandboard,sharm-sinai-hike"
+    "ACTIVITY_IDS": "aswan-cataract-tea,aswan-sunset-felucca,aswan-highdam-philae,aswan-nubian-village,aswan-elephantine-kayak,aswan-cataract-kayak,aswan-gym,aswan-westbank-sandboard,sharm-nabq-kayak,sharm-rasmo-snorkel,sharm-try-dive,sharm-peace-cycle,sharm-naama-gym,sharm-desert-sandboard,sharm-sinai-hike"
   },
   "d1_databases": [
     { "binding": "DB", "database_name": "kjoser", "database_id": "b68b7302-5a5d-4114-99a3-2e09b866d55f" }

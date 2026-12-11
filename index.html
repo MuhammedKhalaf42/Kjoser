@@ -501,6 +501,12 @@ const LEVELS = ["Easy", "Moderate", "Challenging"];
 
 // Sample catalogue: replace with your operators' real listings.
 const ACTIVITIES = [
+  // Live. Sunset tea on the Old Cataract terrace: a flat price per person.
+  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 2000, cur: "EGP", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["17:00"], season: "All year", pop: 97,
+    blurb: "Tea on the terrace of the Old Cataract, the Victorian hotel that sits on the granite above the Nile. You look straight across at Elephantine Island and the desert behind the west bank, and the sun goes down in front of you. Agatha Christie stayed here; the view has not changed much.",
+    includes: ["A table on the Nile terrace, reserved for you", "Afternoon tea, served into the sunset", "We arrange the booking with the hotel"],
+    meet: "Sofitel Legend Old Cataract, Abtal El Tahrir Street, Aswan \u2014 we meet you at the entrance", coords: "24.0867\u00b0 N, 32.8856\u00b0 E" },
+
   // Live. Sunset felucca: one price per boat by group size, plus an optional helper charged once per booking.
   { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 500, pricing: "group", tiers: [{ upTo: 3, price: 500 }, { upTo: 6, price: 600 }, { upTo: 20, price: 700 }], cur: "EGP", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
     blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
@@ -569,6 +575,8 @@ const ACTIVITIES = [
     includes: ["Gym floor access", "Towel and locker", "Pool"], meet: "Naama Bay, King of Bahrain St, gym reception", coords: "27.9150° N, 34.3260° E",
     addons: [{ id: "class", label: "Add one group class", price: 150, per: "person" }] },
 ];
+// Every listing gets an add-ons list, empty or not, so nothing downstream has to guard for a missing one.
+for (const a of ACTIVITIES) a.addons ||= [];
 
 // Photos from Wikimedia Commons, under the licences shown. "note" marks a photo not taken at the activity's own location.
 const PHOTOS = {"aswan-sunset-felucca": {"by": "Jorge L\u00e1scar", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Feluccas_and_The_Nile_at_sunset_(14284288808).jpg"}, "aswan-highdam-philae": {"by": "Vyacheslav Argenberg", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:The_Temple_of_Isis_from_Philae,_Lake_Nasser,_Egypt.jpg"}, "aswan-nubian-village": {"by": "Hana Abdulla", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg"}, "aswan-elephantine-kayak": {"by": "Hananelmahmoudy123", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9_%D8%A7%D9%84%D9%83%D9%8A%D8%A7%D9%83.jpg"}, "aswan-cataract-kayak": {"by": "David Broad", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg"}, "aswan-westbank-sandboard": {"by": "Gildas Guionnet", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg"}, "aswan-gym": {"by": "Nenad Stojkovic", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg", "note": "not the venue"}, "sharm-rasmo-snorkel": {"by": "Fanny S Forsdik", "lic": "CC BY-SA 3.0", "url": "https://commons.wikimedia.org/wiki/File:Hurghada_snorkelling_-_Egypt_-_panoramio.jpg", "note": "taken near Hurghada"}, "sharm-try-dive": {"by": "Derek Keats", "lic": "CC BY 2.0", "url": "https://commons.wikimedia.org/wiki/File:Coral,_fish_and_one_diver_(6165872709).jpg", "note": "taken at another Red Sea reef"}, "sharm-nabq-kayak": {"by": "Hatem Moushir", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Nabq_Protected_Area_,_photo_by_Hatem_Moushir_17.jpg"}, "sharm-desert-sandboard": {"by": "Diego Delso", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sandboarding_en_el_valle_de_la_Muerte,_Chile,_2016-02-05,_DD_28.JPG", "note": "taken in Chile"}, "sharm-sinai-hike": {"by": "Sara Nabih", "lic": "CC BY-SA 4.0", "url": "https://commons.wikimedia.org/wiki/File:Sunrise_from_the_summit_of_Mount_Sinai_or_Gabal_Musa.jpg"}, "sharm-peace-cycle": {"by": "Marc Ryckaert", "lic": "CC BY 3.0", "url": "https://commons.wikimedia.org/wiki/File:Naama_Bay_Promenade_R01.jpg"}, "sharm-naama-gym": {"by": "R. Henrik Nilsson", "lic": "CC BY 4.0", "url": "https://commons.wikimedia.org/wiki/File:Health_club_in_Gothenburg_Sweden_in_March_2025.jpg", "note": "not the venue"}};
@@ -694,6 +702,10 @@ const STR = {
 // Translated listings. Only the open (Aswan) activities are translated; others fall back to English until their city opens.
 const ACT_I18N = {
   es: {
+    "aswan-cataract-tea": { title: "T\u00e9 al atardecer en el Old Cataract",
+      blurb: "T\u00e9 en la terraza del Old Cataract, el hotel victoriano asentado sobre el granito que domina el Nilo. Enfrente tienes la isla Elefantina y el desierto detr\u00e1s de la orilla oeste, y el sol se pone justo delante de ti. Aqu\u00ed se aloj\u00f3 Agatha Christie; la vista apenas ha cambiado.",
+      includes: ["Mesa reservada para ti en la terraza del Nilo", "Merienda con t\u00e9, servida hasta el atardecer", "Nos encargamos de la reserva con el hotel"],
+      meet: "Sofitel Legend Old Cataract, calle Abtal El Tahrir, Asu\u00e1n \u2014 te esperamos en la entrada" },
     "aswan-sunset-felucca": { title: "Paseo en faluca al atardecer",
       blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche a las cuatro, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando la luz se vuelve dorada.",
       includes: ["Faluca privada con capit\u00e1n", "Paseo de 40 minutos al atardecer"], meet: "Corniche de Asu\u00e1n, embarcadero del jard\u00edn Ferial",
@@ -728,6 +740,10 @@ const ACT_I18N = {
       addons: { pt: "Sesión de 45 min con entrenador personal" } },
   },
   zh: {
+    "aswan-cataract-tea": { title: "\u8001\u7011\u5e03\u9152\u5e97\u843d\u65e5\u4e0b\u5348\u8336",
+      blurb: "\u5728\u8001\u7011\u5e03\u9152\u5e97\uff08Old Cataract\uff09\u7684\u9732\u53f0\u4e0a\u559d\u8336\u3002\u8fd9\u5ea7\u7ef4\u591a\u5229\u4e9a\u65f6\u671f\u7684\u9152\u5e97\u7acb\u5728\u5c3c\u7f57\u6cb3\u7554\u7684\u82b1\u5c97\u5ca9\u4e0a\uff0c\u6b63\u5bf9\u7740\u8c61\u5c9b\u4e0e\u897f\u5cb8\u8eab\u540e\u7684\u6c99\u6f20\uff0c\u592a\u9633\u5c31\u5728\u773c\u524d\u843d\u4e0b\u3002\u963f\u52a0\u838e\u00b7\u514b\u91cc\u65af\u8482\u66fe\u4f4f\u5728\u8fd9\u91cc\uff0c\u773c\u524d\u7684\u666f\u8c61\u51e0\u4e4e\u5982\u6545\u3002",
+      includes: ["\u4e34\u6cb3\u9732\u53f0\u9884\u7559\u5ea7\u4f4d", "\u4e0b\u5348\u8336\uff0c\u4e00\u76f4\u4f9b\u5e94\u5230\u65e5\u843d", "\u7531\u6211\u4eec\u4e0e\u9152\u5e97\u4ee3\u4e3a\u9884\u8ba2"],
+      meet: "Sofitel Legend Old Cataract\uff0c\u963f\u65af\u65fa Abtal El Tahrir \u8857 \u2014 \u6211\u4eec\u5728\u9152\u5e97\u95e8\u53e3\u7b49\u60a8" },
     "aswan-sunset-felucca": { title: "\u5e06\u8239\u843d\u65e5\u4e4b\u65c5",
       blurb: "\u4e58\u4f20\u7edf\u5e06\u8239\u5728\u5c3c\u7f57\u6cb3\u4e0a\u5ea6\u8fc7\u56db\u5341\u5206\u949f\uff0c\u770b\u592a\u9633\u843d\u5165\u897f\u5cb8\u3002\u8239\u56db\u70b9\u4ece\u6ee8\u6cb3\u8def\u51fa\u53d1\uff0c\u9a76\u8fc7\u8c61\u5c9b\u4e0e\u82b1\u5c97\u5ca9\u5de8\u77f3\uff0c\u5728\u5929\u5149\u8f6c\u91d1\u65f6\u8fd4\u822a\u3002",
       includes: ["\u5305\u8239\u542b\u8239\u957f", "40 \u5206\u949f\u843d\u65e5\u822a\u7a0b"], meet: "\u963f\u65af\u65fa\u6ee8\u6cb3\u8def\uff0c\u8d39\u91cc\u4e9a\u5c14\u82b1\u56ed\u7801\u5934",
@@ -857,7 +873,9 @@ const tx = a => {
   return { ...a, title: tr.title, blurb: tr.blurb, includes: tr.includes, meet: tr.meet,
     addons: a.addons.map(o => ({ ...o, label: (tr.addons || {})[o.id] || o.label })),
     groupFees: (a.groupFees || []).map(f => { const tf = (tr.groupFees || {})[f.id] || {};
-      return { ...f, label: tf.label || f.label, tiers: (f.tiers || []).map(x => ({ ...x, label: (tf.tiers || {})[x.id] || x.label })) }; }),
+      // Keep a flat fee flat: giving it an empty tiers list would make it look tiered to the pricing helpers.
+      return { ...f, label: tf.label || f.label,
+        ...(f.tiers ? { tiers: f.tiers.map(x => ({ ...x, label: (tf.tiers || {})[x.id] || x.label })) } : {}) }; }),
     choices: (a.choices || []).map(c => { const tc = (tr.choices || {})[c.id] || {};
       return { ...c, label: tc.label || c.label, options: c.options.map(o => ({ ...o, label: (tc.options || {})[o.id] || o.label })) }; }) };
 };
@@ -879,8 +897,8 @@ const priceFor = (a, people) => isGroupPriced(a) ? (a.tiers.find(x => people <= 
 // "choices" are pick-one options charged once per booking (how you get there); add-ons with per: "rider" are charged for however many of the group take part
 // "groupFees" are charges made once per booking: either a flat price, or tiers that step up with the group size
 const fees = a => a.groupFees || [];
-const feeFor = (f, people) => f.tiers ? (f.tiers.find(x => people <= x.upTo) || f.tiers[f.tiers.length - 1]) : { price: f.price };
-const feesFrom = a => fees(a).reduce((n, f) => n + (f.tiers ? f.tiers[0].price : f.price), 0);
+const feeFor = (f, people) => f.tiers?.length ? (f.tiers.find(x => people <= x.upTo) || f.tiers[f.tiers.length - 1]) : { price: f.price };
+const feesFrom = a => fees(a).reduce((n, f) => n + (f.tiers?.length ? f.tiers[0].price : f.price), 0);
 const extraLines = (a, picks, riders, people) => [
   ...fees(a).map(f => { const x = feeFor(f, people); return { label: x.label ? `${f.label} \u00b7 ${x.label}` : f.label, cost: x.price }; }),
   ...(a.choices || []).map(c => { const o = c.options.find(x => x.id === picks[c.id]) || c.options[0]; return { label: o.label, cost: o.price }; }),
