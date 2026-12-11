@@ -1273,8 +1273,10 @@ function waitForPhotos(view) {
   const imgs = [...view.querySelectorAll("img.photo")].slice(0, 4).filter(img => !img.complete);
   return Promise.all(imgs.map(img => new Promise(done => { img.addEventListener("load", done, { once: true }); img.addEventListener("error", done, { once: true }); })));
 }
-function hideLoader(view, token) {
-  const minShow = new Promise(r => setTimeout(r, 350));   // long enough to read as a transition, not a flicker
+// minMs: a view swap holds the panel long enough to read as a transition rather than a flicker.
+// First load has no transition to read, so it passes 0 and the panel leaves as soon as the photos are in.
+function hideLoader(view, token, minMs = 350) {
+  const minShow = new Promise(r => setTimeout(r, minMs));
   const maxWait = new Promise(r => setTimeout(r, 2000));  // never block the page on a slow photo
   Promise.race([Promise.all([minShow, waitForPhotos(view)]), maxWait]).then(() => {
     if (token !== loadToken) return;
@@ -1689,12 +1691,11 @@ renderThemeToggle();
 renderAcctBtn();
 loadRatings();
 renderChips();
-renderGrid();
-// A shared link ending in #book-<id> still opens that activity directly
+// A shared link ending in #book-<id> still opens that activity directly; show() draws the grid for the list view
 show(routeId());
 // First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
 document.body.setAttribute("aria-busy", "true");
-hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken);
+hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken, 0);
 // The frieze font is decoration: fetch it once the first screen has had the network to itself
 if (document.readyState === "complete") loadGlyphFont();
 else addEventListener("load", loadGlyphFont, { once: true });
