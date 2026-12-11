@@ -504,7 +504,7 @@ const ACTIVITIES = [
   // Live. Sunset felucca: one price per boat by group size, plus an optional helper charged once per booking.
   { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 500, pricing: "group", tiers: [{ upTo: 3, price: 500 }, { upTo: 6, price: 600 }, { upTo: 20, price: 700 }], cur: "EGP", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
     blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
-    includes: ["Private felucca with captain", "40-minute sail at sunset", "Life jackets"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
+    includes: ["Private felucca with captain", "40-minute sail at sunset"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
     addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 200, per: "booking" }] },
   // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFee).
   { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
@@ -695,7 +695,7 @@ const ACT_I18N = {
   es: {
     "aswan-sunset-felucca": { title: "Paseo en faluca al atardecer",
       blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche a las cuatro, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando la luz se vuelve dorada.",
-      includes: ["Faluca privada con capit\u00e1n", "Paseo de 40 minutos al atardecer", "Chalecos salvavidas"], meet: "Corniche de Asu\u00e1n, embarcadero del jard\u00edn Ferial",
+      includes: ["Faluca privada con capit\u00e1n", "Paseo de 40 minutos al atardecer"], meet: "Corniche de Asu\u00e1n, embarcadero del jard\u00edn Ferial",
       addons: { helper: "Acompa\u00f1ante (embarque y entradas)" } },
     "aswan-highdam-philae": { title: "Presa Alta y templo de File",
       blurb: "Los dos grandes emblemas de Asuán en media jornada, con coche privado y conductor desde donde te alojes. Primero la Presa Alta, con sus vistas del lago Nasser y del Nilo, y después el embarcadero de File, donde una lancha corta cruza hasta el templo de Isis en su isla. Las dos entradas están incluidas en el precio.",
@@ -731,7 +731,7 @@ const ACT_I18N = {
   zh: {
     "aswan-sunset-felucca": { title: "\u5e06\u8239\u843d\u65e5\u4e4b\u65c5",
       blurb: "\u4e58\u4f20\u7edf\u5e06\u8239\u5728\u5c3c\u7f57\u6cb3\u4e0a\u5ea6\u8fc7\u56db\u5341\u5206\u949f\uff0c\u770b\u592a\u9633\u843d\u5165\u897f\u5cb8\u3002\u8239\u56db\u70b9\u4ece\u6ee8\u6cb3\u8def\u51fa\u53d1\uff0c\u9a76\u8fc7\u8c61\u5c9b\u4e0e\u82b1\u5c97\u5ca9\u5de8\u77f3\uff0c\u5728\u5929\u5149\u8f6c\u91d1\u65f6\u8fd4\u822a\u3002",
-      includes: ["\u5305\u8239\u542b\u8239\u957f", "40 \u5206\u949f\u843d\u65e5\u822a\u7a0b", "\u6551\u751f\u8863"], meet: "\u963f\u65af\u65fa\u6ee8\u6cb3\u8def\uff0c\u8d39\u91cc\u4e9a\u5c14\u82b1\u56ed\u7801\u5934",
+      includes: ["\u5305\u8239\u542b\u8239\u957f", "40 \u5206\u949f\u843d\u65e5\u822a\u7a0b"], meet: "\u963f\u65af\u65fa\u6ee8\u6cb3\u8def\uff0c\u8d39\u91cc\u4e9a\u5c14\u82b1\u56ed\u7801\u5934",
       addons: { helper: "\u968f\u884c\u52a9\u624b\uff08\u4e0a\u4e0b\u8239\u4e0e\u8d2d\u7968\uff09" } },
     "aswan-highdam-philae": { title: "阿斯旺高坝与菲莱神庙",
       blurb: "半天走完阿斯旺两处标志性景点，专车从您的住处出发。先到阿斯旺高坝，远望纳赛尔湖与尼罗河，再前往菲莱码头，乘小艇登岛参观伊西斯神庙。两处门票均已含在价格内。",
