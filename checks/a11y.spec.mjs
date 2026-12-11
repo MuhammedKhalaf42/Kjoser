@@ -1,14 +1,17 @@
 // Accessibility: axe-core WCAG 2.2 AA scan of each view in light and dark, plus keyboard use.
 import AxeBuilder from "@axe-core/playwright";
-import { test, todo, expect, noProblems, fillDetails } from "./helpers.mjs";
+import { test, todo, expect, noProblems, fillDetails, loadData } from "./helpers.mjs";
+
+const { ACTIVITIES, isOpen } = loadData();
+const ID = (ACTIVITIES.filter(isOpen)[0] || {}).id;   // whatever is on sale
 
 // Load each view fresh: going from one #book- link to another only changes the hash and the page doesn't re-render.
 const fresh = async (page, url) => { await page.goto("about:blank"); await page.goto(url); };
 const views = {
   "list": async page => fresh(page, "/"),
-  "booking": async page => fresh(page, "/#book-aswan-elephantine-kayak"),
-  "booking with errors": async page => { await fresh(page, "/#book-aswan-gym"); await page.click("button[type=submit]"); },
-  "confirmation": async page => { await fresh(page, "/#book-aswan-gym"); await fillDetails(page); await page.click("button[type=submit]"); await expect(page.locator(".confirm")).toBeVisible(); },
+  "booking": async page => fresh(page, `/#book-${ID}`),
+  "booking with errors": async page => { await fresh(page, `/#book-${ID}`); await page.click("button[type=submit]"); },
+  "confirmation": async page => { await fresh(page, `/#book-${ID}`); await fillDetails(page); await page.click("button[type=submit]"); await expect(page.locator(".confirm")).toBeVisible(); },
 };
 
 // One check for every page in both colour schemes; each problem is listed once with the pages it's on.

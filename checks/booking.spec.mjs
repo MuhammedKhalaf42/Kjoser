@@ -1,32 +1,62 @@
 // The booking form: price, validation, dates, confirmation and navigation.
-import { test, todo, expect, amount, openActivity, fillDetails } from "./helpers.mjs";
+// The checks run against whatever is on sale (isOpen), so turning listings on or off doesn't break them.
+import { test, todo, expect, amount, openActivity, fillDetails, loadData } from "./helpers.mjs";
+
+const { ACTIVITIES, isOpen } = loadData();
+const live = ACTIVITIES.filter(isOpen);
+const A = live.find(a => a.groupFee) || live.find(a => a.addons.some(o => o.per === "booking")) || live[0];
+const ID = A && A.id;
 
 const total = page => page.locator("#summary .total span").last().textContent().then(amount);
+// What the page should charge, worked out from the catalogue independently of index.html
+const vehicle = n => A.groupFee ? (A.groupFee.tiers.find(x => n <= x.upTo) || A.groupFee.tiers.at(-1)).price : 0;
+const base = n => A.pricing === "group"
+  ? (A.tiers.find(x => n <= x.upTo) || A.tiers.at(-1)).price
+  : Math.max(A.minTotal || 0, A.price * n);
+const due = n => base(n) + vehicle(n);
 
-todo("Total adds per-person and per-booking add-ons correctly", { p: "P0", fix: "Fix the price total in renderBooking() update(): 2 × 900 + dry bag 2 × 100 + pickup 250 should be 2,250" }, async ({ page }) => {
-  await openActivity(page, "aswan-elephantine-kayak");
-  expect(await total(page), "2 people, no add-ons").toBe(1800);
-  await page.check("#ad-dry");
-  await page.check("#ad-pickup");
-  expect(await total(page), "2 people + dry bag (per person) + pickup (per booking)").toBe(2250);
+todo("Total adds per-person, per-booking and vehicle charges correctly", { p: "P0", fix: "Fix the price total in renderBooking() update(): per-person price × people, plus the groupFee tier for the group size, plus each add-on" }, async ({ page }) => {
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
+  expect(await total(page), "2 people, no add-ons").toBe(due(2));
   await page.click("#plus");
-  expect(await total(page), "3 people + both add-ons").toBe(3 * 900 + 3 * 100 + 250);
-  await page.uncheck("#ad-dry");
-  expect(await total(page), "3 people + pickup").toBe(3 * 900 + 250);
+  expect(await total(page), "3 people, no add-ons").toBe(due(3));
+  for (const o of A.addons.filter(o => o.per !== "rider")) {
+    await page.check("#ad-" + o.id);
+    expect(await total(page), `3 people + ${o.id} (per ${o.per})`).toBe(due(3) + (o.per === "person" ? o.price * 3 : o.price));
+    await page.uncheck("#ad-" + o.id);
+  }
+  expect(await total(page), "back to 3 people with no add-ons").toBe(due(3));
+});
+
+todo("The High Dam and Philae trip charges the prices we quote", { p: "P0", fix: "Check aswan-highdam-philae in ACTIVITIES: 750 per person for the two tickets, transport 1,450 / 1,850 / 3,200 by group size, helper 500 per booking" }, async ({ page }) => {
+  const a = live.find(x => x.id === "aswan-highdam-philae");
+  test.skip(!a, "the High Dam and Philae trip is not on sale");
+  await openActivity(page, a.id);
+  expect(await total(page), "2 people: tickets 1,500 + limousine 1,450").toBe(2950);
+  await page.click("#plus");
+  expect(await total(page), "3 people: tickets 2,250 + Hiace 1,850").toBe(4100);
+  await page.check("#ad-helper");
+  expect(await total(page), "3 people + helper").toBe(4600);
+  await page.uncheck("#ad-helper");
+  for (let i = 3; i < 9; i++) await page.click("#plus");
+  expect(await total(page), "9 people: tickets 6,750 + minibus 3,200").toBe(9950);
 });
 
 todo("People stepper stops at 1 and at the group size", { p: "P0", fix: "Keep the people stepper between 1 and the activity's group size" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym"); // group of 4
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await page.click("#minus");
   await expect(page.locator("#people")).toHaveText("1");
   await expect(page.locator("#minus")).toBeDisabled();
-  for (let i = 0; i < 5; i++) if (await page.locator("#plus").isEnabled()) await page.click("#plus");
-  await expect(page.locator("#people")).toHaveText("4");
+  for (let i = 1; i < A.group + 2; i++) if (await page.locator("#plus").isEnabled()) await page.click("#plus");
+  await expect(page.locator("#people")).toHaveText(String(A.group));
   await expect(page.locator("#plus")).toBeDisabled();
 });
 
 todo("Empty form shows an error on every required field", { p: "P0", fix: "Show an error for each missing field and focus the first one when the form is submitted empty" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await page.click("button[type=submit]");
   for (const f of ["name", "email", "phone"]) await expect(page.locator(`#e-${f}`), `error under ${f}`).not.toBeEmpty();
   await expect(page.locator("#name")).toBeFocused();
@@ -34,7 +64,8 @@ todo("Empty form shows an error on every required field", { p: "P0", fix: "Show 
 });
 
 todo("Bad email and short phone are rejected, then accepted once fixed", { p: "P0", fix: "Fix email/phone validation in the submit handler" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await fillDetails(page, { email: "sara@example", phone: "12345" });
   await page.click("button[type=submit]");
   await expect(page.locator("#e-email")).toContainText("email");
@@ -46,7 +77,8 @@ todo("Bad email and short phone are rejected, then accepted once fixed", { p: "P
 });
 
 todo("A past date is rejected", { p: "P0", fix: "Reject dates outside tomorrow…6 months in the submit handler" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await fillDetails(page);
   await page.locator("#date").evaluate(el => { el.value = "2020-01-01"; });
   await page.click("button[type=submit]");
@@ -65,8 +97,9 @@ for (const [tz, local, instant] of [
       p: "P0",
       fix: "Fix isoDate() in index.html: toISOString() uses UTC, so the earliest date is wrong around midnight. Build YYYY-MM-DD from getFullYear/getMonth/getDate",
     }, async ({ page }) => {
+      test.skip(!ID, "nothing is on sale");
       await page.clock.setFixedTime(new Date(instant));
-      await page.goto("/#book-aswan-gym");
+      await page.goto(`/#book-${ID}`);
       await expect(page.locator("#date"), `In ${tz} at ${local} the earliest date should be 8 Dec`).toHaveAttribute("min", "2026-12-08");
       await expect(page.locator("#date"), "and the default date should be 8 Dec").toHaveValue("2026-12-08");
     });
@@ -74,23 +107,26 @@ for (const [tz, local, instant] of [
 }
 
 todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmation panel so it shows the chosen time, people, add-ons, total and a KJ-XXXX-EG reference" }, async ({ page }) => {
-  await openActivity(page, "aswan-elephantine-kayak");
-  await page.check("text=15:30");
+  test.skip(!ID, "nothing is on sale");
+  const slot = A.slots.at(-1), extra = A.addons.find(o => o.per === "booking");
+  await openActivity(page, ID);
+  await page.check(`text=${slot}`);
   await page.click("#plus");
-  await page.check("#ad-pickup");
+  if (extra) await page.check("#ad-" + extra.id);
   await fillDetails(page, { name: "  Sara Ahmed " });
   await page.click("button[type=submit]");
   const c = page.locator(".confirm");
   await expect(c.locator("h2")).toHaveText("You're booked, Sara.");
   await expect(c.locator(".ref")).toHaveText(/^KJ-[A-Z0-9]{4}-EG$/);
-  await expect(c).toContainText("15:30");
+  await expect(c).toContainText(slot);
   await expect(c.locator(".row", { hasText: "People" })).toContainText("3");
-  await expect(c).toContainText("Hotel pickup (Aswan)");
-  expect(await c.locator(".total span").last().textContent().then(amount)).toBe(3 * 900 + 250);
+  if (extra) await expect(c).toContainText(extra.label);
+  expect(await c.locator(".total span").last().textContent().then(amount)).toBe(due(3) + (extra ? extra.price : 0));
 });
 
 todo("'Find another activity' returns to the list", { p: "P1", fix: "Make the confirmation's 'Find another activity' button go back to the list" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.click("text=Find another activity");
@@ -99,20 +135,23 @@ todo("'Find another activity' returns to the list", { p: "P1", fix: "Make the co
 });
 
 todo("The address bar shows a shareable link for the open activity", { p: "P1", fix: "Set location.hash to #book-<id> (history.pushState) when an activity opens, so the link can be copied and shared" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
-  expect(page.url(), "URL after opening the gym pass").toMatch(/#book-aswan-gym$/);
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
+  expect(page.url(), `URL after opening ${ID}`).toMatch(new RegExp(`#book-${ID}$`));
 });
 
 todo("The browser Back button returns to the list", { p: "P1", fix: "Listen for popstate/hashchange so Back goes from a booking page to the list instead of leaving the site" }, async ({ page }) => {
-  await openActivity(page, "aswan-gym");
+  test.skip(!ID, "nothing is on sale");
+  await openActivity(page, ID);
   await page.goBack();
   await expect(page.locator("#view-list"), "list after pressing Back").toBeVisible({ timeout: 2000 });
 });
 
 todo("A confirmed booking is sent somewhere", { p: "Launch", fix: "Send bookings to a backend or form service so the operator receives them, then remove the 'demo' footer" }, async ({ page }) => {
+  test.skip(!ID, "nothing is on sale");
   const sent = [];
   page.on("request", r => { if (r.method() !== "GET") sent.push(r.url()); });
-  await openActivity(page, "aswan-gym");
+  await openActivity(page, ID);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.waitForTimeout(500);

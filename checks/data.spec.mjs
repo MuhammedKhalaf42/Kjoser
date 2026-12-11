@@ -28,6 +28,22 @@ todo("Prices are positive numbers", { p: "P0", fix: "Set a positive price on eve
   ].filter(Boolean)), "Bad prices");
 });
 
+todo("Per-booking vehicle tiers are sound", { p: "P0", fix: "In groupFee.tiers give every tier a unique id, a positive price and an ascending upTo, with the last upTo reaching the activity's group size" }, () => {
+  noProblems(each(a => {
+    if (!a.groupFee) return [];
+    const ts = a.groupFee.tiers || [];
+    const ids = ts.map(x => x.id);
+    return [
+      !ts.length && `${a.id}: groupFee has no tiers`,
+      ...ts.filter(x => !(x.price > 0)).map(x => `${a.id} groupFee tier "${x.id}": price ${x.price}`),
+      ...ts.filter(x => !Number.isInteger(x.upTo) || x.upTo < 1).map(x => `${a.id} groupFee tier "${x.id}": upTo ${x.upTo}`),
+      ...ids.filter((id, i) => !id || ids.indexOf(id) !== i).map(id => `${a.id} groupFee tier id "${id}" is missing or repeated`),
+      ...ts.slice(1).filter((x, i) => x.upTo <= ts[i].upTo).map(x => `${a.id} groupFee tiers are out of order at "${x.id}"`),
+      ts.length && ts.at(-1).upTo < a.group && `${a.id}: groupFee tiers stop at ${ts.at(-1).upTo} people but the group size is ${a.group}`,
+    ].filter(Boolean);
+  }), "Bad per-booking tiers");
+});
+
 todo("Group size allows the default of 2 people", { p: "P0", fix: "Clamp the starting people count to the group size in renderBooking(), or keep every group at 2 or more" }, () => {
   noProblems(each(a => !(a.group >= 2) && `${a.id}: group ${a.group}, but the form starts at 2 people`), "Groups smaller than the default");
 });

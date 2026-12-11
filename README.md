@@ -2,7 +2,8 @@
 
 A website where tourists browse and book adventure activities in Egypt: kayaking on the Nile, dune sandboarding, camel rides, cycling, diving and more.
 
-- **Live now:** Aswan (8 activities)
+- **On sale now:** Aswan, High Dam and Philae Temple
+- **Listed, not on sale:** the other eight Aswan activities (shown with a "Soon" badge; `open: false` in `ACTIVITIES`)
 - **Coming soon:** Sharm El Sheikh (7 activities; listed in the code but hidden)
 
 It is a single page, `index.html`, with no build step. Open it in a browser, or serve the folder with any static host (for example GitHub Pages).
@@ -18,6 +19,8 @@ All content lives in the script at the bottom of `index.html`:
 
 - `ACTIVITIES`: the catalogue. Each activity's photo is `photos/<id>.jpg`, credited in `PHOTOS`.
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
+- `open: false` on an activity: it keeps its card, marked "Soon", but can't be booked. Delete the flag to put it on sale. A whole city of them shows as a "Soon" city.
+- `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
 ## Design system
@@ -45,7 +48,7 @@ Marcellus, Figtree and IBM Plex Mono load from Google Fonts (SIL Open Font Licen
 The site works in English, Spanish and Chinese (Simplified). The EN / ES / 中文 switch in the top bar sets the language; the choice is saved in the browser, and on a first visit the site follows the browser's language.
 
 - All interface text lives in the `STR` object in `index.html`, one block per language. Add a key to all three blocks.
-- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The eight Aswan activities are translated; anything missing falls back to English.
+- Translated activity text (title, description, inclusions, meeting point, add-ons) lives in `ACT_I18N`. The nine Aswan activities are translated; anything missing falls back to English.
 - Spanish uses the same fonts as English. Chinese uses Noto Serif SC for headings and Noto Sans SC for body text, because the brand fonts have no Chinese characters.
 
 ## Tests

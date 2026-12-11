@@ -33,7 +33,7 @@ export function loadData() {
   const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   const src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
   const data = src.slice(0, src.indexOf("const $ ="));
-  return vm.runInNewContext(data + ";({ COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen })", { navigator: { language: "en" } });
+  return vm.runInNewContext(data + ";({ COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen, cityLive })", { navigator: { language: "en" } });
 }
 
 export const amount = s => Number(String(s).replace(/[^\d.]/g, ""));

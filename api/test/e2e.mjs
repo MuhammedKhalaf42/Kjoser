@@ -4,6 +4,8 @@ import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
 const SITE = process.env.SITE || "http://localhost:8765/";
+// An activity that is on sale (open in ACTIVITIES), so its booking page and review form render
+const ACT = process.env.ACT || "aswan-highdam-philae";
 const SHOTS = process.env.SHOTS || "";
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const errors = [];
@@ -58,7 +60,7 @@ try {
   assert.match(await p.textContent("#acct-btn"), /Layla/);
 
   log("open an activity, review section asks for a rating");
-  await p.click('[data-open="aswan-elephantine-kayak"]');
+  await p.click(`[data-open="${ACT}"]`);
   await p.waitForSelector("#rev-form");
   assert.match(await p.textContent("#rev-body"), /No reviews yet/);
   await p.click("#rev-save");
@@ -84,7 +86,7 @@ try {
   log("second person on another device signs up and rates 5");
   const B = await newDevice({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
   const q = B.page;
-  await q.goto(SITE + "#book-aswan-elephantine-kayak"); await q.waitForSelector("#rev-login");
+  await q.goto(SITE + "#book-" + ACT); await q.waitForSelector("#rev-login");
   await q.click("#rev-login"); await q.fill("#join-name", "Chen 陈"); await q.click("#do-join");
   await q.waitForSelector("#rev-form", { timeout: 10000 });
   await q.waitForFunction(() => document.activeElement && document.activeElement.id === "star-1", null, { timeout: 5000 });
@@ -95,8 +97,8 @@ try {
   if (SHOTS) await q.screenshot({ path: SHOTS + "/phone-reviews.png", fullPage: true });
 
   log("rating shows on the activity card");
-  await q.click("#back"); await q.waitForSelector('[data-open="aswan-elephantine-kayak"] .rating');
-  assert.match(await q.textContent('[data-open="aswan-elephantine-kayak"] .rating'), /4\.0\s*\(2\)/);
+  await q.click("#back"); await q.waitForSelector(`[data-open="${ACT}"] .rating`);
+  assert.match(await q.textContent(`[data-open="${ACT}"] .rating`), /4\.0\s*\(2\)/);
   if (SHOTS) await q.screenshot({ path: SHOTS + "/phone-cards.png" });
 
   log("Spanish and Chinese labels");
@@ -122,12 +124,12 @@ try {
   await q.click("#acct-btn"); q.once("dialog", d => d.accept()); await q.click("#do-delete");
   await q.waitForSelector("#acct", { state: "hidden" });
   assert.equal((await q.textContent("#acct-btn")).trim(), "Log in");
-  await p.goto(SITE + "#book-aswan-elephantine-kayak"); await p.reload(); await p.waitForSelector("#rev-body .reviews");
+  await p.goto(SITE + "#book-" + ACT); await p.reload(); await p.waitForSelector("#rev-body .reviews");
   await p.waitForFunction(() => /No reviews yet/.test(document.querySelector("#rev-body").textContent));
 
   log("a stale token is dropped");
   await q.evaluate(() => { localStorage.setItem("kjoser-token", "x".repeat(43)); localStorage.setItem("kjoser-user", JSON.stringify({ name: "Ghost", glyph: "𓃒" })); });
-  await q.goto(SITE + "#book-aswan-gym"); await q.reload();
+  await q.goto(SITE + "#book-" + ACT); await q.reload();
   await q.waitForFunction(() => document.querySelector("#acct-btn").textContent.trim() === "Log in", null, { timeout: 10000 });
   assert.equal(await q.evaluate(() => localStorage.getItem("kjoser-token")), null, "stale token removed");
 
