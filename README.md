@@ -18,6 +18,10 @@ It is a single page, `index.html`, with no build step. Open it in a browser, or 
 All content lives in the script at the bottom of `index.html`:
 
 - `ACTIVITIES`: the catalogue. Each activity's photo is `photos/<id>.jpg`, credited in `PHOTOS`.
+  The same picture also ships as `photos/<id>.avif` and `photos/<id>.webp`; the `<picture>` in `art()` offers
+  all three and the browser takes the first it understands. One credit covers all three files. Keep them in step:
+  if you replace a photo, write out all three (longest side 800 px, JPEG q72 / WebP q74 / AVIF q52) and give
+  `PHOTOS` the new `w` and `h`, which the `<img>` uses as its intrinsic size.
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `open: false` on an activity: it keeps its card, marked "Soon", but can't be booked. Delete the flag to put it on sale. A whole city of them shows as a "Soon" city.
 - `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`.
@@ -68,6 +72,7 @@ npm test
 ## Photo credits
 
 All photos come from Wikimedia Commons under the licences below. CC BY-SA photos must keep the same licence if you modify them.
+Each row covers the `.jpg` and its `.avif` and `.webp` twins: all three are the same picture, resized and re-encoded for the web.
 
 | File | Photographer | Licence | Source |
 |---|---|---|---|
