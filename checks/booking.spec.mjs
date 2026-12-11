@@ -4,16 +4,17 @@ import { test, todo, expect, amount, openActivity, fillDetails, loadData } from 
 
 const { ACTIVITIES, isOpen } = loadData();
 const live = ACTIVITIES.filter(isOpen);
-const A = live.find(a => a.groupFee) || live.find(a => a.addons.some(o => o.per === "booking")) || live[0];
+const A = live.find(a => (a.groupFees || []).length) || live.find(a => a.addons.some(o => o.per === "booking")) || live[0];
 const ID = A && A.id;
 
 const total = page => page.locator("#summary .total span").last().textContent().then(amount);
 // What the page should charge, worked out from the catalogue independently of index.html
-const vehicle = n => A.groupFee ? (A.groupFee.tiers.find(x => n <= x.upTo) || A.groupFee.tiers.at(-1)).price : 0;
-const base = n => A.pricing === "group"
-  ? (A.tiers.find(x => n <= x.upTo) || A.tiers.at(-1)).price
+const perBooking = n => (A.groupFees || []).reduce((sum, f) =>
+  sum + (f.tiers ? (f.tiers.find(x => n <= x.upTo) || f.tiers.at(-1)).price : f.price), 0);
+const base = n => A.pricing === "group" ? (A.tiers.find(x => n <= x.upTo) || A.tiers.at(-1)).price
+  : A.pricing === "booking" ? 0
   : Math.max(A.minTotal || 0, A.price * n);
-const due = n => base(n) + vehicle(n);
+const due = n => base(n) + perBooking(n);
 
 todo("Total adds per-person, per-booking and vehicle charges correctly", { p: "P0", fix: "Fix the price total in renderBooking() update(): per-person price × people, plus the groupFee tier for the group size, plus each add-on" }, async ({ page }) => {
   test.skip(!ID, "nothing is on sale");

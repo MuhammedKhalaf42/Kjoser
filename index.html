@@ -506,12 +506,12 @@ const ACTIVITIES = [
     blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
     includes: ["Private felucca with captain", "40-minute sail at sunset"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
     addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 200, per: "booking" }] },
-  // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFee).
+  // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFees).
   { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
     blurb: "Aswan's two great landmarks in one half day, with a private car and driver from wherever you are staying. First the High Dam, for the view out over Lake Nasser and back down the Nile, then on to the boat landing for Philae, where a short motorboat ride crosses to the temple of Isis on its island. Both entry tickets are in the price.",
     includes: ["Philae Temple entry ticket", "High Dam entry ticket", "Private vehicle and driver, charged once per booking", "Pickup and drop-off at your hotel or address in Aswan"],
     meet: "We collect you from your hotel or address in Aswan; first stop the High Dam", coords: "23.9707\u00b0 N, 32.8776\u00b0 E",
-    groupFee: { id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 1450, label: "Limousine" }, { id: "hiace", upTo: 8, price: 1850, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 3200, label: "Minibus" }] },
+    groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 1450, label: "Limousine" }, { id: "hiace", upTo: 8, price: 1850, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 3200, label: "Minibus" }] }],
     addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 500, per: "booking" }] },
   { id: "aswan-elephantine-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "Nile kayak around Elephantine Island", price: 900, cur: "EGP", hours: 2.5, level: "Easy", minAge: 10, group: 10, slots: ["07:00", "15:30"], season: "Oct – Apr", pop: 97,
     blurb: "Paddle the calm stretch of the Nile around Elephantine Island and Kitchener's Island, past granite boulders and the Nubian villages on the west bank. Finish at sunset if you take the afternoon slot.",
@@ -525,11 +525,16 @@ const ACTIVITIES = [
     blurb: "Cross the Nile by felucca and climb the golden dunes behind the Tombs of the Nobles. Your guide starts you on the gentle slopes, then you board the long face down toward the river as the sun sets.",
     includes: ["Felucca crossing both ways", "Sandboard and wax", "Guide", "Tea on the dune"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
     addons: [{ id: "pickup", label: "Hotel pickup (Aswan)", price: 250, per: "booking" }, { id: "photo", label: "Action photo pack", price: 300, per: "booking" }] },
-  { id: "aswan-nubian-village", open: false, country: "EG", city: "Aswan", type: "culture", title: "Nubian village visit", price: 300, minTotal: 1000, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "14:00"], season: "All year", pop: 90,
-    blurb: "Spend a morning or afternoon in a Nubian village on the west bank. Visit the village school, step inside a Nubian house to take in the colourful painted rooms over a glass of tea, and ride a camel if you like. You travel there by felucca or by car.",
-    includes: ["Visit to the village school", "Time inside a Nubian house", "Local guide"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
-    choices: [{ id: "transport", label: "Getting there", required: true, options: [{ id: "felucca", label: "By felucca", price: 1000 }, { id: "car", label: "By car", price: 300 }] }],
-    addons: [{ id: "camel", label: "Camel ride", price: 250, per: "rider" }] },
+  // Live. Nubian village: nothing is charged per head (pricing "booking") - the boat is a flat fee and the
+  // house and school step up with the group size; the camel is counted per rider.
+  { id: "aswan-nubian-village", country: "EG", city: "Aswan", type: "culture", title: "Nubian village visit", pricing: "booking", cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "14:00"], season: "All year", pop: 98,
+    blurb: "A motorboat collects you from wherever you are on the Nile and crosses to a Nubian village. At the village school the children teach you to count in Arabic and in Nubian. In a Nubian house you sit over tea or karkade with aged Egyptian cheese and bread. Ride a camel through the village if you like.",
+    includes: ["Motorboat from your meeting point on the Nile and back", "Village school: counting in Arabic and Nubian", "Nubian house: tea or karkade, village cheese and bread"],
+    meet: "Any boat landing on the Nile in Aswan \u2014 tell us which one when you book", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
+    groupFees: [{ id: "boat", label: "Motorboat", price: 1000 },
+      { id: "house", label: "Nubian house", tiers: [{ id: "small", upTo: 3, price: 200 }, { id: "mid", upTo: 6, price: 300 }, { id: "large", upTo: 20, price: 500 }] },
+      { id: "school", label: "Village school", tiers: [{ id: "small", upTo: 3, price: 200 }, { id: "large", upTo: 20, price: 300 }] }],
+    addons: [{ id: "camel", label: "Camel ride", price: 250, per: "rider" }, { id: "helper", label: "Helper with you all day (tickets, arrangements)", price: 500, per: "booking" }] },
   { id: "aswan-gym", open: false, country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 300, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
     blurb: "Drop-in access for the day to a gym on the Corniche: free weights, machines and cardio, open until late.",
     includes: ["Gym floor access", "Locker and towel"], meet: "Corniche El Nil, Aswan, first floor reception", coords: "24.0910° N, 32.8870° E",
@@ -697,7 +702,7 @@ const ACT_I18N = {
       blurb: "Los dos grandes emblemas de Asuán en media jornada, con coche privado y conductor desde donde te alojes. Primero la Presa Alta, con sus vistas del lago Nasser y del Nilo, y después el embarcadero de File, donde una lancha corta cruza hasta el templo de Isis en su isla. Las dos entradas están incluidas en el precio.",
       includes: ["Entrada al templo de File", "Entrada a la Presa Alta", "Vehículo privado con conductor, se cobra una vez por reserva", "Recogida y regreso en tu hotel o dirección de Asuán"],
       meet: "Te recogemos en tu hotel o dirección de Asuán; primera parada, la Presa Alta",
-      groupFee: { label: "Transporte", tiers: { limo: "Limusina", hiace: "Furgoneta Hiace", minibus: "Microbús" } },
+      groupFees: { transport: { label: "Transporte", tiers: { limo: "Limusina", hiace: "Furgoneta Hiace", minibus: "Microbús" } } },
       addons: { helper: "Acompañante todo el día (entradas, conductores, organización)" } },
     "aswan-elephantine-kayak": { title: "Kayak por el Nilo alrededor de la isla Elefantina",
       blurb: "Rema por el tramo tranquilo del Nilo alrededor de la isla Elefantina y la isla Kitchener, entre rocas de granito y las aldeas nubias de la orilla oeste. Si eliges el horario de la tarde, terminarás al atardecer.",
@@ -712,9 +717,11 @@ const ACT_I18N = {
       includes: ["Travesía en faluca ida y vuelta", "Tabla de sandboard y cera", "Guía", "Té en la duna"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
       addons: { pickup: "Recogida en el hotel (Asuán)", photo: "Pack de fotos de acción" } },
     "aswan-nubian-village": { title: "Visita a una aldea nubia",
-      blurb: "Pasa una mañana o una tarde en una aldea nubia de la orilla oeste. Visita la escuela del pueblo, entra en una casa nubia para disfrutar de sus habitaciones pintadas de colores con un té y, si quieres, monta en camello. Se llega en faluca o en coche.",
-      includes: ["Visita a la escuela del pueblo", "Tiempo dentro de una casa nubia", "Guía local"], meet: "Corniche de Asuán, embarcadero del jardín Ferial",
-      addons: { camel: "Paseo en camello" }, choices: { transport: { label: "Cómo llegar", options: { felucca: "En faluca", car: "En coche" } } } },
+      blurb: "Una lancha te recoge donde estés en el Nilo y cruza hasta una aldea nubia. En la escuela del pueblo los niños te enseñan a contar en árabe y en nubio. En una casa nubia te sientas a tomar té o karkadé con queso curado egipcio y pan. Si quieres, puedes montar en camello por la aldea.",
+      includes: ["Lancha desde tu punto de encuentro en el Nilo, ida y vuelta", "Escuela del pueblo: contar en árabe y en nubio", "Casa nubia: té o karkadé, queso del pueblo y pan"],
+      meet: "Cualquier embarcadero del Nilo en Asuán; dinos cuál al reservar",
+      groupFees: { boat: { label: "Lancha" }, house: { label: "Casa nubia" }, school: { label: "Escuela del pueblo" } },
+      addons: { camel: "Paseo en camello", helper: "Acompañante todo el día (entradas y organización)" } },
     "aswan-gym": { title: "Pase de día para un gimnasio en Asuán",
       blurb: "Acceso por un día a un gimnasio en la Corniche: pesas libres, máquinas y cardio, abierto hasta tarde.",
       includes: ["Acceso a la sala", "Taquilla y toalla"], meet: "Corniche del Nilo, Asuán, recepción en la primera planta",
@@ -729,7 +736,7 @@ const ACT_I18N = {
       blurb: "半天走完阿斯旺两处标志性景点，专车从您的住处出发。先到阿斯旺高坝，远望纳赛尔湖与尼罗河，再前往菲莱码头，乘小艇登岛参观伊西斯神庙。两处门票均已含在价格内。",
       includes: ["菲莱神庙门票", "阿斯旺高坝门票", "专车与司机，每单收取一次", "阿斯旺市内酒店或指定地址接送"],
       meet: "我们到您在阿斯旺的酒店或指定地址接您，第一站是阿斯旺高坝",
-      groupFee: { label: "交通", tiers: { limo: "轿车", hiace: "海狮商务车", minibus: "中巴" } },
+      groupFees: { transport: { label: "交通", tiers: { limo: "轿车", hiace: "海狮商务车", minibus: "中巴" } } },
       addons: { helper: "全程陪同助手（门票、司机、行程安排）" } },
     "aswan-elephantine-kayak": { title: "环象岛尼罗河皮划艇",
       blurb: "沿着尼罗河平静的河段，环绕象岛和基奇纳岛划行，途经花岗岩巨石和西岸的努比亚村庄。选择下午时段，可在日落时分结束行程。",
@@ -744,9 +751,11 @@ const ACT_I18N = {
       includes: ["往返三桅帆船", "滑沙板和板蜡", "向导", "沙丘上喝茶"], meet: "阿斯旺滨河路，费里亚尔花园码头",
       addons: { pickup: "酒店接送（阿斯旺）", photo: "运动照片套餐" } },
     "aswan-nubian-village": { title: "努比亚村庄参观",
-      blurb: "在西岸的努比亚村庄度过一个上午或下午。参观村里的学校，走进努比亚人的家，在色彩缤纷的彩绘房间里喝杯茶感受当地生活，也可以选择骑骆驼。可乘三角帆船或乘车前往。",
-      includes: ["参观村里的学校", "在努比亚人家中做客", "当地向导"], meet: "阿斯旺滨河路，费里亚尔花园码头",
-      addons: { camel: "骑骆驼" }, choices: { transport: { label: "前往方式", options: { felucca: "乘三角帆船", car: "乘车" } } } },
+      blurb: "汽艇在尼罗河上您指定的地点接您，渡河前往努比亚村庄。在村里的学校，孩子们会教您用阿拉伯语和努比亚语数数；在努比亚民居里，一边喝红茶或洛神花茶，一边品尝埃及陈年奶酪配面包。您也可以在村里骑骆驼。",
+      includes: ["从尼罗河上的集合点往返的汽艇", "村庄学校：用阿拉伯语和努比亚语数数", "努比亚民居：红茶或洛神花茶、乡村奶酪与面包"],
+      meet: "阿斯旺尼罗河畔任一码头，预订时告诉我们地点",
+      groupFees: { boat: { label: "汽艇" }, house: { label: "努比亚民居" }, school: { label: "村庄学校" } },
+      addons: { camel: "骑骆驼", helper: "全程陪同助手（门票与行程安排）" } },
     "aswan-gym": { title: "阿斯旺健身房日票",
       blurb: "当天可进入滨河路上的一家健身房：自由重量、器械和有氧区，营业至深夜。",
       includes: ["健身区使用权", "储物柜和毛巾"], meet: "阿斯旺尼罗河滨河路，二楼前台",
@@ -847,8 +856,8 @@ const tx = a => {
   if (!tr) return a;
   return { ...a, title: tr.title, blurb: tr.blurb, includes: tr.includes, meet: tr.meet,
     addons: a.addons.map(o => ({ ...o, label: (tr.addons || {})[o.id] || o.label })),
-    groupFee: a.groupFee ? { ...a.groupFee, label: (tr.groupFee || {}).label || a.groupFee.label,
-      tiers: a.groupFee.tiers.map(x => ({ ...x, label: ((tr.groupFee || {}).tiers || {})[x.id] || x.label })) } : a.groupFee,
+    groupFees: (a.groupFees || []).map(f => { const tf = (tr.groupFees || {})[f.id] || {};
+      return { ...f, label: tf.label || f.label, tiers: (f.tiers || []).map(x => ({ ...x, label: (tf.tiers || {})[x.id] || x.label })) }; }),
     choices: (a.choices || []).map(c => { const tc = (tr.choices || {})[c.id] || {};
       return { ...c, label: tc.label || c.label, options: c.options.map(o => ({ ...o, label: (tc.options || {})[o.id] || o.label })) }; }) };
 };
@@ -863,21 +872,28 @@ const fmt = (n, cur) => {
 const fmtHours = h => h >= 12 ? t("fullDay") : h < 1 ? t("minutes", Math.round(h * 60)) : t("hours", h);
 // Pricing: per person by default; "group" activities charge per boat, tiered by group size (tiers: [{ upTo, price }], ascending)
 const isGroupPriced = a => a.pricing === "group" && Array.isArray(a.tiers) && a.tiers.length > 0;
-const priceFor = (a, people) => isGroupPriced(a) ? (a.tiers.find(x => people <= x.upTo) || a.tiers[a.tiers.length - 1]).price : Math.max(a.minTotal || 0, a.price * people);
+// "booking" activities charge nothing per head: the total is the per-booking fees below, plus any add-ons
+const isBookingPriced = a => a.pricing === "booking";
+const priceFor = (a, people) => isGroupPriced(a) ? (a.tiers.find(x => people <= x.upTo) || a.tiers[a.tiers.length - 1]).price
+  : isBookingPriced(a) ? 0 : Math.max(a.minTotal || 0, a.price * people);
 // "choices" are pick-one options charged once per booking (how you get there); add-ons with per: "rider" are charged for however many of the group take part
-// "groupFee" is one charge per booking that steps up with the group size (a bigger vehicle), tiers ascending by upTo
-const groupTier = (a, people) => a.groupFee ? (a.groupFee.tiers.find(x => people <= x.upTo) || a.groupFee.tiers[a.groupFee.tiers.length - 1]) : null;
+// "groupFees" are charges made once per booking: either a flat price, or tiers that step up with the group size
+const fees = a => a.groupFees || [];
+const feeFor = (f, people) => f.tiers ? (f.tiers.find(x => people <= x.upTo) || f.tiers[f.tiers.length - 1]) : { price: f.price };
+const feesFrom = a => fees(a).reduce((n, f) => n + (f.tiers ? f.tiers[0].price : f.price), 0);
 const extraLines = (a, picks, riders, people) => [
-  ...(a.groupFee ? [{ label: `${a.groupFee.label} \u00b7 ${groupTier(a, people).label}`, cost: groupTier(a, people).price }] : []),
+  ...fees(a).map(f => { const x = feeFor(f, people); return { label: x.label ? `${f.label} \u00b7 ${x.label}` : f.label, cost: x.price }; }),
   ...(a.choices || []).map(c => { const o = c.options.find(x => x.id === picks[c.id]) || c.options[0]; return { label: o.label, cost: o.price }; }),
   ...a.addons.filter(o => o.per === "rider" && riders[o.id] > 0).map(o => ({ label: `${o.label} × ${riders[o.id]}`, cost: o.price * riders[o.id] }))];
 const tiersHtml = (tiers, cur) => tiers.map((x, i) => `<li><span>${t("tierPeople", i ? tiers[i - 1].upTo + 1 : 1, x.upTo)}${x.label ? ` \u00b7 ${esc(x.label)}` : ""}</span><b>${fmt(x.price, cur)}</b></li>`).join("");
 // The price shown on a card, in the panel header and on the mobile bar: per boat, per person, or per person plus a per-booking charge
 const priceBlock = a => isGroupPriced(a)
   ? `<small>${t("fromShort")}</small><b>${fmt(a.price, a.cur)} <span class="per">${t("perBoatShort")}</span></b>`
-  : `<small>${a.minTotal || a.groupFee ? t("fromShort") : t("fromPP")}</small><b>${fmt(a.price, a.cur)}${a.minTotal || a.groupFee ? ` <span class="per">${t("perPersonShort")}</span>` : ""}</b>`
+  : isBookingPriced(a)
+  ? `<small>${t("fromShort")}</small><b>${fmt(feesFrom(a), a.cur)} <span class="per">${t("perBooking")}</span></b>`
+  : `<small>${a.minTotal || fees(a).length ? t("fromShort") : t("fromPP")}</small><b>${fmt(a.price, a.cur)}${a.minTotal || fees(a).length ? ` <span class="per">${t("perPersonShort")}</span>` : ""}</b>`
     + (a.minTotal ? `<small class="min">${t("minBooking", fmt(a.minTotal, a.cur))}</small>`
-      : a.groupFee ? `<small class="min">${t("plusTransport", fmt(a.groupFee.tiers[0].price, a.cur))}</small>` : "");
+      : fees(a).length ? `<small class="min">${t("plusTransport", fmt(feesFrom(a), a.cur))}</small>` : "");
 const ageShort = a => a.minAge ? t("age", a.minAge) : t("allAges");
 const ageLong = a => a.minAge ? t("years", a.minAge) : t("allAges");
 const icon = (type, cls = "icon") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${type}"/></svg>`;
@@ -1061,8 +1077,12 @@ function renderBooking(a, snap) {
     <aside class="panel" id="panel" tabindex="-1" aria-label="${t("bookThis")}">
       <form id="book-form" novalidate>
         <div style="display:grid;gap:18px">
-          ${isGroupPriced(a) ? `<div class="panel-head tiered"><span>${t("perBoat")}</span><ul class="tiers">${tiersHtml(a.tiers, a.cur)}</ul></div>` : `<div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>${t("perPerson")}</span>${a.minTotal ? `<span class="min">${t("minBooking", fmt(a.minTotal, a.cur))}</span>` : ""}</div>`}
-          ${a.groupFee ? `<div class="panel-head tiered"><span>${esc(t("feePerBooking", a.groupFee.label))}</span><ul class="tiers">${tiersHtml(a.groupFee.tiers, a.cur)}</ul></div>` : ""}
+          ${isGroupPriced(a) ? `<div class="panel-head tiered"><span>${t("perBoat")}</span><ul class="tiers">${tiersHtml(a.tiers, a.cur)}</ul></div>`
+            : isBookingPriced(a) ? ""
+            : `<div class="panel-head"><b>${fmt(a.price, a.cur)}</b><span>${t("perPerson")}</span>${a.minTotal ? `<span class="min">${t("minBooking", fmt(a.minTotal, a.cur))}</span>` : ""}</div>`}
+          ${fees(a).map(f => f.tiers
+            ? `<div class="panel-head tiered"><span>${esc(t("feePerBooking", f.label))}</span><ul class="tiers">${tiersHtml(f.tiers, a.cur)}</ul></div>`
+            : `<div class="panel-head"><b>${fmt(f.price, a.cur)}</b><span>${esc(t("feePerBooking", f.label))}</span></div>`).join("")}
 
           <div class="field" id="f-date">
             <label class="lbl" for="date">${t("date")}</label>
@@ -1151,7 +1171,7 @@ function renderBooking(a, snap) {
     const picks = Object.fromEntries([...form.querySelectorAll("input[data-choice]:checked")].map(x => [x.dataset.choice, x.value]));
     const base = priceFor(a, people);
     const minNote = a.minTotal && a.price * people < a.minTotal ? " " + t("minNote", fmt(a.minTotal, a.cur)) : "";
-    const rows = [isGroupPriced(a)
+    const rows = isBookingPriced(a) ? [] : [isGroupPriced(a)
       ? `<div class="row"><span>${t("groupRow", typeLabel(a.type), t("nPeople", people))}</span><span>${fmt(base, a.cur)}</span></div>`
       : `<div class="row"><span>${fmt(a.price, a.cur)} × ${t("nPeople", people)}${minNote}</span><span>${fmt(base, a.cur)}</span></div>`];
     let total = base;

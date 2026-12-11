@@ -21,27 +21,34 @@ todo("Every activity uses a known type, level and country", { p: "P0", fix: "Fix
 
 todo("Prices are positive numbers", { p: "P0", fix: "Set a positive price on every activity and add-on" }, () => {
   noProblems(each(a => [
-    !(a.price > 0) && `${a.id}: price ${a.price}`,
+    a.pricing !== "booking" && !(a.price > 0) && `${a.id}: price ${a.price}`,
     ...a.addons.filter(o => !(o.price > 0)).map(o => `${a.id} add-on "${o.id}": price ${o.price}`),
     ...a.addons.filter(o => !["person", "booking", "rider"].includes(o.per)).map(o => `${a.id} add-on "${o.id}": per "${o.per}" (must be person, booking or rider)`),
     ...(a.choices || []).flatMap(c => c.options.filter(o => !(o.price >= 0)).map(o => `${a.id} choice "${c.id}" option "${o.id}": price ${o.price}`)),
   ].filter(Boolean)), "Bad prices");
 });
 
-todo("Per-booking vehicle tiers are sound", { p: "P0", fix: "In groupFee.tiers give every tier a unique id, a positive price and an ascending upTo, with the last upTo reaching the activity's group size" }, () => {
+todo("Per-booking fees are sound", { p: "P0", fix: "Give every groupFees entry a unique id and either a positive flat price or tiers with unique ids, positive prices and an ascending upTo reaching the activity's group size" }, () => {
   noProblems(each(a => {
-    if (!a.groupFee) return [];
-    const ts = a.groupFee.tiers || [];
-    const ids = ts.map(x => x.id);
+    const fs2 = a.groupFees || [];
+    const fids = fs2.map(f => f.id);
     return [
-      !ts.length && `${a.id}: groupFee has no tiers`,
-      ...ts.filter(x => !(x.price > 0)).map(x => `${a.id} groupFee tier "${x.id}": price ${x.price}`),
-      ...ts.filter(x => !Number.isInteger(x.upTo) || x.upTo < 1).map(x => `${a.id} groupFee tier "${x.id}": upTo ${x.upTo}`),
-      ...ids.filter((id, i) => !id || ids.indexOf(id) !== i).map(id => `${a.id} groupFee tier id "${id}" is missing or repeated`),
-      ...ts.slice(1).filter((x, i) => x.upTo <= ts[i].upTo).map(x => `${a.id} groupFee tiers are out of order at "${x.id}"`),
-      ts.length && ts.at(-1).upTo < a.group && `${a.id}: groupFee tiers stop at ${ts.at(-1).upTo} people but the group size is ${a.group}`,
+      ...fids.filter((id, i) => !id || fids.indexOf(id) !== i).map(id => `${a.id}: fee id "${id}" is missing or repeated`),
+      ...fs2.flatMap(f => {
+        if (!f.tiers) return (f.price > 0) ? [] : [`${a.id} fee "${f.id}": flat price ${f.price}`];
+        const ts = f.tiers, ids = ts.map(x => x.id);
+        return [
+          !ts.length && `${a.id} fee "${f.id}": no tiers`,
+          ...ts.filter(x => !(x.price > 0)).map(x => `${a.id} fee "${f.id}" tier "${x.id}": price ${x.price}`),
+          ...ts.filter(x => !Number.isInteger(x.upTo) || x.upTo < 1).map(x => `${a.id} fee "${f.id}" tier "${x.id}": upTo ${x.upTo}`),
+          ...ids.filter((id, i) => !id || ids.indexOf(id) !== i).map(id => `${a.id} fee "${f.id}" tier id "${id}" is missing or repeated`),
+          ...ts.slice(1).filter((x, i) => x.upTo <= ts[i].upTo).map(x => `${a.id} fee "${f.id}" tiers are out of order at "${x.id}"`),
+          ts.length && ts.at(-1).upTo < a.group && `${a.id} fee "${f.id}": tiers stop at ${ts.at(-1).upTo} people but the group size is ${a.group}`,
+        ].filter(Boolean);
+      }),
+      a.pricing === "booking" && !fs2.length && `${a.id}: priced per booking but has no fees`,
     ].filter(Boolean);
-  }), "Bad per-booking tiers");
+  }), "Bad per-booking fees");
 });
 
 todo("Group size allows the default of 2 people", { p: "P0", fix: "Clamp the starting people count to the group size in renderBooking(), or keep every group at 2 or more" }, () => {
