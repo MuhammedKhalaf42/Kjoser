@@ -12,12 +12,16 @@
 <link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Egyptian+Hieroglyphs&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Marcellus&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500&display=swap">
 <style>
 /* Layout: filter rail on top, card grid of activities; booking view = details column + sticky booking panel */
-@font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.otf") format("opentype"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Langita Personal Used"; src: url("fonts/Langita-PersonalUse.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+/* The frieze and the account/review avatars need six hieroglyphs plus the sixteen in the API's GLYPHS list.
+   fonts/kjoser-glyphs.woff2 holds just those, instead of the 270 KB Noto Sans Egyptian Hieroglyphs webfont.
+   Any sign not in the subset falls through to the Google Fonts face below, so adding one to api/src/index.js
+   still renders; regenerate the subset (see README) to keep it off the network. */
+@font-face { font-family: "Kjoser Glyphs"; src: url("fonts/kjoser-glyphs.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+13000-1342F; }
 /* Tokens: Kjoser design system, brand v2 (names match the design system's tokens.json) */
 :root {
   --brand-1: #00cee1;
@@ -54,7 +58,7 @@
   --font-brand: "Langita Personal Used", "Marcellus", Georgia, serif;
   --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-  --font-glyph: "Noto Sans Egyptian Hieroglyphs", serif;
+  --font-glyph: "Kjoser Glyphs", serif;
   --space-2: 2px;
   --space-4: 4px;
   --space-6: 6px;
