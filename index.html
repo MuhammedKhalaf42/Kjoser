@@ -502,7 +502,7 @@ const LEVELS = ["Easy", "Moderate", "Challenging"];
 // Sample catalogue: replace with your operators' real listings.
 const ACTIVITIES = [
   // Live. Sunset tea on the Old Cataract terrace: a flat price per person.
-  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 2000, cur: "EGP", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["17:00"], season: "All year", pop: 97,
+  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 2000, cur: "EGP", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
     blurb: "Tea on the terrace of the Old Cataract, the Victorian hotel that sits on the granite above the Nile. You look straight across at Elephantine Island and the desert behind the west bank, and the sun goes down in front of you. Agatha Christie stayed here; the view has not changed much.",
     includes: ["A table on the Nile terrace, reserved for you", "Afternoon tea, served into the sunset", "We arrange the booking with the hotel"],
     meet: "Sofitel Legend Old Cataract, Abtal El Tahrir Street, Aswan \u2014 we meet you at the entrance", coords: "24.0867\u00b0 N, 32.8856\u00b0 E" },
@@ -515,7 +515,7 @@ const ACTIVITIES = [
   // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFees).
   { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
     blurb: "Aswan's two great landmarks in one half day, with a private car and driver from wherever you are staying. First the High Dam, for the view out over Lake Nasser and back down the Nile, then on to the boat landing for Philae, where a short motorboat ride crosses to the temple of Isis on its island. Both entry tickets are in the price.",
-    includes: ["Philae Temple entry ticket", "High Dam entry ticket", "Private vehicle and driver, charged once per booking", "Pickup and drop-off at your hotel or address in Aswan"],
+    includes: ["Philae Temple entry ticket", "High Dam entry ticket", "Motorboat out to the temple island and back", "Private vehicle and driver, charged once per booking", "Pickup and drop-off at your hotel or address in Aswan"],
     meet: "We collect you from your hotel or address in Aswan; first stop the High Dam", coords: "23.9707\u00b0 N, 32.8776\u00b0 E",
     groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 1450, label: "Limousine" }, { id: "hiace", upTo: 8, price: 1850, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 3200, label: "Minibus" }] }],
     addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 500, per: "booking" }] },
@@ -712,7 +712,7 @@ const ACT_I18N = {
       addons: { helper: "Acompa\u00f1ante (embarque y entradas)" } },
     "aswan-highdam-philae": { title: "Presa Alta y templo de File",
       blurb: "Los dos grandes emblemas de Asuán en media jornada, con coche privado y conductor desde donde te alojes. Primero la Presa Alta, con sus vistas del lago Nasser y del Nilo, y después el embarcadero de File, donde una lancha corta cruza hasta el templo de Isis en su isla. Las dos entradas están incluidas en el precio.",
-      includes: ["Entrada al templo de File", "Entrada a la Presa Alta", "Vehículo privado con conductor, se cobra una vez por reserva", "Recogida y regreso en tu hotel o dirección de Asuán"],
+      includes: ["Entrada al templo de File", "Entrada a la Presa Alta", "Lancha de ida y vuelta a la isla del templo", "Vehículo privado con conductor, se cobra una vez por reserva", "Recogida y regreso en tu hotel o dirección de Asuán"],
       meet: "Te recogemos en tu hotel o dirección de Asuán; primera parada, la Presa Alta",
       groupFees: { transport: { label: "Transporte", tiers: { limo: "Limusina", hiace: "Furgoneta Hiace", minibus: "Microbús" } } },
       addons: { helper: "Acompañante todo el día (entradas, conductores, organización)" } },
@@ -750,7 +750,7 @@ const ACT_I18N = {
       addons: { helper: "\u968f\u884c\u52a9\u624b\uff08\u4e0a\u4e0b\u8239\u4e0e\u8d2d\u7968\uff09" } },
     "aswan-highdam-philae": { title: "阿斯旺高坝与菲莱神庙",
       blurb: "半天走完阿斯旺两处标志性景点，专车从您的住处出发。先到阿斯旺高坝，远望纳赛尔湖与尼罗河，再前往菲莱码头，乘小艇登岛参观伊西斯神庙。两处门票均已含在价格内。",
-      includes: ["菲莱神庙门票", "阿斯旺高坝门票", "专车与司机，每单收取一次", "阿斯旺市内酒店或指定地址接送"],
+      includes: ["菲莱神庙门票", "阿斯旺高坝门票", "往返神庙岛的渡船", "专车与司机，每单收取一次", "阿斯旺市内酒店或指定地址接送"],
       meet: "我们到您在阿斯旺的酒店或指定地址接您，第一站是阿斯旺高坝",
       groupFees: { transport: { label: "交通", tiers: { limo: "轿车", hiace: "海狮商务车", minibus: "中巴" } } },
       addons: { helper: "全程陪同助手（门票、司机、行程安排）" } },
