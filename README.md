@@ -75,6 +75,7 @@ All photos come from Wikimedia Commons under the licences below. CC BY-SA photos
 | `photos/aswan-cataract-kayak.jpg` | David Broad | CC BY 3.0 | [source](https://commons.wikimedia.org/wiki/File:First_cataract_of_the_Nile_-_going_upriver_through_the_rocks_-_panoramio.jpg) |
 | `photos/aswan-westbank-sandboard.jpg` | Gildas Guionnet | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Sand_dunes_on_the_West_bank_of_the_Nile,_North_of_Aswan_Botanical_Garden.jpg) |
 | `photos/aswan-gym.jpg` | Nenad Stojkovic | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Attractive_man_lifting_dumbbell_weight_for_exercise_in_fitness_gym.jpg) |
+| `photos/aswan-cataract-tea.jpg` | Sigurd Gartmann | CC BY-SA 2.0 | [source](https://commons.wikimedia.org/wiki/File:Old_Cataract_Hotel,_Aswan-2365535038.jpg) |
 | `photos/aswan-sunset-felucca.jpg` | Jorge Láscar | CC BY 2.0 | [source](https://commons.wikimedia.org/wiki/File:Feluccas_and_The_Nile_at_sunset_(14284288808).jpg) |
 | `photos/aswan-nubian-village.jpg` | Hana Abdulla | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Camels_in_Nubian_Village.jpg) |
 | `photos/aswan-highdam-philae.jpg` | Vyacheslav Argenberg | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:The_Temple_of_Isis_from_Philae,_Lake_Nasser,_Egypt.jpg) |
