@@ -39,7 +39,7 @@ export default {
       return new Response(null, { status: cors["Access-Control-Allow-Origin"] ? 204 : 403, headers: cors });
     }
     try {
-      const res = await route(request, env, url, origin, allowed);
+      const res = await route(request, env, url, origin, allowed, ctx);
       for (const [k, v] of Object.entries(cors)) res.headers.set(k, v);
       return res;
     } catch (err) {
@@ -52,7 +52,7 @@ export default {
   },
 };
 
-async function route(request, env, url, origin, allowed) {
+async function route(request, env, url, origin, allowed, ctx) {
   const path = url.pathname.replace(/\/+$/, "") || "/";
   const m = request.method;
 
@@ -82,30 +82,48 @@ async function route(request, env, url, origin, allowed) {
         env.DB.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
       ]);
       console.log(JSON.stringify({ message: "account deleted" }));
+      // The reviews that went with the account could have been on any activity.
+      dropFromCache(ctx, url, ...activityIds(env));
       return Response.json({ ok: true });
     }
     throw new HttpError(405, "method_not_allowed");
   }
 
+  // The same for every visitor, so one cached copy serves them all, signed in or not.
   if (path === "/ratings" && m === "GET") {
-    const { results } = await env.DB.prepare(
-      "SELECT activity_id, ROUND(AVG(stars), 1) AS avg, COUNT(*) AS count FROM reviews GROUP BY activity_id"
-    ).all();
-    const ratings = {};
-    for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
-    return Response.json({ ratings }, { headers: { "Cache-Control": "no-cache" } });
+    return cachedRead(request, ctx, readKey(url, "/ratings"), async () => {
+      const { results } = await env.DB.prepare(
+        "SELECT activity_id, ROUND(AVG(stars), 1) AS avg, COUNT(*) AS count FROM reviews GROUP BY activity_id"
+      ).all();
+      const ratings = {};
+      for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
+      return cacheableJson({ ratings });
+    });
   }
 
   const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
   if (rm) {
     const activityId = rm[1];
     if (!activityIds(env).includes(activityId)) throw new HttpError(404, "unknown_activity");
-    if (m === "GET") return listReviews(request, env, activityId);
+    if (m === "GET") {
+      // A signed-in reader's copy marks their own review, so it is theirs alone and is never
+      // cached or served to anyone else. Everyone else shares one cached copy.
+      if (bearer(request)) {
+        return Response.json(await reviewPayload(request, env, activityId), { headers: { "Cache-Control": "no-store" } });
+      }
+      return cachedRead(request, ctx, readKey(url, `/reviews/${activityId}`), async () =>
+        cacheableJson(await reviewPayload(request, env, activityId)));
+    }
     const user = await requireUser(request, env);
     await limit(env.WRITE_LIMIT, user.id);
-    if (m === "PUT") return putReview(request, env, user, activityId);
+    if (m === "PUT") {
+      const res = await putReview(request, env, user, activityId);
+      dropFromCache(ctx, url, activityId);
+      return res;
+    }
     if (m === "DELETE") {
       await env.DB.prepare("DELETE FROM reviews WHERE activity_id = ? AND user_id = ?").bind(activityId, user.id).run();
+      dropFromCache(ctx, url, activityId);
       return Response.json({ ok: true });
     }
     throw new HttpError(405, "method_not_allowed");
@@ -163,28 +181,29 @@ async function registerVerify(request, env, origin) {
   await importKey(jwk, alg); // reject keys we couldn't use later
 
   const credId = b64url(rawId);
-  if (await env.DB.prepare("SELECT 1 FROM credentials WHERE id = ?").bind(credId).first()) {
-    throw new HttpError(409, "already_registered", "This passkey already has an account. Log in instead.");
-  }
   const userId = crypto.randomUUID();
   const glyph = GLYPHS[randomBytes(1)[0] % GLYPHS.length];
   const now = Date.now();
+  const token = b64url(randomBytes(32));
   try {
+    // The account, the passkey and the first session are one batch, so one round trip and one
+    // transaction. A passkey that already has an account trips the UNIQUE constraint and rolls
+    // the whole thing back, and that same failure is what answers 409 - which is why there is
+    // no separate lookup for it beforehand.
     await env.DB.batch([
       env.DB.prepare("INSERT INTO users (id, webauthn_id, name, glyph, created_at) VALUES (?, ?, ?, ?, ?)")
         .bind(userId, pending.webauthnId, pending.name, glyph, now),
       env.DB.prepare("INSERT INTO credentials (id, user_id, public_key, alg, sign_count, created_at) VALUES (?, ?, ?, ?, ?, ?)")
         .bind(credId, userId, JSON.stringify(jwk), alg, auth.signCount, now),
+      ...(await sessionStatements(env, userId, token, now)),
     ]);
   } catch (err) {
-    // A concurrent registration of the same passkey slipped past the check above.
     if (/UNIQUE|constraint/i.test(err instanceof Error ? `${err.message} ${err.cause?.message ?? ""}` : String(err))) {
       throw new HttpError(409, "already_registered", "This passkey already has an account. Log in instead.");
     }
     throw err;
   }
   console.log(JSON.stringify({ message: "account created", alg }));
-  const token = await newSession(env, userId);
   return Response.json({ token, user: { id: userId, name: pending.name, glyph } });
 }
 
@@ -208,17 +227,26 @@ async function loginOptions(env, origin) {
 
 async function loginVerify(request, env, origin) {
   const body = await readJson(request);
-  const ch = await takeChallenge(env, body.challengeId, "login", origin);
   const cred = body.credential || {};
   const resp = cred.response || {};
-  const credId = b64url(b64urlDecode(str(cred.rawId || cred.id, 1024)));
+  // Which passkey the browser used is in the request, so reading it needs nothing from the
+  // challenge. Both go in one batch, one round trip. The challenge is still taken before
+  // anything is believed, and it is still taken even when the id below is malformed.
+  let credId;
+  try { credId = b64url(b64urlDecode(str(cred.rawId || cred.id, 1024))); }
+  catch (bad) { await takeChallenge(env, body.challengeId, "login", origin); throw bad; }
+  const [taken, found] = await env.DB.batch([
+    takeChallengeStatement(env, body.challengeId),
+    env.DB.prepare(
+      "SELECT c.public_key, c.alg, c.sign_count, u.id, u.webauthn_id, u.name, u.glyph FROM credentials c JOIN users u ON u.id = c.user_id WHERE c.id = ?"
+    ).bind(credId),
+  ]);
+  const ch = checkChallenge(taken.results[0], "login", origin);
   const clientDataJSON = b64urlDecode(str(resp.clientDataJSON, 4096));
   const authData = b64urlDecode(str(resp.authenticatorData, 4096));
   const signature = b64urlDecode(str(resp.signature, 2048));
 
-  const row = await env.DB.prepare(
-    "SELECT c.public_key, c.alg, c.sign_count, u.id, u.webauthn_id, u.name, u.glyph FROM credentials c JOIN users u ON u.id = c.user_id WHERE c.id = ?"
-  ).bind(credId).first();
+  const row = found.results[0];
   if (!row) throw new HttpError(401, "unknown_passkey", "We don't know this passkey. Create an account first.");
   if (resp.userHandle && b64url(b64urlDecode(str(resp.userHandle, 256))) !== row.webauthn_id) {
     throw new HttpError(401, "bad_signature");
@@ -251,26 +279,89 @@ async function logout(request, env) {
   return Response.json({ ok: true });
 }
 
+/* ---------------- Edge cache for the read endpoints ---------------- */
+
+// Reviews are read far more often than they are written, and a read is one round trip to D1,
+// which is all the time these endpoints take. So the anonymous answer is kept in the cache of
+// the data centre that built it. A write clears the copy in its own data centre only - the
+// Cache API cannot reach the others - so a visitor elsewhere may see an average this many
+// seconds out of date. Lower it if that matters more than the round trip.
+const READ_TTL = 60;
+const READ_CACHE_CONTROL = `public, max-age=0, s-maxage=${READ_TTL}`;
+
+// Keyed on the tidied path alone: no query strings here, and the cached copy carries no CORS
+// headers, so the same copy is right for every allowed site.
+const readKey = (url, path) => new Request(url.origin + path);
+
+async function cacheableJson(payload) {
+  const body = JSON.stringify(payload);
+  const tag = await sha256hex(body);
+  return new Response(body, {
+    headers: { "Content-Type": "application/json", "Cache-Control": READ_CACHE_CONTROL, ETag: `"${tag.slice(0, 32)}"` },
+  });
+}
+
+// Answer from this data centre's cache when it has the page, otherwise build it and leave it
+// there. Only for answers that are the same whoever is asking.
+async function cachedRead(request, ctx, key, build) {
+  const cache = caches.default;
+  let res = await cache.match(key);
+  if (!res) {
+    res = await build();
+    if (res.status === 200 && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+  }
+  const etag = res.headers.get("ETag");
+  if (etag && request.headers.get("If-None-Match") === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag, "Cache-Control": READ_CACHE_CONTROL } });
+  }
+  return new Response(res.body, res);
+}
+
+function dropFromCache(ctx, url, ...ids) {
+  if (!ctx) return;
+  const cache = caches.default;
+  ctx.waitUntil(Promise.all([
+    cache.delete(readKey(url, "/ratings")),
+    ...ids.map(id => cache.delete(readKey(url, `/reviews/${id}`))),
+  ]));
+}
+
 /* ---------------- Reviews ---------------- */
 
-async function listReviews(request, env, activityId) {
-  const me = await currentUser(request, env);
-  const [summary, list] = await env.DB.batch([
+async function reviewPayload(request, env, activityId) {
+  const tokenHash = await sessionHash(request);
+  const now = Date.now();
+  // Everything this read needs goes in one D1 batch, which is one round trip: the summary, the
+  // newest reviews, and — for a signed-in reader — who they are and their own review, which may
+  // be older than the newest 50. Done one statement at a time these would be three round trips,
+  // and a round trip to D1 is the whole cost of this endpoint.
+  const stmts = [
     env.DB.prepare("SELECT ROUND(AVG(stars), 1) AS avg, COUNT(*) AS count FROM reviews WHERE activity_id = ?").bind(activityId),
     env.DB.prepare(
       "SELECT r.user_id, r.stars, r.comment, r.updated_at, u.name, u.glyph FROM reviews r JOIN users u ON u.id = r.user_id WHERE r.activity_id = ? ORDER BY r.updated_at DESC LIMIT 50"
     ).bind(activityId),
-  ]);
-  const s = summary.results[0] || { avg: null, count: 0 };
-  let reviews = list.results.map(r => ({
+  ];
+  if (tokenHash) {
+    stmts.push(
+      env.DB.prepare(SESSION_USER_SQL).bind(tokenHash, now),
+      // The reader's own review, found through their session so it needs no earlier lookup
+      env.DB.prepare(
+        "SELECT stars, comment, updated_at FROM reviews WHERE activity_id = ? AND user_id = (SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?)"
+      ).bind(activityId, tokenHash, now),
+    );
+  }
+  const out = await env.DB.batch(stmts);
+  const s = out[0].results[0] || { avg: null, count: 0 };
+  const me = tokenHash ? out[2].results[0] || null : null;
+  let reviews = out[1].results.map(r => ({
     name: r.name, glyph: r.glyph, stars: r.stars, comment: r.comment, updatedAt: r.updated_at, mine: !!me && r.user_id === me.id,
   }));
   // Your own review always comes back, even if it is older than the newest 50
   if (me && !reviews.some(r => r.mine)) {
-    const own = await env.DB.prepare("SELECT stars, comment, updated_at FROM reviews WHERE activity_id = ? AND user_id = ?").bind(activityId, me.id).first();
+    const own = out[3].results[0];
     if (own) reviews = [{ name: me.name, glyph: me.glyph, stars: own.stars, comment: own.comment, updatedAt: own.updated_at, mine: true }, ...reviews];
   }
-  return Response.json({ avg: s.avg, count: s.count, reviews }, { headers: { "Cache-Control": "no-store" } });
+  return { avg: s.avg, count: s.count, reviews };
 }
 
 async function putReview(request, env, user, activityId) {
@@ -290,22 +381,35 @@ async function putReview(request, env, user, activityId) {
 
 /* ---------------- Sessions ---------------- */
 
+// Starting a session is two statements. They are handed out rather than run here so that the
+// sign-up and login that finish with them can send them in a batch they are already making.
+async function sessionStatements(env, userId, token, now) {
+  return [
+    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
+    env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256hex(token), userId, now + SESSION_TTL),
+  ];
+}
+
 async function newSession(env, userId) {
   const token = b64url(randomBytes(32));
   const now = Date.now();
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM sessions WHERE expires_at < ?").bind(now),
-    env.DB.prepare("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)").bind(await sha256hex(token), userId, now + SESSION_TTL),
-  ]);
+  await env.DB.batch(await sessionStatements(env, userId, token, now));
   return token;
 }
 
-async function currentUser(request, env) {
+const SESSION_USER_SQL =
+  "SELECT u.id, u.name, u.glyph FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?";
+
+// The stored form of the bearer token, or null when the call carries none.
+async function sessionHash(request) {
   const token = bearer(request);
-  if (!token) return null;
-  return env.DB.prepare(
-    "SELECT u.id, u.name, u.glyph FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?"
-  ).bind(await sha256hex(token), Date.now()).first();
+  return token ? sha256hex(token) : null;
+}
+
+async function currentUser(request, env) {
+  const hash = await sessionHash(request);
+  if (!hash) return null;
+  return env.DB.prepare(SESSION_USER_SQL).bind(hash, Date.now()).first();
 }
 
 async function requireUser(request, env) {
@@ -324,14 +428,21 @@ const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph });
 
 /* ---------------- WebAuthn checks ---------------- */
 
-async function takeChallenge(env, id, purpose, origin) {
+// DELETE ... RETURNING makes each challenge single-use, even if two requests race.
+function takeChallengeStatement(env, id) {
   if (typeof id !== "string" || id.length > 64) throw new HttpError(400, "bad_challenge");
-  // DELETE ... RETURNING makes each challenge single-use, even if two requests race.
-  const ch = await env.DB.prepare("DELETE FROM challenges WHERE id = ? RETURNING challenge, purpose, origin, pending, expires_at").bind(id).first();
+  return env.DB.prepare("DELETE FROM challenges WHERE id = ? RETURNING challenge, purpose, origin, pending, expires_at").bind(id);
+}
+
+function checkChallenge(ch, purpose, origin) {
   if (!ch || ch.purpose !== purpose || ch.origin !== origin || ch.expires_at < Date.now()) {
     throw new HttpError(400, "challenge_expired", "That took too long. Please try again.");
   }
   return ch;
+}
+
+async function takeChallenge(env, id, purpose, origin) {
+  return checkChallenge(await takeChallengeStatement(env, id).first(), purpose, origin);
 }
 
 function checkClientData(bytes, type, ch) {

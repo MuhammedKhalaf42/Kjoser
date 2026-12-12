@@ -39,3 +39,10 @@ CREATE TABLE IF NOT EXISTS reviews (
   PRIMARY KEY (activity_id, user_id)
 );
 CREATE INDEX IF NOT EXISTS reviews_activity ON reviews(activity_id, updated_at DESC);
+
+-- Expired rows are swept at the start of every sign-up and login; without these the sweeps
+-- read the whole table. See migrations/0001_sweep_and_rating_indexes.sql.
+CREATE INDEX IF NOT EXISTS sessions_expires ON sessions(expires_at);
+CREATE INDEX IF NOT EXISTS challenges_expires ON challenges(expires_at);
+-- Lets the rating averages be answered from the index without reading the review rows.
+CREATE INDEX IF NOT EXISTS reviews_activity_stars ON reviews(activity_id, stars);
