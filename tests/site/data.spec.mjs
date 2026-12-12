@@ -1,7 +1,7 @@
 // Catalogue checks: no browser, runs in milliseconds. Catches mistakes when editing ACTIVITIES / PHOTOS by hand.
 import fs from "node:fs";
 import path from "node:path";
-import { todo, noProblems, loadData, ROOT } from "./helpers.mjs";
+import { todo, noProblems, loadData, REPO, SITE } from "./helpers.mjs";
 
 const { COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen } = loadData();
 const each = (fn) => ACTIVITIES.flatMap(a => fn(a) || []);
@@ -75,7 +75,7 @@ todo("Every coming-soon city has activities", { p: "P1", fix: "Remove cities fro
 });
 
 todo("Every photo is credited and every credit has a photo", { p: "P1", fix: "Match photos/ with PHOTOS: add a credit for each file and a file for each credit" }, () => {
-  const files = fs.readdirSync(path.join(ROOT, "photos")).filter(f => f.endsWith(".jpg")).map(f => f.slice(0, -4));
+  const files = fs.readdirSync(path.join(SITE, "photos")).filter(f => f.endsWith(".jpg")).map(f => f.slice(0, -4));
   noProblems([
     ...Object.keys(PHOTOS).filter(id => !files.includes(id)).map(id => `PHOTOS has "${id}" but photos/${id}.jpg is missing`),
     ...files.filter(id => !PHOTOS[id]).map(id => `photos/${id}.jpg has no credit in PHOTOS`),
@@ -83,18 +83,18 @@ todo("Every photo is credited and every credit has a photo", { p: "P1", fix: "Ma
   ], "Photo/credit mismatch");
 });
 
-todo("README photo credits match PHOTOS", { p: "P1", fix: "Update the photo credits table in README.md to match PHOTOS (licence and source link)" }, () => {
-  const readme = fs.readFileSync(path.join(ROOT, "README.md"), "utf8");
-  const rows = Object.fromEntries([...readme.matchAll(/^\| `photos\/(.+?)\.jpg` \| .+? \| (.+?) \| \[source\]\((.+?)\) \|$/gm)].map(m => [m[1], { lic: m[2], url: m[3] }]));
+todo("The photo credits match PHOTOS", { p: "P1", fix: "Update the table in docs/photo-credits.md to match PHOTOS (licence and source link)" }, () => {
+  const readme = fs.readFileSync(path.join(REPO, "docs", "photo-credits.md"), "utf8");
+  const rows = Object.fromEntries([...readme.matchAll(/^\| `site\/photos\/(.+?)\.jpg` \| .+? \| (.+?) \| \[source\]\((.+?)\) \|$/gm)].map(m => [m[1], { lic: m[2], url: m[3] }]));
   noProblems(Object.entries(PHOTOS).flatMap(([id, p]) =>
-    !rows[id] ? [`${id}: missing from README`] : [
-      rows[id].lic !== p.lic && `${id}: README says ${rows[id].lic}, PHOTOS says ${p.lic}`,
+    !rows[id] ? [`${id}: missing from docs/photo-credits.md`] : [
+      rows[id].lic !== p.lic && `${id}: docs/photo-credits.md says ${rows[id].lic}, PHOTOS says ${p.lic}`,
       rows[id].url !== p.url && `${id}: source links differ`,
-    ].filter(Boolean)), "README credits out of date");
+    ].filter(Boolean)), "Photo credits out of date");
 });
 
 todo("Photos are under 250 KB", { p: "P2", fix: "Compress large photos to under 250 KB (they're shown at most ~800px wide)" }, () => {
-  noProblems(Object.keys(PHOTOS).map(id => [id, fs.statSync(path.join(ROOT, "photos", id + ".jpg")).size])
+  noProblems(Object.keys(PHOTOS).map(id => [id, fs.statSync(path.join(SITE, "photos", id + ".jpg")).size])
     .filter(([, size]) => size > 250 * 1024).map(([id, size]) => `photos/${id}.jpg is ${Math.round(size / 1024)} KB`), "Heavy photos");
 });
 

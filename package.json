@@ -1,10 +1,14 @@
 {
   "name": "kjoser",
   "private": true,
-  "description": "Kjoser activity booking site. The site itself is plain files; this is only for the browser tests.",
+  "description": "Kjoser activity booking. site/ is the website, api/ is the Cloudflare Worker behind it. Neither has a build step; this file only holds the test tooling and the shortcuts below.",
   "scripts": {
-    "test": "playwright test",
-    "todo": "playwright test -c checks/playwright.config.mjs"
+    "start": "node tests/site/serve.mjs",
+    "test": "playwright test -c tests/site/suite.config.js",
+    "checks": "playwright test -c tests/site/checks.config.mjs",
+    "test:api": "node tests/api/e2e.mjs",
+    "api:dev": "npm --prefix api run dev",
+    "api:deploy": "npm --prefix api run deploy"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

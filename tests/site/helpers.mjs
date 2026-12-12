@@ -4,7 +4,9 @@ import path from "node:path";
 import vm from "node:vm";
 
 export { expect };
-export const ROOT = path.resolve(import.meta.dirname, "..");
+// The repository root, and the published site inside it.
+export const REPO = path.resolve(import.meta.dirname, "../..");
+export const SITE = path.join(REPO, "site");
 
 // Block Google Fonts so the tests don't depend on the network.
 export const test = base.extend({
@@ -19,7 +21,7 @@ export const test = base.extend({
 //   p:   P0 (bookings can be wrong), P1 (visitors hit it), P2 (polish), Launch (before real bookings)
 export function todo(title, { fix, p = "P1" }, fn) {
   // Record where the check is written (not this helper) so the to-do list can point at it
-  const where = new Error().stack.split("\n")[2].match(/checks\/[^:]+:\d+/)?.[0] ?? "";
+  const where = new Error().stack.split("\n")[2].match(/tests\/site\/[^:]+:\d+/)?.[0] ?? "";
   test(title, { annotation: [{ type: "fix", description: fix }, { type: "priority", description: p }, { type: "where", description: where }] }, fn);
 }
 
@@ -28,12 +30,10 @@ export function noProblems(problems, header) {
   if (problems.length) throw new Error(`${header}:\n` + problems.map(s => "• " + s).join("\n"));
 }
 
-// The catalogue constants from index.html, evaluated without a browser.
+// The catalogue, evaluated without a browser. It is its own file, so there is nothing to cut out.
 export function loadData() {
-  const html = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
-  const src = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].at(-1)[1];
-  const data = src.slice(0, src.indexOf("const $ ="));
-  return vm.runInNewContext(data + ";({ COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen, cityLive })", { navigator: { language: "en" } });
+  const src = fs.readFileSync(path.join(SITE, "js", "catalogue.js"), "utf8");
+  return vm.runInNewContext(src + ";({ COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen, cityLive })", { navigator: { language: "en" } });
 }
 
 export const amount = s => Number(String(s).replace(/[^\d.]/g, ""));

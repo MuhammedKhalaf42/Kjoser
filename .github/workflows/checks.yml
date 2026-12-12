@@ -1,0 +1,66 @@
+# Runs the tests on every push and pull request. The to-do checks are expected to have
+# outstanding items, so they are attached to the run instead of failing it.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  site:
+    name: The website
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: What still needs doing
+        run: npm run checks || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: todo-list
+          path: test-results/TODO.md
+          if-no-files-found: ignore
+
+  api:
+    name: Accounts and reviews
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm ci --prefix api
+      - run: npx playwright install --with-deps chromium
+      - name: Create the local database
+        run: npx wrangler d1 execute kjoser --local --file schema.sql
+        working-directory: api
+      - name: Start the site and the Worker, then test against them
+        # Both in one step: background processes do not reliably outlive the step that
+        # started them. The site must be reached as localhost — passkeys need a hostname.
+        run: |
+          set -e
+          PORT=8765 node tests/site/serve.mjs &
+          site=$!
+          (cd api && npx wrangler dev --var ALLOWED_ORIGINS:http://localhost:8765 --port 8787) &
+          worker=$!
+          trap 'kill $site $worker 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8765/index.html > /dev/null \
+               && curl -sf http://localhost:8787/ > /dev/null; then
+              npm run test:api
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "the site or the Worker never came up"
+          exit 1

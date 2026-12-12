@@ -1,8 +1,13 @@
 // End-to-end check of passkey sign-up/login and reviews, with Chromium's virtual authenticator.
-// Needs: the site on http://localhost:8765 and `npm run dev` (Worker on :8787).
+// It drives the real site against a real Worker, so both have to be running first:
+//   PORT=8765 npm start      # the site from site/, on :8765
+//   npm run api:dev          # the Worker from api/, on :8787
+//   npm run test:api         # this file
+// Set CHROME to a Chromium binary to use one that is already installed.
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 
+// Must be reached as "localhost": passkeys need a hostname, and an IP address is not one.
 const SITE = process.env.SITE || "http://localhost:8765/";
 // An activity that is on sale (open in ACTIVITIES), so its booking page and review form render
 const ACT = process.env.ACT || "aswan-highdam-philae";
