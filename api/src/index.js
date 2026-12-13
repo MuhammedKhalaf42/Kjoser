@@ -17,6 +17,7 @@
 //   PUT    /reviews/:activityId     (signed in) { stars, comment }
 //   DELETE /reviews/:activityId     (signed in)
 //   POST   /bookings                (public) a confirmed booking                 -> { ref }
+//   GET    /bookings                (admin)  the operator's list, newest first  -> { bookings, more, before }
 
 const CHALLENGE_TTL = 5 * 60 * 1000;            // a passkey prompt has 5 minutes
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;   // stay signed in for 30 days
@@ -114,11 +115,19 @@ async function route(request, env, url, origin, allowed, ctx) {
   }
 
   if (path === "/bookings") {
-    if (m !== "POST") throw new HttpError(405, "method_not_allowed");
-    // Guests book without an account; a signed-in guest is recorded, never required.
-    const user = await currentUser(request, env);
-    await limit(env.WRITE_LIMIT, user ? user.id : ip(request));
-    return createBooking(request, env, user);
+    if (m === "POST") {
+      // Guests book without an account; a signed-in guest is recorded, never required.
+      const user = await currentUser(request, env);
+      await limit(env.WRITE_LIMIT, user ? user.id : ip(request));
+      return createBooking(request, env, user);
+    }
+    // The operator's list. It holds guests' names, phone numbers and notes, so it is for an admin
+    // account only and is never cached anywhere.
+    if (m === "GET") {
+      await requireAdmin(request, env);
+      return listBookings(request, env);
+    }
+    throw new HttpError(405, "method_not_allowed");
   }
 
   const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
@@ -466,6 +475,45 @@ async function createBooking(request, env, user) {
   return Response.json({ ref });
 }
 
+// The operator's own list, newest first. A page at a time, because a busy season should not have
+// to arrive in one response: `before` is the created_at of the last booking on the page you have.
+const BOOKINGS_PAGE = 50;
+
+async function listBookings(request, env) {
+  const url = new URL(request.url);
+  const raw = url.searchParams.get("before");
+  const before = raw === null ? Number.MAX_SAFE_INTEGER : Number(raw);
+  if (!Number.isSafeInteger(before) || before < 0) throw new HttpError(400, "bad_before");
+  const upcoming = url.searchParams.get("upcoming") === "1";
+  // "Upcoming" is by the day the guest booked for, which is their own calendar day, so a booking
+  // stays on the list until that day is over anywhere - yesterday in UTC is close enough.
+  const from = isoDay(Date.now() - 24 * 60 * 60 * 1000);
+
+  const { results } = await env.DB.prepare(
+    `SELECT ref, activity_id, date, slot, people, picks, riders, addons, total, currency,
+            name, email, phone, notes, lang, created_at
+     FROM bookings WHERE created_at < ?${upcoming ? " AND date >= ?" : ""}
+     ORDER BY created_at DESC LIMIT ?`
+  ).bind(...(upcoming ? [before, from, BOOKINGS_PAGE + 1] : [before, BOOKINGS_PAGE + 1])).all();
+
+  const more = results.length > BOOKINGS_PAGE;
+  const bookings = results.slice(0, BOOKINGS_PAGE).map(r => ({
+    ...r,
+    picks: parseJson(r.picks, {}),
+    addons: parseJson(r.addons, []),
+  }));
+  return Response.json(
+    { bookings, more, before: more ? bookings[bookings.length - 1].created_at : null },
+    { headers: { "Cache-Control": "no-store" } });
+}
+
+// The two JSON columns were written by this Worker, but a hand-edited row should not take the
+// list down, so a column that will not parse comes back as empty rather than throwing.
+function parseJson(v, fallback) {
+  try { const x = JSON.parse(v); return x && typeof x === "object" ? x : fallback; }
+  catch { return fallback; }
+}
+
 const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
 const isRealDate = d => { const ms = Date.parse(d + "T00:00:00Z"); return Number.isFinite(ms) && isoDay(ms) === d; };   // rejects 2027-02-31
 // Choice, option and add-on ids as index.html writes them: short and lower-case, so nothing surprising is stored
@@ -502,7 +550,7 @@ async function newSession(env, userId) {
 }
 
 const SESSION_USER_SQL =
-  "SELECT u.id, u.name, u.glyph FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?";
+  "SELECT u.id, u.name, u.glyph, u.admin FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?";
 
 // The stored form of the bearer token, or null when the call carries none.
 async function sessionHash(request) {
@@ -528,7 +576,17 @@ function bearer(request) {
   return m ? m[1] : null;
 }
 
-const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph });
+// admin is sent so the site knows whether to offer the bookings list. It decides nothing on its
+// own: every read of a booking is checked against the database again, here.
+const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph, admin: !!u.admin });
+
+async function requireAdmin(request, env) {
+  const user = await requireUser(request, env);
+  // Deliberately the same answer a stranger gets. Whether this site has an operator's list at all
+  // is not something a signed-in visitor needs to learn by poking at it.
+  if (!user.admin) throw new HttpError(404, "not_found");
+  return user;
+}
 
 /* ---------------- WebAuthn checks ---------------- */
 

@@ -1,5 +1,5 @@
 // Phone layout (390px wide): the sticky "Book now" bar, overflow, tap targets.
-import { todo, expect, noProblems, fillDetails, loadData } from "./helpers.mjs";
+import { todo, expect, noProblems, fillDetails, loadData, stubBookings } from "./helpers.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const ID = (ACTIVITIES.filter(isOpen)[0] || {}).id;   // whatever is on sale
@@ -31,6 +31,7 @@ todo("'Book now' bar jumps to the form and then gets out of the way", { p: "P1",
 
 todo("'Book now' bar is gone after booking", { p: "P1", fix: "Hide #mbar once the booking is confirmed" }, async ({ page }) => {
   await page.goto(`/#book-${ID}`);
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await expect(page.locator(".confirm")).toBeVisible();

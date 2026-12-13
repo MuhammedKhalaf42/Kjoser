@@ -2,6 +2,7 @@
 // Needs: the site on http://localhost:8765 and `npm run dev` (Worker on :8787).
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 
 const SITE = process.env.SITE || "http://localhost:8765/";
 // An activity that is on sale (open in ACTIVITIES), so its booking page and review form render
@@ -133,7 +134,7 @@ try {
   await q.waitForFunction(() => document.querySelector("#acct-btn").textContent.trim() === "Log in", null, { timeout: 10000 });
   assert.equal(await q.evaluate(() => localStorage.getItem("kjoser-token")), null, "stale token removed");
 
-  log("a confirmed booking reaches the API and offers a WhatsApp message");
+  log("a confirmed booking reaches the API");
   await p.goto(SITE + "#book-aswan-nubian-village"); await p.reload();
   await p.waitForSelector("#book-form");
   await p.fill("#name", "Sara Ahmed"); await p.fill("#email", "sara@example.com");
@@ -144,14 +145,48 @@ try {
   const ref = (await p.textContent(".confirm .ref")).trim();
   assert.match(ref, /^KJ-[A-Z0-9]{4}-EG$/, "the confirmation shows a reference");
   assert.equal(await p.locator(".confirm .msg.bad").count(), 0, "saved, so no failure notice");
-  const href = await p.getAttribute("#wa-send", "href");
-  assert.match(href, /^https:\/\/wa\.me\/\d[\dX]*\?text=/, "a wa.me link with the operator's number");
-  assert.equal(await p.getAttribute("#wa-send", "rel"), "noopener");
-  const waText = decodeURIComponent(href.split("?text=")[1]);
-  for (const bit of [ref, "Nubian village visit", "Getting there: By felucca", "Camel ride: 1 rider", "People: 2", "Sara Ahmed", "+20 100 123 4567", "sara@example.com", "Hotel Nile, one vegetarian"]) {
+  if (SHOTS) await p.screenshot({ path: SHOTS + "/booked.png", fullPage: true });
+
+  log("the WhatsApp hand-off waits for a real number, and its message reads right");
+  // While WHATSAPP_NUMBER is the placeholder in the repository the button is left out rather than
+  // shown pointing at a number nobody answers, so the link is only checked when a number is set.
+  // The message is built either way, so it is checked here whichever is true.
+  const ready = await p.evaluate(() => waReady());
+  assert.equal(await p.locator("#wa-send").count(), ready ? 1 : 0, "the button appears only with a number set");
+  if (ready) {
+    const href = await p.getAttribute("#wa-send", "href");
+    assert.match(href, /^https:\/\/wa\.me\/\d+\?text=/, "a wa.me link with the operator's number");
+    assert.equal(await p.getAttribute("#wa-send", "rel"), "noopener");
+    assert.ok(decodeURIComponent(href.split("?text=")[1]).includes(ref), "the link carries this booking");
+  }
+  const waText = await p.evaluate(() => waMessage(ACTIVITIES.find(a => a.id === "aswan-nubian-village"), booked));
+  for (const bit of [ref, "Nubian village visit", "Motorboat", "Camel ride: 1 rider", "People: 2",
+                     "Sara Ahmed", "+20 100 123 4567", "sara@example.com", "Hotel Nile, one vegetarian"]) {
     assert.ok(waText.includes(bit), `the WhatsApp message says "${bit}" (got: ${waText})`);
   }
-  if (SHOTS) await p.screenshot({ path: SHOTS + "/booked.png", fullPage: true });
+
+  log("the operator's list is admin-only, and shows the booking just made");
+  // Layla is still signed in on this device. A plain account must not see the list at all - not a
+  // 403, which would tell a stranger the list exists - so that is checked before she is made an
+  // admin by hand, the way the real operator is (api/migrations/0002_admin_and_bookings.sql).
+  const asGuest = await p.evaluate(() => fetch(API + "/bookings", { headers: { Authorization: "Bearer " + localStorage.getItem("kjoser-token") } }).then(r => r.status));
+  assert.equal(asGuest, 404, "a signed-in visitor gets the same answer as a stranger");
+  await p.click("#acct-btn");
+  assert.equal(await p.locator("#do-ops").count(), 0, "a plain account is not offered the list");
+  await p.keyboard.press("Escape");
+
+  execFileSync("npx", ["wrangler", "d1", "execute", "kjoser", "--local", "--command", "UPDATE users SET admin = 1 WHERE name = 'Layla'"],
+    { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore" });
+  await p.reload(); await p.waitForSelector("#acct-btn");
+  await p.click("#acct-btn"); await p.click("#do-ops");
+  await p.waitForSelector("#ops .bk");
+  const card = await p.locator("#ops .bk", { hasText: ref }).first().innerText();
+  for (const bit of [ref, "Nubian village visit", "Sara Ahmed", "+20 100 123 4567", "sara@example.com", "2 people", "1 rider", "Hotel Nile, one vegetarian"]) {
+    assert.ok(card.includes(bit), `the operator's card says "${bit}" (got: ${card})`);
+  }
+  if (SHOTS) await p.screenshot({ path: SHOTS + "/bookings.png", fullPage: true });
+  assert.equal(await p.evaluate(() => fetch(API + "/bookings").then(r => r.status)), 401, "signed out, no list");
+  await p.keyboard.press("Escape");
 
   log("the API refuses a booking for an unknown activity");
   const refused = await p.evaluate(async () => {

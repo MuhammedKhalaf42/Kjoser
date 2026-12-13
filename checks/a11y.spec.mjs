@@ -1,6 +1,6 @@
 // Accessibility: axe-core WCAG 2.2 AA scan of each view in light and dark, plus keyboard use.
 import AxeBuilder from "@axe-core/playwright";
-import { test, todo, expect, noProblems, fillDetails, loadData } from "./helpers.mjs";
+import { test, todo, expect, noProblems, fillDetails, loadData, stubBookings } from "./helpers.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const ID = (ACTIVITIES.filter(isOpen)[0] || {}).id;   // whatever is on sale
@@ -11,7 +11,7 @@ const views = {
   "list": async page => fresh(page, "/"),
   "booking": async page => fresh(page, `/#book-${ID}`),
   "booking with errors": async page => { await fresh(page, `/#book-${ID}`); await page.click("button[type=submit]"); },
-  "confirmation": async page => { await fresh(page, `/#book-${ID}`); await fillDetails(page); await page.click("button[type=submit]"); await expect(page.locator(".confirm")).toBeVisible(); },
+  "confirmation": async page => { await fresh(page, `/#book-${ID}`); await stubBookings(page); await fillDetails(page); await page.click("button[type=submit]"); await expect(page.locator(".confirm")).toBeVisible(); },
 };
 
 // One check for every page in both colour schemes; each problem is listed once with the pages it's on.
@@ -42,6 +42,7 @@ todo("An activity can be opened and booked with the keyboard only", { p: "P1", f
   expect(await page.evaluate(() => document.activeElement?.matches(".card")), "a card can be reached with Tab").toBe(true);
   await page.keyboard.press("Enter");
   await expect(page.locator("#book-form")).toBeVisible();
+  await stubBookings(page);
   await fillDetails(page);
   await page.focus("#phone");
   for (let i = 0; i < 10 && !(await page.evaluate(() => document.activeElement?.type === "submit")); i++) await page.keyboard.press("Tab");

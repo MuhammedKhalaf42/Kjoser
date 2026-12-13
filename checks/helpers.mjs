@@ -44,6 +44,20 @@ export async function openActivity(page, id) {
   await expect(page.locator("#book-form")).toBeVisible();
 }
 
+// The site stores a booking through the API before it confirms it, and these checks run against
+// the files alone with no Worker behind them. This answers that one call, so the checks see the
+// confirmation a guest would. Call it before pressing Confirm.
+export async function stubBookings(page) {
+  const sent = [];
+  await page.route("**/bookings", async route => {
+    const body = route.request().postDataJSON();
+    sent.push(body);
+    await route.fulfill({ status: 200, contentType: "application/json",
+      headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ref: body.ref }) });
+  });
+  return sent;
+}
+
 export async function fillDetails(page, { name = "Sara Ahmed", email = "sara@example.com", phone = "+20 100 123 4567" } = {}) {
   await page.fill("#name", name);
   await page.fill("#email", email);

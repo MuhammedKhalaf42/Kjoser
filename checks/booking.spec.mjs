@@ -1,6 +1,6 @@
 // The booking form: price, validation, dates, confirmation and navigation.
 // The checks run against whatever is on sale (isOpen), so turning listings on or off doesn't break them.
-import { test, todo, expect, amount, openActivity, fillDetails, loadData } from "./helpers.mjs";
+import { test, todo, expect, amount, openActivity, fillDetails, loadData, stubBookings } from "./helpers.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const live = ACTIVITIES.filter(isOpen);
@@ -72,6 +72,7 @@ todo("Bad email and short phone are rejected, then accepted once fixed", { p: "P
   await expect(page.locator("#e-email")).toContainText("email");
   await expect(page.locator("#e-phone")).toContainText("phone");
   await expect(page.locator("#email")).toBeFocused();
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await expect(page.locator(".confirm")).toBeVisible();
@@ -114,6 +115,7 @@ todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmati
   await page.check(`text=${slot}`);
   await page.click("#plus");
   if (extra) await page.check("#ad-" + extra.id);
+  await stubBookings(page);
   await fillDetails(page, { name: "  Sara Ahmed " });
   await page.click("button[type=submit]");
   const c = page.locator(".confirm");
@@ -128,6 +130,7 @@ todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmati
 todo("'Find another activity' returns to the list", { p: "P1", fix: "Make the confirmation's 'Find another activity' button go back to the list" }, async ({ page }) => {
   test.skip(!ID, "nothing is on sale");
   await openActivity(page, ID);
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.click("text=Find another activity");
@@ -153,6 +156,7 @@ todo("A confirmed booking is sent somewhere", { p: "Launch", fix: "Send bookings
   const sent = [];
   page.on("request", r => { if (r.method() !== "GET") sent.push(r.url()); });
   await openActivity(page, ID);
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.waitForTimeout(500);

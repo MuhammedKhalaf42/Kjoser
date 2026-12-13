@@ -4,6 +4,7 @@ CREATE TABLE IF NOT EXISTS users (
   webauthn_id TEXT NOT NULL UNIQUE,       -- random 16 bytes (base64url), the passkey's user handle
   name        TEXT NOT NULL,              -- what other visitors see next to a review
   glyph       TEXT NOT NULL,              -- hieroglyph avatar, picked at sign-up
+  admin       INTEGER NOT NULL DEFAULT 0, -- 1 lets this account read the bookings; set by hand, see migrations/0002
   created_at  INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS credentials (

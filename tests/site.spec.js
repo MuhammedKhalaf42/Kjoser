@@ -34,9 +34,35 @@ test.describe("booking", () => {
     await page.getByLabel("Full name").fill("Sara Ali");
     await page.getByLabel("Email").fill("sara@example.com");
     await page.getByLabel("WhatsApp / phone").fill("+20 100 123 4567");
+    // The booking is stored before it is confirmed, so the API is answered here. These tests run
+    // against the files alone, with no Worker.
+    let sent = null;
+    await page.route("**/bookings", async route => {
+      sent = route.request().postDataJSON();
+      await route.fulfill({ status: 200, contentType: "application/json",
+        headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ref: sent.ref }) });
+    });
     await page.getByRole("button", { name: "Confirm booking" }).click();
     await expect(page.locator(".confirm")).toBeVisible();
     await expect(page.locator("#mbar")).toBeHidden();
+    expect(sent).toMatchObject({ name: "Sara Ali", phone: "+20 100 123 4567", people: 2 });
+    expect(await page.locator(".confirm .ref").innerText()).toBe(sent.ref);
+  });
+
+  // Nobody is told they are booked when nothing was recorded. With no WhatsApp number set there is
+  // no second way to reach the operator, so the form has to stay up and say so.
+  test("says so instead of confirming when the booking cannot be stored", async ({ page }) => {
+    await page.goto("/");
+    await page.route("**/bookings", route => route.abort("failed"));
+    await page.locator("[data-open]").first().click();
+    await page.getByLabel("Full name").fill("Sara Ali");
+    await page.getByLabel("Email").fill("sara@example.com");
+    await page.getByLabel("WhatsApp / phone").fill("+20 100 123 4567");
+    await page.getByRole("button", { name: "Confirm booking" }).click();
+    await expect(page.locator("#e-send")).toBeVisible();
+    await expect(page.locator("#e-send")).toContainText("hasn't been made");
+    await expect(page.locator(".confirm")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Confirm booking" })).toBeEnabled();
   });
 
   // Regression: the earliest date was computed in UTC, so in Egypt just after midnight "tomorrow" came out as today

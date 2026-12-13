@@ -25,7 +25,29 @@ with a query. To check totals here instead, the catalogue has to become one shar
 (for example a JSON file that `index.html` fetches and the Worker imports at build time); do not keep a
 second hand-written copy of the prices in this Worker.
 
-Bookings read as a list for the operator:
+## The operator's list
+
+`GET /bookings` returns the bookings, newest first, 50 at a time, for an **admin account only**. It answers
+`{ bookings, more, before }`; pass the `before` you were given back as `?before=` for the next page, and
+`?upcoming=1` to leave out everything whose date has passed. The answer is `Cache-Control: no-store`: it
+carries guests' names, phone numbers and notes, so no cache anywhere should keep a copy.
+
+An account that is signed in but not an admin gets **404**, the same answer a stranger gets. That is
+deliberate: whether this site has an operator's list at all is not something to confirm by poking at it.
+
+`admin` is a column on `users`, `0` for everyone. Grant it by hand — there is no route that does, so no
+request can make an account an admin:
+
+```sh
+npx wrangler d1 execute kjoser --remote --command "SELECT id, name FROM users;"
+npx wrangler d1 execute kjoser --remote --command "UPDATE users SET admin = 1 WHERE id = '<your id>';"
+```
+
+Signed in on that account, the site's account box grows a **Bookings** button. `/me` reports `admin` so the
+site knows whether to show it; the flag decides nothing on its own, because every read checks the account
+against the database again.
+
+The same list, straight from the database:
 
 ```sh
 npx wrangler d1 execute kjoser --local --command \
