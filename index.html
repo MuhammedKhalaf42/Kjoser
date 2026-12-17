@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://muhammedkhalaf42.github.io/Kjoser/">
 <meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/kjoser-mascot.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- One request for the faces the first screen needs. The frieze glyphs and the Chinese faces are large and are fetched later, from the script at the end of the body. -->
@@ -107,7 +107,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top { border-bottom: 1px solid var(--line); background: var(--surface); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
+.brand-mascot { display: block; flex: none; width: 50px; height: 45px; margin-block: -6px; overflow: visible; touch-action: none; cursor: grab; }
+.brand-mascot.away { visibility: hidden; }
+.mascot-fly { position: fixed; left: 0; top: 0; z-index: 90; width: 99px; height: 88.5px; cursor: grab; touch-action: none; user-select: none; transform-origin: 50% 55%; }
+.mascot-fly.held { cursor: grabbing; }
+.mascot-fly svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.m-line { position: absolute; display: none; border-radius: 2px; background: var(--muted); opacity: 0.6; }
+.mascot-fly[data-lines="l"] .m-line, .mascot-fly[data-lines="r"] .m-line { display: block; height: 4px; width: 40px; }
+.mascot-fly[data-lines="r"] .m-line { right: calc(100% + 6px); }
+.mascot-fly[data-lines="l"] .m-line { left: calc(100% + 6px); }
+.mascot-fly .m-line:nth-of-type(1) { top: 30%; }
+.mascot-fly .m-line:nth-of-type(2) { top: 50%; width: 56px; }
+.mascot-fly .m-line:nth-of-type(3) { top: 70%; }
+.mascot-fly[data-lines="fall"] .m-line { display: block; top: auto; bottom: calc(100% + 4px); width: 4px; height: 40px; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(1) { left: 25%; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(2) { left: 48%; height: 56px; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(3) { left: 71%; }
+.mascot-puff { position: fixed; left: 0; top: 0; z-index: 89; border-radius: 50%; background: #e2c98f; pointer-events: none; }
+.mascot-star { position: fixed; left: 0; top: 0; z-index: 91; width: 16px; height: 16px; background: #ffc300; pointer-events: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .brand-name { font-family: var(--font-brand); font-weight: 400; font-size: 28px; line-height: 1; }
 .top-note { color: var(--muted); font-size: 13px; }
 
@@ -261,7 +278,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 footer .wrap { padding-block: 20px; }
 
 /* Brand v2 (from the design system): clickable things get a 3:1 border; the hero tagline */
-.brand-mark { color: var(--accent-ink); }
 .chip, .search, .toolbar select, .field input, .field textarea, .slot span, .stepper, .stepper button, .addon { border-color: var(--control-border); }
 .intro .tagline { font-family: var(--font-brand); font-size: 22px; line-height: 1.2; color: var(--accent-text); }
 
@@ -354,8 +370,7 @@ b, strong { font-weight: 600; }
 .loader-ring::before, .loader-ring::after { content: ""; position: absolute; inset: 0; border-radius: 6px; border: 4px solid transparent; }
 .loader-ring::before { border-color: var(--sun); border-top-color: var(--accent); border-right-color: var(--accent); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite; }
 .loader-ring::after { inset: 10px; border-width: 3px; border-color: var(--accent); border-bottom-color: var(--sun); border-left-color: var(--sun); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite reverse; }
-.loader-ring .brand-mark { width: 22px; height: 22px; border-radius: 4px; }
-.loader-ring .brand-mark svg { width: 14px; height: 14px; }
+.loader-mascot { position: relative; display: block; width: 30px; height: 27px; }
 .loader-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 @keyframes loader-spin { to { transform: rotate(1turn); } }
 
@@ -413,7 +428,7 @@ b, strong { font-weight: 600; }
 
 <div class="loader" id="loader" role="status" aria-live="polite">
   <div class="loader-box">
-    <span class="loader-ring"><span class="brand-mark"><svg width="20" height="20"><use href="#i-desert"/></svg></span></span>
+    <span class="loader-ring"><img class="loader-mascot" src="assets/kjoser-mascot.svg" width="30" height="27" alt=""></span>
     <span class="loader-label" data-i18n="loading">Loading</span>
   </div>
 </div>
@@ -422,7 +437,7 @@ b, strong { font-weight: 600; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#" id="home-link" data-home>
-      <span class="brand-mark"><svg width="18" height="18"><use href="#i-desert"/></svg></span>
+      <svg class="brand-mascot" id="mascot" viewBox="-6 4 132 118" width="50" height="45" aria-hidden="true" focusable="false"><path class="m-arm-l" d="M22 80 L10 92" stroke="#0095a2" stroke-width="8.5" stroke-linecap="round"/><path class="m-arm-r" d="M98 80 L110 92" stroke="#0095a2" stroke-width="8.5" stroke-linecap="round"/><path class="m-arm-l" d="M22 80 L10 92" stroke="#00cee1" stroke-width="5" stroke-linecap="round"/><path class="m-arm-r" d="M98 80 L110 92" stroke="#00cee1" stroke-width="5" stroke-linecap="round"/><polygon points="11,90 109,90 112,108 8,108" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="88,90 109,90 112,108 90,108" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="21,72 99,72 102,90 18,90" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="82,72 99,72 102,90 84,90" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="31,54 89,54 92,72 28,72" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="76,54 89,54 92,72 78,72" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="41,36 79,36 82,54 38,54" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="70,36 79,36 82,54 72,54" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="51,18 69,18 72,36 48,36" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="64,18 69,18 72,36 66,36" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><path d="M19 90 L101 90" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M29 72 L91 72" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M39 54 L81 54" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M49 36 L71 36" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><rect class="m-eye" x="50.2" y="58" width="3.6" height="10" rx="1.8" fill="#121516"/><rect class="m-eye" x="64.2" y="58" width="3.6" height="10" rx="1.8" fill="#121516"/><ellipse class="m-mouth" cx="59" cy="80" rx="2.4" ry="3" fill="#121516" style="display:none"/><g class="m-hand-l" transform="translate(10 92)"><ellipse cx="6" cy="-3" rx="3.4" ry="4.8" transform="rotate(-35 6 -3)" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/><ellipse cx="0" cy="2" rx="7.5" ry="9" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/></g><g class="m-hand-r" transform="translate(110 92) scale(-1 1)"><ellipse cx="6" cy="-3" rx="3.4" ry="4.8" transform="rotate(-35 6 -3)" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/><ellipse cx="0" cy="2" rx="7.5" ry="9" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/></g></svg>
       <span class="brand-name">Kjoser</span>
     </a>
     <div class="top-end">
@@ -1721,6 +1736,215 @@ document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken, 0);
 // The frieze font is a local 13 KB subset, so there is nothing to defer: just reveal it once it is ready
 loadGlyphFont();
+
+// Pyramid mascot: its eyes follow the pointer, and it can be dragged out of the header and thrown.
+// Thrown left or right it flies like a hero, bounces off the screen edge, backflips and cheers; dropped it flails and lands in a puff of sand. Then it hops back home.
+(() => {
+  const home = $("#mascot");
+  if (!home) return;
+  const link = home.closest("a");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const AL = { x: 22, y: 80 }, AR = { x: 98, y: 80 };
+  const REST = { l: { x: 10, y: 92, r: 0 }, r: { x: 110, y: 92, r: 0 } };
+  const FW = 99, FH = 88.5, G = 2200;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const reach = (a, h) => { const dx = h.x - a.x, dy = h.y - a.y, d = Math.hypot(dx, dy); return d > 20 ? { x: a.x + dx / d * 20, y: a.y + dy / d * 20 } : h; };
+  function setHand(svg, side, a, h) {
+    const p = reach(a, h);
+    svg.querySelectorAll(".m-arm-" + side).forEach(el => el.setAttribute("d", `M${a.x} ${a.y} L${p.x.toFixed(1)} ${p.y.toFixed(1)}`));
+    svg.querySelector(".m-hand-" + side).setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${side === "r" ? " scale(-1 1)" : ""} rotate(${h.r.toFixed(1)})`);
+  }
+  function pose(svg, o) {
+    const w = o.eyeW || 3.6, h = o.eyeH || 10, ox = o.ox || 0, oy = o.oy || 0;
+    svg.querySelectorAll(".m-eye").forEach((r, i) => {
+      r.setAttribute("x", ((i ? 66 : 52) + ox - w / 2).toFixed(2)); r.setAttribute("y", (63 + oy - h / 2).toFixed(2));
+      r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", Math.min(w, h) / 2);
+    });
+    const m = svg.querySelector(".m-mouth");
+    m.style.display = o.mouth ? "" : "none";
+    if (o.mouth) { m.setAttribute("cx", 59 + ox * 0.6); m.setAttribute("cy", 80 + oy * 0.6); m.setAttribute("rx", o.big ? 3.6 : 2.4); m.setAttribute("ry", o.big ? 4.8 : 3); }
+    setHand(svg, "l", AL, o.hl || REST.l);
+    setHand(svg, "r", AR, o.hr || REST.r);
+  }
+  // Eyes follow the pointer, and it blinks now and then
+  let pointer = null, blink = false, eyesQueued = false;
+  const look = (el, s) => {
+    if (!pointer) return { ox: 0, oy: 0 };
+    const r = el.getBoundingClientRect(), cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+    const dx = pointer.x - cx, dy = pointer.y - cy, d = Math.hypot(dx, dy) || 1;
+    return { ox: dx / d * 2.6 * s, oy: dy / d * 2.2 * s };
+  };
+  const drawHome = () => { eyesQueued = false; const l = look(home, 1); pose(home, { ...l, eyeW: blink ? 8 : 3.6, eyeH: blink ? 2.6 : 10 }); };
+  addEventListener("pointermove", e => { pointer = { x: e.clientX, y: e.clientY }; if (!eyesQueued && !fly) { eyesQueued = true; requestAnimationFrame(drawHome); } }, { passive: true });
+  (function blinkLoop() { setTimeout(() => { blink = true; if (!fly) drawHome(); setTimeout(() => { blink = false; if (!fly) drawHome(); blinkLoop(); }, 130); }, 2200 + Math.random() * 2600); })();
+
+  // Dragging it out of the header
+  let fly = null, svgF = null, raf = 0, last = 0, drag = null, suppressClick = false;
+  const p = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0, spin: 0, squash: 0, mode: null, modeT: 0, flipDir: 1, held: false, restT: 0, hl: { ...REST.l }, hr: { ...REST.r }, waveUntil: 0, dizzyUntil: 0, back: null };
+  link.setAttribute("draggable", "false");
+  link.addEventListener("dragstart", e => e.preventDefault());
+  link.addEventListener("click", e => { if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  home.addEventListener("pointerdown", e => {
+    if (e.button || fly) return;
+    if (e.pointerType === "mouse") e.preventDefault();
+    drag = { sx: e.clientX, sy: e.clientY, id: e.pointerId, out: false };
+  });
+  const setMode = m => { p.mode = m; p.modeT = performance.now(); };
+  function launch(e) {
+    const r = home.getBoundingClientRect();
+    fly = document.createElement("div");
+    fly.className = "mascot-fly held";
+    fly.setAttribute("aria-hidden", "true");
+    svgF = home.cloneNode(true);
+    svgF.removeAttribute("id"); svgF.removeAttribute("class");
+    fly.append(svgF);
+    for (let i = 0; i < 3; i++) { const s = document.createElement("i"); s.className = "m-line"; fly.append(s); }
+    document.body.append(fly);
+    home.classList.add("away");
+    p.x = r.left + r.width / 2 - FW / 2; p.y = r.top + r.height / 2 - FH / 2;
+    p.vx = p.vy = p.spin = p.tilt = p.squash = 0; p.mode = null; p.held = true; p.back = null;
+    drag.gx = e.clientX - p.x; drag.gy = e.clientY - p.y; drag.hist = [];
+    fly.addEventListener("pointerdown", grabAgain);
+    last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+  }
+  function grabAgain(e) {
+    if (e.button || p.mode === "home") return;
+    e.preventDefault();
+    drag = { sx: e.clientX, sy: e.clientY, id: e.pointerId, out: true, gx: e.clientX - p.x, gy: e.clientY - p.y, hist: [], moved: false };
+    p.held = true; p.mode = null; p.vx = p.vy = 0; p.spin = 0;
+    fly.classList.add("held");
+  }
+  addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.out) {
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+      drag.out = true; suppressClick = true; launch(e);
+    }
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
+    const nx = clamp(e.clientX - drag.gx, 0, innerWidth - FW), ny = clamp(e.clientY - drag.gy, -40, innerHeight - FH);
+    const now = performance.now();
+    p.dragVx = (p.dragVx || 0) * 0.6 + (nx - p.x) * 6;
+    p.x = nx; p.y = ny;
+    drag.hist.push({ x: nx, y: ny, t: now });
+    drag.hist = drag.hist.filter(h => now - h.t < 100);
+  });
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.out || !fly) return;
+    setTimeout(() => { suppressClick = false; }, 0);   // the click that ends a drag is swallowed; later clicks go home again
+    p.held = false; fly.classList.remove("held"); p.restT = performance.now();
+    if (reduce.matches) { goHome(true); return; }
+    if (d.moved === false) { p.waveUntil = performance.now() + 1500; if (p.y >= innerHeight - FH - 1) p.vy = -620; return; }
+    const h = d.hist, a = h[0], b = h[h.length - 1], dt = a && b ? (b.t - a.t) / 1000 : 0;
+    let vx = 0, vy = 0;
+    if (dt > 0.01) { vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt; }
+    if (Math.abs(vx) > 220 && Math.abs(vx) > Math.abs(vy) * 0.5) {
+      const dir = Math.sign(vx);
+      p.vx = dir * clamp(Math.abs(vx) * 1.2, 950, 1500); p.vy = clamp(vy, -420, -140);
+      setMode(dir < 0 ? "throwL" : "throwR");
+    } else { p.vx = clamp(vx, -1600, 1600); p.vy = clamp(vy, -1600, 1600); }
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+
+  function puff(x, y, dirx, n, pw) {
+    for (let i = 0; i < n; i++) {
+      const dx = dirx || (i % 2 ? 1 : -1), s = 8 + Math.random() * 12 * pw, el = document.createElement("i");
+      el.className = "mascot-puff"; el.style.width = el.style.height = s + "px";
+      const x0 = x + (dirx ? 0 : dx * (25 + Math.random() * 20)) - s / 2, y0 = y + (dirx ? (Math.random() - 0.5) * 60 : 0) - s / 2;
+      const x1 = x0 + dx * (40 + Math.random() * 90) * pw, y1 = y0 + (dirx ? (Math.random() - 0.5) * 50 : -(20 + Math.random() * 60)) * pw;
+      document.body.append(el);
+      el.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.6)`, opacity: 0.8 }, { transform: `translate(${x1}px, ${y1}px) scale(1.5)`, opacity: 0 }], { duration: 450 + Math.random() * 300, easing: "ease-out" }).onfinish = () => el.remove();
+    }
+  }
+  let stars = [];
+  function land(vy, t) {
+    if (vy < 380) return;
+    puff(p.x + FW / 2, innerHeight - 6, 0, 10, Math.min(1, vy / 1400));
+    if (vy > 1100) p.dizzyUntil = t + 1600;
+  }
+  function goHome(now) {
+    const r = home.getBoundingClientRect();
+    p.back = { x0: p.x, y0: p.y, s0: 1, x1: r.left + r.width / 2 - FW / 2, y1: r.top + r.height / 2 - FH / 2, s1: r.width / FW, t0: performance.now(), d: now ? 0 : 750 };
+    p.spin = 0; setMode("home");
+  }
+  function finishHome() {
+    cancelAnimationFrame(raf); raf = 0;
+    fly.remove(); fly = null; svgF = null;
+    stars.forEach(s => s.remove()); stars = [];
+    home.classList.remove("away");
+    drawHome();
+  }
+  function step(t) {
+    const dt = Math.min(0.033, Math.max(0, (t - last) / 1000)); last = t;
+    const F = innerHeight - FH, W = innerWidth - FW, age = t - p.modeT, m = p.mode;
+    let tiltT = 0, scale = 1;
+    if (p.held) {
+      p.dragVx = (p.dragVx || 0) * Math.pow(0.02, dt);
+      tiltT = clamp(-p.dragVx / 30, -25, 25);
+    } else if (m === "home") {
+      const b = p.back, k = b.d ? Math.min(1, (t - b.t0) / b.d) : 1, e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      p.x = b.x0 + (b.x1 - b.x0) * e; p.y = b.y0 + (b.y1 - b.y0) * e - Math.sin(Math.PI * k) * 160; scale = 1 + (b.s1 - 1) * e;
+      if (k >= 1) { finishHome(); return; }
+    } else if (m === "throwL" || m === "throwR") {
+      p.vy += 450 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      tiltT = m === "throwL" ? -16 : 16;
+      if (m === "throwL" && p.x <= 0) { p.x = 0; p.vx = 420; p.vy = -820; p.flipDir = 1; p.squash = 0.6; puff(4, p.y + FH / 2, 1, 8, 0.8); setMode("flip"); }
+      else if (m === "throwR" && p.x >= W) { p.x = W; p.vx = -420; p.vy = -820; p.flipDir = -1; p.squash = 0.6; puff(innerWidth - 4, p.y + FH / 2, -1, 8, 0.8); setMode("flip"); }
+      else if (p.y >= F) { p.y = F; land(p.vy, t); p.squash = Math.min(1, p.vy / 1500); p.vy = 0; p.vx *= 0.3; p.mode = null; p.restT = t; }
+    } else if (m === "flip") {
+      p.vy += G * dt; p.x = clamp(p.x + p.vx * dt, 0, W); p.y += p.vy * dt;
+      p.spin += p.flipDir * 540 * dt;
+      if (p.y >= F) { p.y = F; land(p.vy, t); p.squash = 0.5; p.vy = p.vx = p.spin = 0; setMode("tada"); }
+    } else if (m === "tada") {
+      if (age > 1300) { p.mode = null; p.restT = t; }
+    } else {
+      p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < 0) { p.x = 0; p.vx = -p.vx * 0.5; }
+      if (p.x > W) { p.x = W; p.vx = -p.vx * 0.5; }
+      if (p.y >= F) {
+        p.y = F;
+        if (p.vy > 260) { land(p.vy, t); p.squash = Math.min(1, p.vy / 1500); p.vy = -p.vy * 0.42; p.restT = t; }
+        else p.vy = 0;
+        p.vx *= Math.pow(0.03, dt); if (Math.abs(p.vx) < 6) p.vx = 0;
+      }
+      const air = p.y < F - 1;
+      tiltT = air ? clamp(p.vx / 45, -20, 20) + (p.vy > 120 ? Math.sin(t / 55) * 9 : 0) : 0;
+      if (!air && !p.vx && t - p.restT > 2600 && t > p.dizzyUntil && t > p.waveUntil) goHome(false);
+    }
+    p.tilt += (tiltT - p.tilt) * Math.min(1, dt * 12);
+    p.squash *= Math.pow(0.0004, dt);
+    // Face and hands
+    const mm = p.mode, falling = !p.held && !mm && p.y < F - 1 && p.vy > 120, f = t / 45;
+    let hl = REST.l, hr = REST.r;
+    if (p.held) { hl = { x: 6, y: 66, r: 160 }; hr = { x: 114, y: 66, r: 160 }; }
+    if (falling) { hl = { x: 6 + Math.sin(f) * 4, y: 64 + Math.cos(f) * 7, r: 160 + Math.sin(f) * 40 }; hr = { x: 114 - Math.sin(f + 1.6) * 4, y: 64 + Math.cos(f + 1.6) * 7, r: 160 + Math.sin(f + 1.6) * 40 }; }
+    if (mm === "throwR") { hl = { x: 4, y: 90, r: 60 }; hr = { x: 120, y: 68, r: 200 }; }
+    if (mm === "throwL") { hl = { x: 0, y: 68, r: 200 }; hr = { x: 116, y: 90, r: 60 }; }
+    if (mm === "flip") { hl = { x: 4, y: 90, r: 20 }; hr = { x: 116, y: 90, r: 20 }; }
+    if (mm === "tada") { const w = Math.sin(t / 80) * 20; hl = { x: 6, y: 64, r: 165 + w }; hr = { x: 114, y: 64, r: 165 - w }; }
+    if (mm === "home") { hl = { x: 6, y: 66, r: 160 }; hr = { x: 114, y: 66, r: 160 }; }
+    if (t < p.waveUntil && !mm) hr = { x: 116, y: 62, r: 170 + Math.sin(t / 70) * 35 };
+    const k = Math.min(1, dt * 16);
+    for (const [cur, tg] of [[p.hl, hl], [p.hr, hr]]) { cur.x += (tg.x - cur.x) * k; cur.y += (tg.y - cur.y) * k; cur.r += (tg.r - cur.r) * k; }
+    const hero = mm === "throwL" || mm === "throwR";
+    const l = hero ? { ox: mm === "throwL" ? -2.5 : 2.5, oy: 0 } : look(fly, 1);
+    const closed = mm === "tada" || (blink && !falling && !mm);
+    pose(svgF, { ...l, eyeW: closed ? 8 : 3.6, eyeH: closed ? 2.6 : (falling || mm === "flip" ? 12.5 : hero ? 7 : 10), mouth: p.held || falling || mm === "flip", big: falling, hl: p.hl, hr: p.hr });
+    fly.dataset.lines = hero ? (mm === "throwL" ? "l" : "r") : falling && p.vy > 450 ? "fall" : "";
+    const s = p.squash;
+    fly.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(p.tilt + p.spin).toFixed(2)}deg) scale(${(scale * (1 + 0.28 * s)).toFixed(3)}, ${(scale * (1 - 0.3 * s)).toFixed(3)})`;
+    // Dizzy stars after a big drop
+    const dizzy = t < p.dizzyUntil && !p.held && mm !== "home";
+    if (dizzy && !stars.length) for (let i = 0; i < 3; i++) { const st = document.createElement("i"); st.className = "mascot-star"; document.body.append(st); stars.push(st); }
+    if (!dizzy && stars.length) { stars.forEach(st => st.remove()); stars = []; }
+    stars.forEach((st, i) => { const a = t / 220 + i * 2.094; st.style.transform = `translate(${(p.x + FW / 2 - 8 + Math.cos(a) * 26).toFixed(1)}px, ${(p.y - 2 + Math.sin(a) * 6).toFixed(1)}px)`; });
+    raf = requestAnimationFrame(step);
+  }
+  drawHome();
+})();
 </script>
 
 </body></html>
