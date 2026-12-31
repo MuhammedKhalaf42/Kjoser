@@ -28,6 +28,10 @@ todo("Prices are positive numbers", { p: "P0", fix: "Set a positive price on eve
   ].filter(Boolean)), "Bad prices");
 });
 
+todo("Every price is in US dollars", { p: "P0", fix: 'Set cur: "USD" on the activity, and give its prices in dollars' }, () => {
+  noProblems(ACTIVITIES.filter(a => a.cur !== "USD").map(a => `${a.id}: ${a.cur}`), "Not in dollars");
+});
+
 todo("Per-booking fees are sound", { p: "P0", fix: "Give every groupFees entry a unique id and either a positive flat price or tiers with unique ids, positive prices and an ascending upTo reaching the activity's group size" }, () => {
   noProblems(each(a => {
     const fs2 = a.groupFees || [];

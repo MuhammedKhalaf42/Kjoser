@@ -24,7 +24,7 @@ All content lives in the script at the bottom of `index.html`:
   `PHOTOS` the new `w` and `h`, which the `<img>` uses as its intrinsic size.
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `open: false` on an activity: it keeps its card, marked "Soon", but can't be booked. Delete the flag to put it on sale. A whole city of them shows as a "Soon" city.
-- `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`.
+- `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`. Prices are fixed US dollar figures (`cur: "USD"`) in every language; nothing converts them live.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
 ## Design system
