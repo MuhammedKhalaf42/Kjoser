@@ -1,6 +1,6 @@
 // The booking form: price, validation, dates, confirmation and navigation.
 // The checks run against whatever is on sale (isOpen), so turning listings on or off doesn't break them.
-import { test, todo, expect, amount, openActivity, fillDetails, loadData } from "./helpers.mjs";
+import { test, todo, expect, amount, noProblems, openActivity, fillDetails, loadData } from "./helpers.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const live = ACTIVITIES.filter(isOpen);
@@ -157,4 +157,28 @@ todo("A confirmed booking is sent somewhere", { p: "Launch", fix: "Send bookings
   await page.click("button[type=submit]");
   await page.waitForTimeout(500);
   expect(sent, "Requests sent on confirm (none: the booking only exists on screen)").not.toEqual([]);
+});
+
+todo("The sunset sail is on the water at sunset, whatever the date", { p: "P0", fix: "Check sunsetAt() and slotsFor(): the boat must leave 25-40 minutes before sunset in Aswan, on Egyptian time" }, async ({ page }) => {
+  const a = live.find(x => x.beforeSunset);
+  test.skip(!a, "nothing on sale follows the sunset");
+  // Sunset in Aswan from sunrise-sunset.org, as Egyptian clock time. The clocks change on 30 April 2027.
+  const known = { "2027-01-15": "17:22", "2027-03-20": "17:59", "2027-04-29": "18:16", "2027-04-30": "19:16",
+    "2027-06-21": "19:39", "2027-08-15": "19:22", "2027-10-15": "18:22", "2027-11-25": "17:00", "2027-12-21": "17:05" };
+  const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  await openActivity(page, a.id);
+  const got = await page.evaluate(([id, days]) => days.map(d => slotsFor(ACTIVITIES.find(x => x.id === id), d)[0]), [a.id, Object.keys(known)]);
+  const early = Object.values(known).map((s, i) => mins(s) - mins(got[i]));
+  noProblems(early.flatMap((m, i) => m < 25 || m > 40 ? [`${Object.keys(known)[i]}: leaves ${got[i]}, sunset ${Object.values(known)[i]}`] : []), "Wrong start times");
+
+  // The form follows the date, and the confirmation shows the same time
+  const [min, max] = await page.locator("#date").evaluate(e => [e.min, e.max]);
+  for (const d of [min, max]) {
+    await page.fill("#date", d);
+    await expect(page.locator("input[name=slot]:checked")).toHaveValue(await page.evaluate(([id, d]) => slotsFor(ACTIVITIES.find(x => x.id === id), d)[0], [a.id, d]));
+  }
+  const slot = await page.locator("input[name=slot]:checked").inputValue();
+  await fillDetails(page);
+  await page.click("button[type=submit]");
+  await expect(page.locator(".confirm")).toContainText(slot);
 });

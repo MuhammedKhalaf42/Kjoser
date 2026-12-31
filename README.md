@@ -25,6 +25,7 @@ All content lives in the script at the bottom of `index.html`:
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `open: false` on an activity: it keeps its card, marked "Soon", but can't be booked. Delete the flag to put it on sale. A whole city of them shows as a "Soon" city.
 - `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`. Prices are fixed US dollar figures (`cur: "USD"`) in every language; nothing converts them live.
+- `slots` are fixed start times. For a trip that has to catch the sunset, leave `slots` empty and set `beforeSunset` to the minutes before sunset it should leave; the start time then follows the date the guest picks.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
 ## Design system
