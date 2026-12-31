@@ -68,7 +68,7 @@ todo("Add-on ids are unique within each activity", { p: "P1", fix: "Rename dupli
 
 todo("Start times are HH:MM and in order", { p: "P1", fix: "Write slots as 24-hour HH:MM, earliest first" }, () => {
   noProblems(each(a => [
-    !a.slots.length && `${a.id}: no start times`,
+    !a.slots.length && !(a.beforeSunset > 0) && `${a.id}: no start times`,
     ...a.slots.filter(s => !/^([01]\d|2[0-3]):[0-5]\d$/.test(s)).map(s => `${a.id}: "${s}"`),
     a.slots.join() !== [...a.slots].sort().join() && `${a.id}: ${a.slots.join(", ")} is out of order`,
   ].filter(Boolean)), "Bad start times");

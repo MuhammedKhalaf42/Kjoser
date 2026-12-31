@@ -1,13 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Kjoser Activities</title>
-<meta name="description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides. Pick a date and confirm in two minutes.">
+<meta name="description" content="Book private trips in Aswan, Egypt: Philae Temple and the High Dam, a Nubian village by motorboat, and a felucca sail at sunset. Pick a date and book in two minutes.">
 <meta property="og:title" content="Kjoser Activities">
-<meta property="og:description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides.">
+<meta property="og:description" content="Book private trips in Aswan, Egypt: Philae Temple and the High Dam, a Nubian village by motorboat, and a felucca sail at sunset.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muhammedkhalaf42.github.io/Kjoser/">
-<meta property="og:image" content="https://muhammedkhalaf42.github.io/Kjoser/photos/aswan-elephantine-kayak.jpg">
+<meta property="og:image" content="https://muhammedkhalaf42.github.io/Kjoser/photos/aswan-sunset-felucca.jpg">
 <link rel="canonical" href="https://muhammedkhalaf42.github.io/Kjoser/">
-<meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
+<meta name="claude:search" content="Kjoser is a booking site for private trips in Aswan, Egypt (Philae Temple and the High Dam, a Nubian village, a sunset felucca sail), with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="icon" href="assets/kjoser-mascot.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -441,7 +441,7 @@ b, strong { font-weight: 600; }
       <span class="brand-name">Kjoser</span>
     </a>
     <div class="top-end">
-      <span class="top-note" data-i18n="topNote">Local guides · Free cancellation up to 24h before</span>
+      <span class="top-note" data-i18n="topNote">Private trips · Free cancellation up to 24h before</span>
       <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"></div>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
       <button type="button" class="acct-btn out" id="acct-btn" aria-haspopup="dialog">Log in</button>
@@ -454,7 +454,7 @@ b, strong { font-weight: 600; }
   <section class="wrap intro">
     <span class="tagline" data-i18n="tagline">Activities Within Your Hand</span>
     <h1 data-i18n="heroTitle">Find something to do on your trip.</h1>
-    <p data-i18n="heroText">Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.</p>
+    <p data-i18n="heroText">Philae Temple, a Nubian village and a private felucca at sunset, all in Aswan. Pick one and book in two minutes.</p>
   </section>
 
   <section class="wrap filters" aria-label="Filters" data-i18n-aria="filters">
@@ -532,15 +532,16 @@ const LEVELS = ["Easy", "Moderate", "Challenging"];
 // tours on 31 Dec 2026. The ones that are switched off still carry the old Egyptian pound prices
 // +15% (53.45 EGP to the dollar), so price those against the market before turning them on.
 const ACTIVITIES = [
-  // Live. Sunset tea on the Old Cataract terrace: a flat price per person.
-  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 42.5, cur: "USD", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
+  // Off sale while the hotel is renovated (planned to finish July 2027). Turn it back on once the hotel
+  // confirms that outside guests can book tea, and check its price and hours then.
+  { id: "aswan-cataract-tea", open: false, country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 42.5, cur: "USD", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
     blurb: "Tea on the terrace of the Old Cataract, the Victorian hotel that sits on the granite above the Nile. You look straight across at Elephantine Island and the desert behind the west bank, and the sun goes down in front of you. Agatha Christie stayed here; the view has not changed much.",
     includes: ["A table on the Nile terrace, reserved for you", "Afternoon tea, served into the sunset", "We arrange the booking with the hotel"],
     meet: "Sofitel Legend Old Cataract, Abtal El Tahrir Street, Aswan \u2014 we meet you at the entrance", coords: "24.0867\u00b0 N, 32.8856\u00b0 E" },
 
   // Live. Sunset felucca: one price per boat by group size, plus an optional helper charged once per booking.
-  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 25, pricing: "group", tiers: [{ upTo: 3, price: 25 }, { upTo: 6, price: 29 }, { upTo: 20, price: 35 }], cur: "USD", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
-    blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
+  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 25, pricing: "group", tiers: [{ upTo: 3, price: 25 }, { upTo: 6, price: 29 }, { upTo: 20, price: 35 }], cur: "USD", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: [], beforeSunset: 30, season: "All year", pop: 99,
+    blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche about half an hour before sunset, sails past Elephantine Island and the granite boulders, and turns for home once the sun is down.",
     includes: ["Private felucca with captain", "40-minute sail at sunset"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
     addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 8, per: "booking" }] },
   // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFees).
@@ -618,10 +619,10 @@ const LANGS = { en: { label: "EN", name: "English", locale: "en-GB" }, es: { lab
 const STR = {
   en: {
     language: "Language", toDark: "Switch to dark mode", toLight: "Switch to light mode", docTitle: "Kjoser Activities", loading: "Loading",
-    topNote: "Local guides · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
+    topNote: "Private trips · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
     heroTitle: "Find something to do on your trip.",
     activitiesH: "Activities",
-    heroText: "Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.",
+    heroText: "Philae Temple, a Nubian village and a private felucca at sunset, all in Aswan. Pick one and book in two minutes.",
     bookNow: "Book now", bookThis: "Book this activity", filters: "Filters",
     country: "Country", city: "City", activity: "Activity", search: "Search by activity or city",
     sortLabel: "Sort activities", sortPop: "Most booked", sortDur: "Shortest first", sortLvl: "Easiest first",
@@ -635,7 +636,7 @@ const STR = {
     years: n => `${n} years`, upTo: n => `Up to ${n}`, included: "What's included", meeting: "Meeting point",
     arrive: "Please arrive 15 minutes before your start time.", cancellation: "Cancellation",
     cancelText: "Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.",
-    perPerson: "per person", date: "Date", startTime: "Start time", participants: "Participants", people: "People",
+    perPerson: "per person", date: "Date", startTime: "Start time", sunsetNote: "Set by the sunset on your date.", participants: "Participants", people: "People",
     peopleHint: (a, g) => a ? `(age ${a}+, max ${g})` : `(all ages, max ${g})`,
     minBooking: m => `min. ${m} per booking`, plusTransport: v => `+ transport from ${v}`, feePerBooking: l => `${l} / booking`, notYet: "Not taking bookings yet", minNote: m => `(minimum ${m})`, perRider: "/ rider", riders: "Camel riders", removeRider: "Remove a camel rider", addRider: "Add a camel rider", removePerson: "Remove a person", addPerson: "Add a person",
     addons: "Add-ons", perPersonShort: "/ person", perBooking: "/ booking", yourDetails: "Your details",
@@ -654,10 +655,10 @@ const STR = {
   },
   es: {
     language: "Idioma", toDark: "Cambiar a modo oscuro", toLight: "Cambiar a modo claro", docTitle: "Kjoser Actividades", loading: "Cargando",
-    topNote: "Guías locales · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
+    topNote: "Viajes privados · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
     heroTitle: "Encuentra algo que hacer en tu viaje.",
     activitiesH: "Actividades",
-    heroText: "Kayak por el Nilo, sandboard en las dunas, paseos en camello y más con guías locales. Elige una y reserva en dos minutos.",
+    heroText: "El templo de Filé, una aldea nubia y una faluca privada al atardecer, todo en Asuán. Elige una y reserva en dos minutos.",
     bookNow: "Reservar ahora", bookThis: "Reservar esta actividad", filters: "Filtros",
     country: "País", city: "Ciudad", activity: "Actividad", search: "Busca por actividad o ciudad",
     sortLabel: "Ordenar actividades", sortPop: "Más reservadas", sortDur: "Más cortas primero", sortLvl: "Más fáciles primero",
@@ -671,7 +672,7 @@ const STR = {
     years: n => `${n} años`, upTo: n => `Hasta ${n}`, included: "Qué incluye", meeting: "Punto de encuentro",
     arrive: "Llega 15 minutos antes de la hora de inicio.", cancellation: "Cancelación",
     cancelText: "Cancelación gratuita hasta 24 horas antes de la hora de inicio. Si el operador cancela por el tiempo, puedes cambiar la fecha o recibir un reembolso completo.",
-    perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", participants: "Participantes", people: "Personas",
+    perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", sunsetNote: "Depende de la hora del atardecer de ese día.", participants: "Participantes", people: "Personas",
     peopleHint: (a, g) => a ? `(desde ${a} años, máx. ${g})` : `(todas las edades, máx. ${g})`,
     minBooking: m => `mín. ${m} por reserva`, plusTransport: v => `+ transporte desde ${v}`, feePerBooking: l => `${l} por reserva`, notYet: "Aún no acepta reservas", minNote: m => `(mínimo ${m})`, perRider: "/ jinete", riders: "Jinetes en camello", removeRider: "Quitar un jinete en camello", addRider: "Añadir un jinete en camello", removePerson: "Quitar una persona", addPerson: "Añadir una persona",
     addons: "Extras", perPersonShort: "/ persona", perBooking: "/ reserva", yourDetails: "Tus datos",
@@ -692,10 +693,10 @@ const STR = {
   },
   zh: {
     language: "语言", toDark: "切换到深色模式", toLight: "切换到浅色模式", docTitle: "Kjoser 活动", loading: "加载中",
-    topNote: "本地向导 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
+    topNote: "私人行程 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
     heroTitle: "为你的旅行找点好玩的。",
     activitiesH: "活动",
-    heroText: "尼罗河皮划艇、沙丘滑沙、骑骆驼等，由本地向导带领。选一项，两分钟完成预订。",
+    heroText: "菲莱神庙、努比亚村庄、日落私人帆船，都在阿斯旺。选一项，两分钟完成预订。",
     bookNow: "立即预订", bookThis: "预订此活动", filters: "筛选",
     country: "国家", city: "城市", activity: "活动", search: "按活动或城市搜索",
     sortLabel: "活动排序", sortPop: "最多预订", sortDur: "时长最短优先", sortLvl: "难度最低优先",
@@ -709,7 +710,7 @@ const STR = {
     years: n => `${n}岁`, upTo: n => `最多${n}人`, included: "包含内容", meeting: "集合地点",
     arrive: "请在开始时间前15分钟到达。", cancellation: "取消政策",
     cancelText: "开始时间前24小时可免费取消。如运营商因天气原因取消，你可以改期或获得全额退款。",
-    perPerson: "每人", date: "日期", startTime: "开始时间", participants: "参与人数", people: "人数",
+    perPerson: "每人", date: "日期", startTime: "开始时间", sunsetNote: "根据您所选日期的日落时间而定。", participants: "参与人数", people: "人数",
     peopleHint: (a, g) => a ? `（${a}岁以上，最多${g}人）` : `（所有年龄，最多${g}人）`,
     minBooking: m => `每单最低 ${m}`, plusTransport: v => `+ 交通费 ${v} 起`, feePerBooking: l => `${l}（每单）`, notYet: "暂未开放预订", minNote: m => `（最低消费 ${m}）`, perRider: "/ 骑乘者", riders: "骑骆驼人数", removeRider: "减少一位骑骆驼者", addRider: "增加一位骑骆驼者", removePerson: "减少一人", addPerson: "增加一人",
     addons: "附加项目", perPersonShort: "/ 人", perBooking: "/ 单", yourDetails: "你的信息",
@@ -738,7 +739,7 @@ const ACT_I18N = {
       includes: ["Mesa reservada para ti en la terraza del Nilo", "Merienda con t\u00e9, servida hasta el atardecer", "Nos encargamos de la reserva con el hotel"],
       meet: "Sofitel Legend Old Cataract, calle Abtal El Tahrir, Asu\u00e1n \u2014 te esperamos en la entrada" },
     "aswan-sunset-felucca": { title: "Paseo en faluca al atardecer",
-      blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche a las cuatro, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando la luz se vuelve dorada.",
+      blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche una media hora antes del atardecer, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando ya se ha puesto el sol.",
       includes: ["Faluca privada con capit\u00e1n", "Paseo de 40 minutos al atardecer"], meet: "Corniche de Asu\u00e1n, embarcadero del jard\u00edn Ferial",
       addons: { helper: "Acompa\u00f1ante (embarque y entradas)" } },
     "aswan-highdam-philae": { title: "Presa Alta y templo de File",
@@ -776,7 +777,7 @@ const ACT_I18N = {
       includes: ["\u4e34\u6cb3\u9732\u53f0\u9884\u7559\u5ea7\u4f4d", "\u4e0b\u5348\u8336\uff0c\u4e00\u76f4\u4f9b\u5e94\u5230\u65e5\u843d", "\u7531\u6211\u4eec\u4e0e\u9152\u5e97\u4ee3\u4e3a\u9884\u8ba2"],
       meet: "Sofitel Legend Old Cataract\uff0c\u963f\u65af\u65fa Abtal El Tahrir \u8857 \u2014 \u6211\u4eec\u5728\u9152\u5e97\u95e8\u53e3\u7b49\u60a8" },
     "aswan-sunset-felucca": { title: "\u5e06\u8239\u843d\u65e5\u4e4b\u65c5",
-      blurb: "\u4e58\u4f20\u7edf\u5e06\u8239\u5728\u5c3c\u7f57\u6cb3\u4e0a\u5ea6\u8fc7\u56db\u5341\u5206\u949f\uff0c\u770b\u592a\u9633\u843d\u5165\u897f\u5cb8\u3002\u8239\u56db\u70b9\u4ece\u6ee8\u6cb3\u8def\u51fa\u53d1\uff0c\u9a76\u8fc7\u8c61\u5c9b\u4e0e\u82b1\u5c97\u5ca9\u5de8\u77f3\uff0c\u5728\u5929\u5149\u8f6c\u91d1\u65f6\u8fd4\u822a\u3002",
+      blurb: "乘坐传统三角帆船在尼罗河上航行四十分钟，看太阳落到西岸背后。帆船在日落前约半小时从滨河大道出发，驶过象岛和花岗岩巨石，日落之后返航。",
       includes: ["\u5305\u8239\u542b\u8239\u957f", "40 \u5206\u949f\u843d\u65e5\u822a\u7a0b"], meet: "\u963f\u65af\u65fa\u6ee8\u6cb3\u8def\uff0c\u8d39\u91cc\u4e9a\u5c14\u82b1\u56ed\u7801\u5934",
       addons: { helper: "\u968f\u884c\u52a9\u624b\uff08\u4e0a\u4e0b\u8239\u4e0e\u8d2d\u7968\uff09" } },
     "aswan-highdam-philae": { title: "阿斯旺高坝与菲莱神庙",
@@ -1112,6 +1113,25 @@ function showConfirm(a, b) {
       </div>`;
 }
 
+// A listing with beforeSunset leaves that many minutes before the sun sets where it starts, so its
+// start time moves with the date (sunset in Aswan runs from about 17:00 to 19:40). Everything else has
+// fixed slots. The sun formula is good to a couple of minutes; the time is rounded down to 5.
+function sunsetAt(coords, iso) {
+  const [lat, lon] = coords.match(/[\d.]+/g).map(Number), rad = Math.PI / 180;   // Egypt: always north and east
+  const day = Date.parse(iso + "T00:00:00Z"), n = (day - Date.UTC(+iso.slice(0, 4), 0, 0)) / 864e5;
+  const g = 2 * Math.PI / 365 * (n - 1 + 0.25);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const h = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+  return new Date(day + (720 - 4 * (lon - h) - eq) * 6e4);
+}
+function slotsFor(a, iso) {
+  if (!a.beforeSunset) return a.slots;
+  const at = Math.floor((sunsetAt(a.coords, iso) - a.beforeSunset * 6e4) / 3e5) * 3e5;
+  return [new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at)];
+}
+const slotsHtml = slots => slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("");
+
 function renderBooking(a, snap) {
   a = tx(a);
   const lim = bookingLimits();
@@ -1159,7 +1179,8 @@ function renderBooking(a, snap) {
 
           <fieldset>
             <legend>${t("startTime")}</legend>
-            <div class="slots">${a.slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("")}</div>
+            <div class="slots" id="slots">${slotsHtml(slotsFor(a, lim.min))}</div>
+            ${a.beforeSunset ? `<p style="margin:6px 0 0;color:var(--muted);font-size:13px">${t("sunsetNote")}</p>` : ""}
           </fieldset>
 
           <fieldset>
@@ -1259,9 +1280,11 @@ function renderBooking(a, snap) {
     $("#rd-" + o.id + "-plus").onclick = () => { if (riders[o.id] < people) { riders[o.id]++; update(); } };
   }
   form.addEventListener("change", update);
+  const syncSlots = () => { if (a.beforeSunset && $("#date").value) $("#slots").innerHTML = slotsHtml(slotsFor(a, $("#date").value)); };
+  $("#date").addEventListener("change", syncSlots);
   const f0 = snap && snap.form;
   if (f0) {
-    people = f0.people; $("#date").value = f0.date;
+    people = f0.people; $("#date").value = f0.date; syncSlots();
     for (const r of form.querySelectorAll("input[name=slot]")) r.checked = r.value === f0.slot;
     for (const c of form.querySelectorAll("input[type=checkbox]")) c.checked = f0.addons.includes(c.value);
     for (const [k, v] of Object.entries(f0.picks || {})) for (const r of form.querySelectorAll(`input[data-choice="${k}"]`)) r.checked = r.value === v;
