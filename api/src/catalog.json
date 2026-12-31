@@ -1,0 +1,391 @@
+{
+ "aswan-cataract-tea": {
+  "title": "Sunset tea at the Old Cataract",
+  "open": false,
+  "cur": "USD",
+  "group": 20,
+  "slots": [
+   "16:00"
+  ],
+  "price": 42.5,
+  "groupFees": [],
+  "addons": [],
+  "choices": []
+ },
+ "aswan-sunset-felucca": {
+  "title": "Sunset felucca sail",
+  "open": true,
+  "cur": "USD",
+  "group": 20,
+  "slots": [],
+  "beforeSunset": 30,
+  "pricing": "group",
+  "price": 25,
+  "tiers": [
+   {
+    "upTo": 3,
+    "price": 25
+   },
+   {
+    "upTo": 6,
+    "price": 29
+   },
+   {
+    "upTo": 20,
+    "price": 35
+   }
+  ],
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "helper",
+    "price": 8,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-highdam-philae": {
+  "title": "High Dam and Philae Temple",
+  "open": true,
+  "cur": "USD",
+  "group": 20,
+  "slots": [
+   "09:00",
+   "13:00"
+  ],
+  "price": 20,
+  "groupFees": [
+   {
+    "id": "transport",
+    "tiers": [
+     {
+      "upTo": 2,
+      "price": 49
+     },
+     {
+      "upTo": 8,
+      "price": 59
+     },
+     {
+      "upTo": 20,
+      "price": 99
+     }
+    ]
+   }
+  ],
+  "addons": [
+   {
+    "id": "helper",
+    "price": 19,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-elephantine-kayak": {
+  "title": "Nile kayak around Elephantine Island",
+  "open": false,
+  "cur": "USD",
+  "group": 10,
+  "slots": [
+   "07:00",
+   "15:30"
+  ],
+  "price": 19.4,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "dry",
+    "price": 2.2,
+    "per": "person"
+   },
+   {
+    "id": "pickup",
+    "price": 5.4,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-cataract-kayak": {
+  "title": "First Cataract kayak to Sehel Island",
+  "open": false,
+  "cur": "USD",
+  "group": 8,
+  "slots": [
+   "07:00"
+  ],
+  "price": 28,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "dry",
+    "price": 2.2,
+    "per": "person"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-westbank-sandboard": {
+  "title": "West Bank dune sandboarding",
+  "open": false,
+  "cur": "USD",
+  "group": 12,
+  "slots": [
+   "15:00"
+  ],
+  "price": 23.7,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "pickup",
+    "price": 5.4,
+    "per": "booking"
+   },
+   {
+    "id": "photo",
+    "price": 6.5,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-nubian-village": {
+  "title": "Nubian village visit",
+  "open": true,
+  "cur": "USD",
+  "group": 20,
+  "slots": [
+   "09:00",
+   "14:00"
+  ],
+  "pricing": "booking",
+  "groupFees": [
+   {
+    "id": "boat",
+    "price": 31
+   },
+   {
+    "id": "house",
+    "tiers": [
+     {
+      "upTo": 3,
+      "price": 7
+     },
+     {
+      "upTo": 6,
+      "price": 14
+     },
+     {
+      "upTo": 20,
+      "price": 29
+     }
+    ]
+   },
+   {
+    "id": "school",
+    "tiers": [
+     {
+      "upTo": 3,
+      "price": 7
+     },
+     {
+      "upTo": 6,
+      "price": 14
+     },
+     {
+      "upTo": 20,
+      "price": 29
+     }
+    ]
+   }
+  ],
+  "addons": [
+   {
+    "id": "camel",
+    "price": 9,
+    "per": "rider"
+   },
+   {
+    "id": "helper",
+    "price": 19,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "aswan-gym": {
+  "title": "Aswan gym day pass",
+  "open": false,
+  "cur": "USD",
+  "group": 4,
+  "slots": [
+   "06:00",
+   "12:00",
+   "18:00"
+  ],
+  "price": 6.5,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "pt",
+    "price": 8.6,
+    "per": "person"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-rasmo-snorkel": {
+  "title": "Ras Mohammed reef snorkel",
+  "open": false,
+  "cur": "USD",
+  "group": 20,
+  "slots": [
+   "08:00"
+  ],
+  "price": 38.7,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "wetsuit",
+    "price": 3.2,
+    "per": "person"
+   },
+   {
+    "id": "pickup",
+    "price": 6.5,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-try-dive": {
+  "title": "Try-dive at Ras Um Sid",
+  "open": false,
+  "cur": "USD",
+  "group": 4,
+  "slots": [
+   "09:00",
+   "13:00"
+  ],
+  "price": 53.8,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "second",
+    "price": 25.8,
+    "per": "person"
+   },
+   {
+    "id": "photo",
+    "price": 10.8,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-nabq-kayak": {
+  "title": "Clear kayak in Nabq Bay",
+  "open": false,
+  "cur": "USD",
+  "group": 10,
+  "slots": [
+   "08:00",
+   "15:30"
+  ],
+  "price": 20.4,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "pickup",
+    "price": 6.5,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-desert-sandboard": {
+  "title": "Sinai desert sandboarding",
+  "open": false,
+  "cur": "USD",
+  "group": 14,
+  "slots": [
+   "14:30"
+  ],
+  "price": 30.1,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "dinner",
+    "price": 10.8,
+    "per": "person"
+   },
+   {
+    "id": "pickup",
+    "price": 6.5,
+    "per": "booking"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-sinai-hike": {
+  "title": "Mount Sinai sunrise climb",
+  "open": false,
+  "cur": "USD",
+  "group": 16,
+  "slots": [
+   "23:00"
+  ],
+  "price": 47.3,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "camel",
+    "price": 8.6,
+    "per": "person"
+   },
+   {
+    "id": "blanket",
+    "price": 1.1,
+    "per": "person"
+   }
+  ],
+  "choices": []
+ },
+ "sharm-peace-cycle": {
+  "title": "Peace Road coastal e-bike",
+  "open": false,
+  "cur": "USD",
+  "group": 10,
+  "slots": [
+   "07:00",
+   "16:00"
+  ],
+  "price": 16.1,
+  "groupFees": [],
+  "addons": [],
+  "choices": []
+ },
+ "sharm-naama-gym": {
+  "title": "Naama Bay gym day pass",
+  "open": false,
+  "cur": "USD",
+  "group": 4,
+  "slots": [
+   "06:00",
+   "12:00",
+   "18:00"
+  ],
+  "price": 9.7,
+  "groupFees": [],
+  "addons": [
+   {
+    "id": "class",
+    "price": 3.2,
+    "per": "person"
+   }
+  ],
+  "choices": []
+ }
+}

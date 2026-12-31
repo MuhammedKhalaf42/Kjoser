@@ -9,7 +9,12 @@ export default defineConfig({
   fullyParallel: true,
   retries: 0,
   reporter: process.env.PW_REPORTER ? [[process.env.PW_REPORTER]] : [["./todo-reporter.mjs"]],
-  use: { baseURL: "http://127.0.0.1:4173", locale: "en-GB" },
+  use: {
+    baseURL: "http://127.0.0.1:4173", locale: "en-GB",
+    // Set CHROME to a Chromium binary to run against that instead of Playwright's own
+    // download - some machines have one already and no room for another.
+    ...(process.env.CHROME ? { launchOptions: { executablePath: process.env.CHROME } } : {}),
+  },
   webServer: {
     command: "node serve.mjs",
     url: "http://127.0.0.1:4173/index.html",

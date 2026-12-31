@@ -273,6 +273,36 @@ legend, .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: 0.09e
 .confirm .tick { width: 48px; height: 48px; border-radius: 50%; background: var(--ok); color: var(--surface); display: grid; place-items: center; }
 .confirm h2 { font-size: 26px; font-weight: 400; }
 .ref { font-family: var(--font-mono); font-size: 20px; letter-spacing: 0.08em; background: var(--accent-soft); border-radius: 8px; padding: 8px 12px; justify-self: start; }
+/* The operator's own list of bookings. Wider than the account box, and scrolls as one column. */
+dialog.ops { width: min(560px, calc(100vw - 24px)); }
+.ops-head { position: sticky; top: 0; z-index: 1; background: var(--surface); padding-bottom: 12px; display: grid; gap: 12px; }
+.ops-filter { display: flex; gap: 8px; }
+.ops-filter button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--control-border); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit; font-size: 14px; }
+.ops-filter button[aria-pressed="true"] { background: var(--ink); color: var(--surface); border-color: var(--ink); font-weight: 600; }
+.ops-list { display: grid; gap: 12px; }
+.bk { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 8px; }
+.bk-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bk-ref { font-family: var(--font-mono); font-size: 14px; letter-spacing: 0.06em; background: var(--accent-soft); border-radius: 6px; padding: 2px 8px; }
+.bk-when { font-weight: 600; }
+.bk h3 { margin: 0; font-size: 17px; font-weight: 500; line-height: 1.25; }
+.bk dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; font-size: 14px; }
+.bk dt { color: var(--muted); }
+.bk dd { margin: 0; }
+.bk .bk-total { font-weight: 600; }
+.bk .bk-note { font-size: 14px; background: var(--accent-soft); border-radius: 8px; padding: 8px 10px; }
+.bk .bk-made { font-size: 12px; color: var(--muted); }
+.bk a:not(.btn) { color: var(--accent-text); }
+.bk-status { justify-self: start; font-size: 13px; font-weight: 600; color: var(--muted); }
+.bk-status.requested { color: var(--err); } .bk-status.accepted { color: var(--ok); }
+.bk-do { display: flex; gap: 8px; flex-wrap: wrap; }
+.bk-do .btn { text-align: center; }
+.confirm .tick.wait { background: var(--accent); color: var(--accent-ink); } .confirm .tick.no { background: var(--muted); }
+/* Sending the booking on to the operator: the one thing left to do on the confirmation */
+.send-op { display: grid; gap: 10px; padding: 14px; border: 1px solid var(--line); border-radius: var(--r); background: var(--accent-soft); }
+.send-op p { margin: 0; font-size: 14px; }
+.send-op .btn { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.send-op .btn svg { width: 20px; height: 20px; flex: none; }
+.confirm a.btn { text-align: center; }
 
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
 footer .wrap { padding-block: 20px; }
@@ -412,6 +442,7 @@ b, strong { font-weight: 600; }
     <symbol id="i-cycling" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="32" r="8"/><circle cx="36" cy="32" r="8"/><path d="M12 32l8-14h12l4 14"/><path d="M20 18l6 14h-14"/><path d="M17 14h6M30 12h5l-3 6"/></symbol>
     <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></symbol>
     <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3.5 20.5l1.6-4.8A8.5 8.5 0 1 1 21 11.5z"/></symbol>
     <symbol id="i-sailing" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M19 37 25 5"/><path d="M25 5c8 7 15 16 18 27H20z"/><path d="M5 35h38l-5 7H11z"/><path d="M3 46c3.5-2 7-2 10.5 0s7 2 10.5 0 7-2 10.5 0 7 2 10.5 0"/></symbol>
     <symbol id="i-culture" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 24a16 14 0 0 1 32 0"/><path d="M8 24v18M40 24v18M4 42h40"/><path d="M19 42V33a5 5 0 0 1 10 0v9"/><path d="M12.5 31v4M35.5 31v4"/><path d="M24 10V5"/></symbol>
     <symbol id="i-gym" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="16" width="6" height="16" rx="1.5"/><rect x="35" y="16" width="6" height="16" rx="1.5"/><rect x="2" y="20" width="5" height="8" rx="1"/><rect x="41" y="20" width="5" height="8" rx="1"/><path d="M13 24h22"/></symbol>
@@ -495,12 +526,24 @@ b, strong { font-weight: 600; }
   <div class="acct-inner" id="acct-inner"></div>
 </dialog>
 
+<!-- The operator's list of bookings. Only an admin account can open it, and only an admin account
+     can read the bookings behind it; see GET /bookings in api/src/index.js. -->
+<dialog class="acct ops" id="ops" aria-labelledby="ops-title">
+  <div class="acct-inner" id="ops-inner"></div>
+</dialog>
+
 <div class="frieze foot-frieze" aria-hidden="true">𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛𓇳𓇼𓈗𓈉𓊛</div>
 <footer>
-  <div class="wrap" data-i18n="footer">Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.</div>
+  <div class="wrap" data-i18n="footer">No payment is taken on this page. We receive your booking and get in touch to confirm it.</div>
 </footer>
 
 <script>
+// Confirmed bookings are sent to the operator on WhatsApp. Put the real number here to switch the
+// step on: country code first, digits only, no + and no spaces (an Egyptian mobile looks like
+// "201001234567"). While it is still the placeholder the WhatsApp step is left out of the
+// confirmation entirely, rather than shown pointing at a number that does not exist.
+const WHATSAPP_NUMBER = "20XXXXXXXXXX";
+const waReady = () => /^[1-9]\d{7,14}$/.test(WHATSAPP_NUMBER);
 // To open a new country, add it here with live: true and add its listings to ACTIVITIES
 const COUNTRIES = [
   { code: "EG", name: "Egypt", live: true },
@@ -626,7 +669,7 @@ const STR = {
     bookNow: "Book now", bookThis: "Book this activity", filters: "Filters",
     country: "Country", city: "City", activity: "Activity", search: "Search by activity or city",
     sortLabel: "Sort activities", sortPop: "Most booked", sortDur: "Shortest first", sortLvl: "Easiest first",
-    allActivities: "All activities", footer: "Kjoser prototype. Bookings made on this page are a demo: no payment is taken and no operator is notified.",
+    allActivities: "All activities", footer: "No payment is taken on this page. We receive your booking and get in touch to confirm it.",
     soon: "Soon", comingSoon: n => `${n} is coming soon`, allCities: "All cities", everything: "All activities",
     count: n => `${n} ${n === 1 ? "activity" : "activities"}`, fullDay: "Full day", hours: h => `${h} h`, minutes: n => `${n} min`, age: n => `Age ${n}+`, allAges: "All ages",
     fromPP: "From, per person", fromShort: "From", perBoat: "per boat", perBoatShort: "/ boat",
@@ -642,12 +685,19 @@ const STR = {
     addons: "Add-ons", perPersonShort: "/ person", perBooking: "/ booking", yourDetails: "Your details",
     fullName: "Full name", namePh: "As on your ID", email: "Email", phone: "WhatsApp / phone",
     guideNotes: "Notes for the guide (optional)", notesPh: "Hotel name, dietary needs, swimming ability…",
-    confirm: "Confirm booking", fine: "You won't be charged yet. Pay the operator on the day.",
+    confirm: "Request booking", fine: "You won't be charged yet. Pay the operator on the day.",
     nPeople: n => `${n} ${n === 1 ? "person" : "people"}`, total: "Total",
     errDate: "Choose a date between tomorrow and six months from now.", errName: "Enter the lead traveller's full name.",
     errEmail: "Enter an email address like name@example.com.", errPhone: "Enter a phone number with country code so the guide can reach you.",
-    booked: n => `You're booked, ${n}.`, refLabel: "Booking reference", payOnDay: "Pay on the day",
+    sent: n => n ? `Request sent, ${n}.` : "Your booking request", accepted: n => n ? `You're booked, ${n}.` : "Your booking is confirmed", declined: "We can't run this trip",
+    sentNote: "This isn't confirmed yet. We'll check the boat, driver and time, then message you on the phone number you gave. This page updates when we answer.",
+    declinedNote: "Sorry, we can't take this booking. We'll message you if there is another date or time. You owe nothing.",
+    keepLink: "Copy the link to this page", linkCopied: "Link copied", errStale: "Something on this trip has just changed. Reload the page to see the current price and times, then send it again.", tripGone: "We couldn't open that booking. Check the link and your connection, then reload.",
+    guestMsg: (ok, title, date, slot, ref, link) => ok ? `Hello from Kjoser! Your booking is confirmed: ${title}, ${date} at ${slot}. Reference ${ref}. Details: ${link}` : `Hello from Kjoser. Sorry, we can't take your booking for ${title} on ${date} at ${slot} (${ref}). Would another day or time suit you?`, refLabel: "Booking reference", payOnDay: "Pay on the day",
     showRef: (meet, slot) => `Show this reference at <strong style="color:var(--ink)">${meet}</strong> 15 minutes before ${slot}.`,
+    waNote: "One last step: send your booking to the operator on WhatsApp so they can confirm your place.",
+    waSend: "Send on WhatsApp", waUnsaved: "We couldn't reach Kjoser just now, so your booking is only on this screen. Send it on WhatsApp and the operator will have it.",
+    errSend: "We couldn't reach Kjoser, so your booking hasn't been made. Check your connection and try again.",
     another: "Find another activity",
     levels: { Easy: "Easy", Moderate: "Moderate", Challenging: "Challenging" },
     types: { kayaking: "Kayaking", cycling: "Cycling", gym: "Gym", sandboarding: "Sandboarding", surfing: "Surfing", hiking: "Hiking", snorkeling: "Snorkeling", diving: "Diving", desert: "Desert trek", canyoning: "Canyoning", sailing: "Felucca", culture: "Culture" },
@@ -662,7 +712,7 @@ const STR = {
     bookNow: "Reservar ahora", bookThis: "Reservar esta actividad", filters: "Filtros",
     country: "País", city: "Ciudad", activity: "Actividad", search: "Busca por actividad o ciudad",
     sortLabel: "Ordenar actividades", sortPop: "Más reservadas", sortDur: "Más cortas primero", sortLvl: "Más fáciles primero",
-    allActivities: "Todas las actividades", footer: "Prototipo de Kjoser. Las reservas hechas en esta página son una demostración: no se cobra nada y no se avisa a ningún operador.",
+    allActivities: "Todas las actividades", footer: "En esta página no se cobra nada. Recibimos tu reserva y nos ponemos en contacto para confirmarla.",
     soon: "Pronto", comingSoon: n => `${n} llegará pronto`, allCities: "Todas las ciudades", everything: "Todas las actividades",
     count: n => `${n} ${n === 1 ? "actividad" : "actividades"}`, fullDay: "Día completo", hours: h => `${String(h).replace(".", ",")} h`, minutes: n => `${n} min`, age: n => `Desde ${n} años`, allAges: "Todas las edades",
     fromPP: "Desde, por persona", fromShort: "Desde", perBoat: "por barca", perBoatShort: "/ barca",
@@ -678,12 +728,19 @@ const STR = {
     addons: "Extras", perPersonShort: "/ persona", perBooking: "/ reserva", yourDetails: "Tus datos",
     fullName: "Nombre completo", namePh: "Como en tu documento", email: "Correo electrónico", phone: "WhatsApp / teléfono",
     guideNotes: "Notas para el guía (opcional)", notesPh: "Nombre del hotel, necesidades alimentarias, nivel de natación…",
-    confirm: "Confirmar reserva", fine: "Todavía no se te cobrará nada. Pagas al operador el mismo día.",
+    confirm: "Solicitar reserva", fine: "Todavía no se te cobrará nada. Pagas al operador el mismo día.",
     nPeople: n => `${n} ${n === 1 ? "persona" : "personas"}`, total: "Total",
     errDate: "Elige una fecha entre mañana y dentro de seis meses.", errName: "Escribe el nombre completo del viajero principal.",
     errEmail: "Escribe un correo como nombre@ejemplo.com.", errPhone: "Escribe un teléfono con prefijo internacional para que el guía pueda contactarte.",
-    booked: n => `¡Reserva hecha, ${n}!`, refLabel: "Referencia de la reserva", payOnDay: "Pagas el mismo día",
+    sent: n => n ? `Solicitud enviada, ${n}.` : "Tu solicitud de reserva", accepted: n => n ? `¡Reserva confirmada, ${n}!` : "Tu reserva está confirmada", declined: "No podemos hacer esta salida",
+    sentNote: "Todavía no está confirmada. Comprobaremos el barco, el conductor y la hora, y te escribiremos al teléfono que nos diste. Esta página se actualiza cuando respondamos.",
+    declinedNote: "Lo sentimos, no podemos aceptar esta reserva. Te escribiremos si hay otra fecha u hora. No debes nada.",
+    keepLink: "Copiar el enlace a esta página", linkCopied: "Enlace copiado", errStale: "Algo de esta salida acaba de cambiar. Recarga la página para ver el precio y los horarios actuales y vuelve a enviarla.", tripGone: "No pudimos abrir esa reserva. Comprueba el enlace y tu conexión, y recarga la página.",
+    guestMsg: (ok, title, date, slot, ref, link) => ok ? `¡Hola desde Kjoser! Tu reserva está confirmada: ${title}, ${date} a las ${slot}. Referencia ${ref}. Detalles: ${link}` : `Hola desde Kjoser. Lo sentimos, no podemos aceptar tu reserva de ${title} el ${date} a las ${slot} (${ref}). ¿Te vendría bien otro día u hora?`, refLabel: "Referencia de la reserva", payOnDay: "Pagas el mismo día",
     showRef: (meet, slot) => `Muestra esta referencia en <strong style="color:var(--ink)">${meet}</strong> 15 minutos antes de las ${slot}.`,
+    waNote: "Un último paso: envía tu reserva al operador por WhatsApp para que pueda confirmar tu plaza.",
+    waSend: "Enviar por WhatsApp", waUnsaved: "No pudimos conectar con Kjoser ahora mismo, así que tu reserva solo está en esta pantalla. Envíala por WhatsApp y el operador la tendrá.",
+    errSend: "No pudimos conectar con Kjoser, así que tu reserva no se ha hecho. Comprueba tu conexión e inténtalo de nuevo.",
     another: "Buscar otra actividad",
     levels: { Easy: "Fácil", Moderate: "Moderado", Challenging: "Exigente" },
     types: { kayaking: "Kayak", cycling: "Ciclismo", gym: "Gimnasio", sandboarding: "Sandboard", surfing: "Surf", hiking: "Senderismo", snorkeling: "Esnórquel", diving: "Buceo", desert: "Desierto", canyoning: "Barranquismo", sailing: "Faluca", culture: "Cultura" },
@@ -700,7 +757,7 @@ const STR = {
     bookNow: "立即预订", bookThis: "预订此活动", filters: "筛选",
     country: "国家", city: "城市", activity: "活动", search: "按活动或城市搜索",
     sortLabel: "活动排序", sortPop: "最多预订", sortDur: "时长最短优先", sortLvl: "难度最低优先",
-    allActivities: "全部活动", footer: "Kjoser 原型。本页面上的预订仅为演示：不会收取任何费用，也不会通知运营商。",
+    allActivities: "全部活动", footer: "本页面不收取任何费用。我们会收到你的预订，并与你联系确认。",
     soon: "即将推出", comingSoon: n => `${n}即将上线`, allCities: "全部城市", everything: "全部活动",
     count: n => `${n} 项活动`, fullDay: "全天", hours: h => `${h} 小时`, minutes: n => `${n} 分钟`, age: n => `${n}岁以上`, allAges: "所有年龄",
     fromPP: "每人起价", fromShort: "起价", perBoat: "每船", perBoatShort: "/ 船",
@@ -716,12 +773,19 @@ const STR = {
     addons: "附加项目", perPersonShort: "/ 人", perBooking: "/ 单", yourDetails: "你的信息",
     fullName: "姓名", namePh: "与证件一致", email: "电子邮箱", phone: "WhatsApp / 电话",
     guideNotes: "给向导的备注（可选）", notesPh: "酒店名称、饮食需求、游泳能力……",
-    confirm: "确认预订", fine: "现在不会扣款，活动当天向运营商付款。",
+    confirm: "提交预订申请", fine: "现在不会扣款，活动当天向运营商付款。",
     nPeople: n => `${n} 人`, total: "合计",
     errDate: "请选择明天至六个月内的日期。", errName: "请输入主要出行人的姓名。",
     errEmail: "请输入有效的邮箱地址，例如 name@example.com。", errPhone: "请输入带国家区号的电话号码，方便向导联系你。",
-    booked: n => `预订成功，${n}！`, refLabel: "预订编号", payOnDay: "当天支付",
+    sent: n => n ? `申请已提交，${n}。` : "你的预订申请", accepted: n => n ? `预订已确认，${n}！` : "你的预订已确认", declined: "此行程无法安排",
+    sentNote: "预订尚未确认。我们会先核实船只、司机和时间，再通过你留下的电话联系你。我们答复后，本页面会自动更新。",
+    declinedNote: "很抱歉，我们无法接受此预订。如有其他日期或时间，我们会联系你。你无需支付任何费用。",
+    keepLink: "复制本页链接", linkCopied: "链接已复制", errStale: "该行程的信息刚刚有变动。请刷新页面查看最新价格和时间，然后重新提交。", tripGone: "无法打开该预订。请检查链接和网络连接，然后刷新页面。",
+    guestMsg: (ok, title, date, slot, ref, link) => ok ? `你好，这里是 Kjoser！你的预订已确认：${title}，${date} ${slot}。预订编号 ${ref}。详情：${link}` : `你好，这里是 Kjoser。很抱歉，我们无法接受你 ${date} ${slot} 的预订：${title}（${ref}）。换个日期或时间可以吗？`, refLabel: "预订编号", payOnDay: "当天支付",
     showRef: (meet, slot) => `请在 ${slot} 前15分钟到 <strong style="color:var(--ink)">${meet}</strong> 出示此编号。`,
+    waNote: "还有最后一步：通过 WhatsApp 把预订发给运营商，他们就能为你确认名额。",
+    waSend: "通过 WhatsApp 发送", waUnsaved: "暂时无法连接 Kjoser，你的预订目前只显示在此页面。请通过 WhatsApp 发送，运营商即可收到。",
+    errSend: "无法连接 Kjoser，你的预订尚未提交。请检查网络连接后重试。",
     another: "查找其他活动",
     levels: { Easy: "简单", Moderate: "中等", Challenging: "有挑战" },
     types: { kayaking: "皮划艇", cycling: "骑行", gym: "健身房", sandboarding: "滑沙", surfing: "冲浪", hiking: "徒步", snorkeling: "浮潜", diving: "潜水", desert: "沙漠之旅", canyoning: "溪降", sailing: "三角帆船", culture: "文化体验" },
@@ -836,6 +900,18 @@ const ACCT_STR = {
     charsLeft: n => `${n} characters left`, postReview: "Post review", updateReview: "Update review", deleteReview: "Delete my review",
     errStars: "Pick 1 to 5 stars.", errComment: "Keep your comment to 500 characters or fewer.", reviewSaved: "Thanks! Your review is posted.", reviewDeleted: "Your review was deleted.",
     loginToReview: "Log in to rate this activity", you: "You",
+    // The operator's own screens. English only on purpose: t() falls back to STR.en for any key a
+    // language is missing, so these read in English whichever language the site is set to. The
+    // operator is one person who reads English, and translating them would mean three copies of
+    // wording only they ever see.
+    opsOpen: "Bookings", opsStatus: { requested: "Waiting for you", accepted: "Accepted", declined: "Declined" }, opsAccept: "Accept", opsDecline: "Decline", opsTell: "Message the guest on WhatsApp", opsTitle: "Bookings", opsLoading: "Loading bookings…",
+    opsError: "Couldn't load the bookings. Try again.",
+    opsNone: "No bookings yet.", opsNoneUpcoming: "Nothing coming up.",
+    opsAll: "All", opsUpcoming: "Upcoming", opsMore: "Show older",
+    opsPeople: n => n === 1 ? "1 person" : `${n} people`,
+    opsRiders: n => n === 1 ? "1 rider" : `${n} riders`,
+    opsMade: when => `Booked ${when}`,
+    opsNoPhone: "No phone number", opsNoEmail: "No email",
   },
   es: {
     login: "Entrar", accountOf: n => `Cuenta: ${n}`, close: "Cerrar",
@@ -1078,6 +1154,7 @@ function bookingLimits() {
 }
 let panelWatch = null;
 
+let attempt = {};    // the booking last sent: { key, id, ref }
 let booked = null;   // the confirmed booking, kept so the confirmation can be redrawn in another language
 // Booking form values, so a language switch (which redraws the page) keeps what the visitor typed
 function snapBooking() {
@@ -1090,27 +1167,112 @@ function snapBooking() {
     riders: Object.fromEntries([...f.querySelectorAll("output[data-rider]")].map(x => [x.dataset.rider, +x.textContent])),
     name: $("#name").value, email: $("#email").value, phone: $("#phone").value, notes: $("#notes").value } : null };
 }
+// The booking as the operator reads it in WhatsApp: always English, whatever language the guest booked in,
+// and laid out to be read in a chat. The catalogue (ACTIVITIES) is the English copy, so it is used unchanged.
+function waMessage(a, b) {
+  const en = ACTIVITIES.find(x => x.id === a.id) || a;
+  const money = n => {
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: en.cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+    catch { return en.cur + " " + n; }
+  };
+  const date = new Date(b.iso + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  const lines = ["New Kjoser booking", b.ref, "", en.title,
+    `Date: ${date}`, `Start: ${b.slot}`, `People: ${b.people}`];
+  for (const c of en.choices || []) {
+    const o = c.options.find(x => x.id === (b.picks || {})[c.id]) || c.options[0];
+    lines.push(`${c.label}: ${o.label}`);
+  }
+  // Charges made once per booking - the boat, the van, the Nubian house. On some activities these
+  // are most of the price, so the operator has to see which was booked, not just the total.
+  for (const f of en.groupFees || []) {
+    const x = feeFor(f, b.people);
+    lines.push(`${f.label}${x.label ? `: ${x.label}` : ""} - ${money(x.price)}`);
+  }
+  if (!isGroupPriced(en) && !isBookingPriced(en)) lines.push(`Price: ${money(en.price)} per person`);
+  for (const o of en.addons.filter(o => o.per === "rider")) {
+    const n = (b.riders || {})[o.id] || 0;
+    if (n) lines.push(`${o.label}: ${n} ${n === 1 ? "rider" : "riders"}`);
+  }
+  for (const o of en.addons.filter(o => o.per !== "rider" && b.addons.includes(o.id))) {
+    lines.push(`Add-on: ${o.label}${o.per === "person" ? ` (× ${b.people})` : ""}`);
+  }
+  lines.push(`Total: ${money(b.total)} (pay on the day)`, "", `Name: ${b.name}`, `Phone: ${b.phone}`);
+  if (b.email) lines.push(`Email: ${b.email}`);
+  if (b.notes) lines.push(`Notes: ${b.notes}`);
+  return lines.join("\n");
+}
+const waLink = (a, b) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(waMessage(a, b))}`;
+
+// Send the booking request to the API (api/src/index.js). Returns "" once it is saved, or the reason it wasn't.
+async function saveBooking(a, b) {
+  try {
+    await api("/bookings", { method: "POST", body: {
+      id: b.id, ref: b.ref, activity_id: a.id, date: b.iso, slot: b.slot, people: b.people,
+      picks: b.picks, riders: Object.values(b.riders || {}).reduce((n, v) => n + v, 0),
+      addons: b.addons, total: b.total, currency: a.cur, lang,
+      name: b.name, email: b.email, phone: b.phone, notes: b.notes } });
+    return "";
+  } catch (err) { console.warn("booking not saved:", (err && err.code) || err); return (err && err.code) || "network"; }
+}
+const STALE = ["price_changed", "not_on_sale", "bad_slot", "bad_date", "past_date", "bad_options", "unknown_activity"];   // the page is out of date: sending it again as it is can't work
+
+// The guest's private page for one booking, #trip-<id>: the same confirmation, with the operator's answer on it
+const tripLink = id => location.origin + location.pathname + "#trip-" + id;
+const tripId = () => (location.hash.match(/^#trip-([0-9a-f-]{36})$/) || [])[1];
+async function openTrip(id) {
+  try {
+    const r = await api("/bookings/" + id);
+    if (tripId() !== id) return;   // they moved on while it loaded
+    show(r.activity_id, { form: null, booked: { id, ref: r.ref, iso: r.date, slot: r.slot, people: r.people, total: r.total, status: r.status, addons: [], saved: true } });
+    window.scrollTo(0, 0);
+  } catch { if (tripId() === id) { show(null); $("#grid").insertAdjacentHTML("beforebegin", `<p class="msg bad" role="alert" id="trip-gone">${t("tripGone")}</p>`); } }
+}
+// Look for the operator's answer while the guest has the page open
+async function checkTrip() {
+  const b = booked;
+  if (!b || !b.saved || document.hidden) return;
+  try {
+    const { status } = await api("/bookings/" + b.id);
+    if (booked !== b || status === b.status) return;
+    b.status = status;
+    showConfirm(tx(ACTIVITIES.find(x => x.id === current)), b);
+  } catch {}   // offline for a moment: the next look will do
+}
+setInterval(checkTrip, 30000);
+document.addEventListener("visibilitychange", checkTrip);
+
 function showConfirm(a, b) {
   const date = new Date(b.iso + "T00:00:00").toLocaleDateString(LANGS[lang].locale, { weekday: "short", day: "numeric", month: "long", year: "numeric" });
   const chosen = a.addons.filter(o => b.addons.includes(o.id));
   $("#mbar").hidden = true;
   $("#panel").innerHTML = `
       <div class="confirm">
-        <div class="tick"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></div>
-        <h2>${t("booked", esc(b.first))}</h2>
+        <div role="status" style="display:grid;gap:14px">
+          <div class="tick${b.status === "accepted" ? "" : b.status === "declined" ? " no" : " wait"}"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="${b.status === "accepted" ? "M5 12l5 5 9-10" : b.status === "declined" ? "M6 6l12 12M18 6L6 18" : "M12 6v6l4 3"}"/></svg></div>
+          <h2>${b.status === "declined" ? t("declined") : t(b.status === "accepted" ? "accepted" : "sent", esc(b.first || ""))}</h2>
+          ${b.status === "accepted" ? "" : `<p style="margin:0">${t(b.status === "declined" ? "declinedNote" : "sentNote")}</p>`}
+        </div>
         <span class="ref" aria-label="${t("refLabel")}">${b.ref}</span>
         <div class="summary" style="border-top:0;padding-top:0">
           <div class="row"><span>${t("activity")}</span><span style="font-family:var(--font-body);text-align:right">${esc(a.title)}</span></div>
           <div class="row"><span>${t("date")}</span><span>${date}</span></div>
           <div class="row"><span>${t("startTime")}</span><span>${b.slot}</span></div>
           <div class="row"><span>${t("people")}</span><span>${b.people}</span></div>
-          ${extraLines(a, b.picks || {}, b.riders || {}, b.people).map(x => `<div class="row"><span>${esc(x.label)}</span><span>${fmt(x.cost, a.cur)}</span></div>`).join("")}
+          ${(b.picks ? extraLines(a, b.picks, b.riders || {}, b.people) : []).map(x => `<div class="row"><span>${esc(x.label)}</span><span>${fmt(x.cost, a.cur)}</span></div>`).join("")}
           ${chosen.map(o => `<div class="row"><span>${esc(o.label)}</span><span>✓</span></div>`).join("")}
           <div class="row total"><span>${t("payOnDay")}</span><span>${fmt(b.total, a.cur)}</span></div>
         </div>
-        <p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), b.slot)}</p>
-        <button class="btn wide" type="button" data-home>${t("another")}</button>
+        ${waReady() ? `${b.saved === false ? `<p class="msg bad">${t("waUnsaved")}</p>` : ""}
+        <div class="send-op">
+          <p>${t("waNote")}</p>
+          <a class="btn wide" id="wa-send" href="${esc(waLink(a, b))}" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-chat"/></svg>${t("waSend")}</a>
+        </div>` : ""}
+        ${b.status === "accepted" ? `<p style="margin:0;color:var(--muted)">${t("showRef", esc(a.meet), b.slot)}</p>` : ""}
+        ${b.saved ? `<button class="btn wide" type="button" id="copy-trip">${t("keepLink")}</button>` : ""}
+        <button class="btn wide ghost" type="button" data-home>${t("another")}</button>
       </div>`;
+  const copy = $("#copy-trip");
+  if (copy) copy.onclick = async () => { try { await navigator.clipboard.writeText(tripLink(b.id)); copy.textContent = t("linkCopied"); } catch { prompt(t("keepLink"), tripLink(b.id)); } };
 }
 
 // A listing with beforeSunset leaves that many minutes before the sun sets where it starts, so its
@@ -1224,6 +1386,7 @@ function renderBooking(a, snap) {
           </fieldset>
 
           <div class="summary" id="summary"></div>
+          <p class="msg bad" id="e-send" role="alert" hidden></p>
           <button class="btn wide" type="submit">${t("confirm")}</button>
           <p class="fine">${t("fine")}</p>
         </div>
@@ -1293,7 +1456,7 @@ function renderBooking(a, snap) {
   }
   update();
 
-  form.addEventListener("submit", e => {
+  form.addEventListener("submit", async e => {
     e.preventDefault();
     const checks = [
       ["date", v => v && v >= $("#date").min && v <= $("#date").max, t("errDate")],
@@ -1311,9 +1474,33 @@ function renderBooking(a, snap) {
     if (firstBad) { firstBad.focus(); return; }
 
     const { total, chosen, picks } = update();
-    const ref = "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase() + "-" + a.country;
     const slot = form.querySelector("input[name=slot]:checked").value;
-    booked = { ref, iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), picks, riders: { ...riders }, total, first: $("#name").value.trim().split(" ")[0] };
+    const b = { iso: $("#date").value, slot, people, addons: chosen.map(o => o.id), picks, riders: { ...riders }, total,
+      first: $("#name").value.trim().split(" ")[0], name: $("#name").value.trim(),
+      email: $("#email").value.trim(), phone: $("#phone").value.trim(), notes: $("#notes").value.trim() };
+    // Pressing the button again after a failure sends the same id, so a request that did get through isn't saved twice
+    const key = JSON.stringify(b);
+    if (attempt.key !== key) attempt = { key, id: crypto.randomUUID(), ref: "KJ-" + Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, "X") + "-" + a.country };
+    b.id = attempt.id; b.ref = attempt.ref;
+    // Store the booking before confirming it. If that fails there is still the WhatsApp button, which
+    // gets it to the operator by hand - but with no WhatsApp number set there is no second way, and
+    // saying the request was sent would be a lie, so the form stays up and asks them to try again.
+    const submit = form.querySelector("button[type=submit]");
+    const sendErr = $("#e-send");
+    submit.disabled = true;
+    sendErr.hidden = true;
+    const failed = await saveBooking(a, b), stale = STALE.includes(failed);
+    b.saved = !failed;
+    submit.disabled = false;
+    if (failed && (stale || !waReady())) {
+      sendErr.textContent = t(stale ? "errStale" : "errSend");
+      sendErr.hidden = false;
+      sendErr.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    if (current !== a.id || !form.isConnected) return;   // they left the page while it was sending
+    booked = b;
+    if (b.saved) history.replaceState(null, "", "#trip-" + b.id);   // reloading, or coming back later, shows the answer
     showConfirm(a, booked);
     $("#panel").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
   });
@@ -1323,8 +1510,9 @@ function renderBooking(a, snap) {
 /* ---------- Navigation: switch views in the page (the artifact viewer doesn't pass hash changes through) ---------- */
 let current = null;
 function show(id, snap) {
-  const a = id && ACTIVITIES.find(x => x.id === id && isOpen(x));
+  const a = id && ACTIVITIES.find(x => x.id === id && (isOpen(x) || snap && snap.booked));   // a booked trip still opens after it goes off sale
   current = a ? a.id : null;
+  const gone = $("#trip-gone"); if (gone) gone.remove();
   $("#view-list").hidden = !!a;
   $("#view-book").hidden = !a;
   if (a) { renderBooking(a, snap); loadReviews(a.id); document.title = tx(a).title + " · Kjoser"; }
@@ -1372,7 +1560,12 @@ function routeId() {
   if (id && !ACTIVITIES.some(x => x.id === id && isOpen(x))) { history.replaceState(null, "", location.pathname + location.search); return null; }
   return id;
 }
-const onRoute = () => { const id = routeId(); if (id !== current) go(id, false); };
+const onRoute = () => {
+  if (location.hash === "#bookings") { openBookings(); return; }
+  if (tripId()) { openTrip(tripId()); return; }
+  const id = routeId();
+  if (id !== current || booked) go(id, false);
+};
 window.addEventListener("popstate", onRoute);
 window.addEventListener("hashchange", onRoute);
 $("#q").addEventListener("input", e => { state.q = e.target.value; renderGrid(); });
@@ -1551,8 +1744,11 @@ function renderAcct(msg = "", kind = "") {
     inner.innerHTML = `${top(t("signedInTitle"))}
       <div class="cartouche"><span class="glyph" aria-hidden="true">${esc(me.glyph)}</span><span class="name" dir="auto">${esc(me.name)}</span></div>
       <p>${t("signedInText")}</p>${msgP}
+      ${me.admin ? `<button type="button" class="btn wide" id="do-ops">${t("opsOpen")}</button>` : ""}
       <button type="button" class="btn ghost wide" id="do-logout">${t("logout")}</button>
       <button type="button" class="btn danger wide" id="do-delete">${t("deleteAccount")}</button>`;
+    // The account box steps aside: two stacked modal dialogs would trap focus in the wrong one.
+    if (me.admin) $("#do-ops").onclick = () => { skipRefocus = true; closeAcct(); openOps(); };
     $("#do-logout").onclick = async () => { try { await api("/auth/logout", { method: "POST", body: {} }); } catch {} setSession(null, null); closeAcct(); };
     $("#do-delete").onclick = async e => {
       if (!confirm(t("deleteConfirm"))) return;
@@ -1601,6 +1797,155 @@ function renderAcct(msg = "", kind = "") {
   };
 }
 document.addEventListener("click", e => { if (e.target.closest("#acct [data-close]")) closeAcct(); });
+
+/* ---------- The operator's bookings -----------------------------------------------------------
+   Opened from the account box, and only when the signed-in account is an admin. The list holds
+   guests' names, phone numbers and notes, so it is fetched fresh every time, kept in memory only
+   while the box is open, and never written anywhere. The admin flag on `me` only decides whether
+   the button is shown: the API checks the account again on every read.
+   -------------------------------------------------------------------------------------------- */
+const opsDlg = $("#ops");
+const ops = { rows: [], before: null, more: false, upcoming: true, busy: false, err: "" };
+
+function openOps() {
+  Object.assign(ops, { rows: [], before: null, more: false, upcoming: true, busy: true, err: "" });
+  renderOps();                       // fill it before it opens, so there is something to focus
+  if (!opsDlg.open) opsDlg.showModal();
+  ops.busy = false;
+  loadOps();
+}
+// #bookings, the link in the operator's alert: ask who it is first if nobody is signed in
+async function openBookings() {
+  history.replaceState(null, "", location.pathname + location.search);
+  if (!token) { openAcct(() => { if (me && me.admin) openOps(); }); return; }
+  try { setSession(token, (await api("/me")).user); } catch {}
+  if (me && me.admin) openOps(); else openAcct();
+}
+function closeOps() { if (opsDlg.open) opsDlg.close(); }
+opsDlg.addEventListener("click", e => { if (e.target === opsDlg) closeOps(); });
+// Nothing about a guest stays behind once the box is shut.
+opsDlg.addEventListener("close", () => { ops.rows = []; $("#ops-inner").innerHTML = ""; });
+
+async function loadOps(older = false) {
+  if (ops.busy) return;
+  ops.busy = true; ops.err = "";
+  renderOps();
+  try {
+    const q = new URLSearchParams();
+    if (ops.upcoming) q.set("upcoming", "1");
+    if (older && ops.before !== null) q.set("before", String(ops.before));
+    const out = await api("/bookings?" + q);
+    ops.rows = older ? ops.rows.concat(out.bookings) : out.bookings;
+    ops.before = out.before;
+    ops.more = !!out.more;
+  } catch (err) {
+    ops.err = errText(err);
+  }
+  ops.busy = false;
+  renderOps();
+}
+
+// "2 hours ago", in the operator's own English. Only ever used on created_at, which is a timestamp
+// in milliseconds from the server.
+const UNITS = [["year", 31536e6], ["month", 2592e6], ["week", 6048e5], ["day", 864e5], ["hour", 36e5], ["minute", 6e4]];
+function ago(ms) {
+  const diff = ms - Date.now();
+  for (const [unit, size] of UNITS) {
+    if (Math.abs(diff) >= size || unit === "minute") {
+      try { return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(Math.round(diff / size), unit); }
+      catch { return new Date(ms).toISOString().slice(0, 16).replace("T", " "); }
+    }
+  }
+}
+
+// Opens the operator's own WhatsApp on a chat with the guest, with the answer written in the guest's language
+function guestWa(r, a) {
+  const l = LANGS[r.lang] ? r.lang : "en";
+  let to = String(r.phone || "").trim();
+  to = /^\+/.test(to) ? to.replace(/\D/g, "") : to.replace(/\D/g, "").replace(/^00/, "").replace(/^(?=01\d{9}$)/, "2");   // 01x... is an Egyptian number typed without its country code
+  const title = ((ACT_I18N[l] || {})[r.activity_id] || a || { title: r.activity_id }).title;
+  const date = new Date(r.date + "T00:00:00").toLocaleDateString(LANGS[l].locale, { weekday: "long", day: "numeric", month: "long" });
+  return `https://wa.me/${to}?text=${encodeURIComponent((STR[l].guestMsg || STR.en.guestMsg)(r.status === "accepted", title, date, r.slot, r.ref, tripLink(r.id)))}`;
+}
+$("#ops-inner").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-answer]"); if (!btn) return;
+  btn.disabled = true;
+  try {
+    const { status } = await api(`/bookings/${btn.dataset.booking}/status`, { method: "POST", body: { status: btn.dataset.answer } });
+    const row = ops.rows.find(r => r.id === btn.dataset.booking); if (row) row.status = status;
+    renderOps();
+  } catch (err) { btn.disabled = false; btn.insertAdjacentHTML("afterend", `<span class="msg bad" role="alert">${esc(errText(err))}</span>`); }
+});
+
+// One booking as a card. Labels come from the English catalogue; an id the catalogue no longer has
+// (an activity taken off sale, a renamed add-on) falls back to the id itself, so an old booking
+// still reads rather than showing a blank.
+function bookingCard(r) {
+  const a = ACTIVITIES.find(x => x.id === r.activity_id);
+  const money = n => {
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: r.currency, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+    catch { return r.currency + " " + n; }
+  };
+  const day = new Date(r.date + "T00:00:00").toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const rows = [];
+  for (const [choiceId, optionId] of Object.entries(r.picks || {})) {
+    const c = (a && a.choices || []).find(x => x.id === choiceId);
+    const o = c && c.options.find(x => x.id === optionId);
+    rows.push([c ? c.label : choiceId, o ? o.label : optionId]);
+  }
+  if (r.riders > 0) rows.push(["Riders", t("opsRiders", r.riders)]);
+  for (const id of r.addons || []) {
+    const o = (a && a.addons || []).find(x => x.id === id);
+    rows.push(["Extra", o ? o.label : id]);
+  }
+  const phone = String(r.phone || "").replace(/[^\d+]/g, "");
+  return `<article class="bk">
+    <div class="bk-top"><span class="bk-ref">${esc(r.ref)}</span><span class="bk-when">${esc(day)} · ${esc(r.slot)}</span></div>
+    <span class="bk-status ${esc(r.status)}">${esc(t("opsStatus")[r.status] || r.status)}</span>
+    <h3>${esc(a ? a.title : r.activity_id)}</h3>
+    <dl>
+      <dt>Guest</dt><dd dir="auto">${esc(r.name)}</dd>
+      <dt>Phone</dt><dd>${phone ? `<a href="tel:${esc(phone)}">${esc(r.phone)}</a>` : t("opsNoPhone")}</dd>
+      <dt>Email</dt><dd>${r.email ? `<a href="mailto:${esc(r.email)}">${esc(r.email)}</a>` : t("opsNoEmail")}</dd>
+      <dt>Party</dt><dd>${t("opsPeople", r.people)}</dd>
+      ${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}
+      <dt>Total</dt><dd class="bk-total">${esc(money(r.total))}</dd>
+    </dl>
+    ${r.notes ? `<p class="bk-note" dir="auto">${esc(r.notes)}</p>` : ""}
+    <div class="bk-do">
+      ${r.status === "accepted" ? "" : `<button type="button" class="btn" data-answer="accepted" data-booking="${esc(r.id)}">${t("opsAccept")}</button>`}
+      ${r.status === "declined" ? "" : `<button type="button" class="btn ghost" data-answer="declined" data-booking="${esc(r.id)}">${t("opsDecline")}</button>`}
+      ${r.status === "requested" ? "" : `<a class="btn" href="${esc(guestWa(r, a))}" target="_blank" rel="noopener">${t("opsTell")}</a>`}
+    </div>
+    <p class="bk-made">${esc(t("opsMade", ago(r.created_at)))} · ${esc(String(r.lang || "en").toUpperCase())}</p>
+  </article>`;
+}
+
+function renderOps() {
+  const inner = $("#ops-inner");
+  const list = ops.err ? `<p class="msg bad" role="alert">${esc(ops.err)}</p>`
+    : ops.rows.length ? ops.rows.map(bookingCard).join("")
+    : ops.busy ? `<p class="msg" role="status">${t("opsLoading")}</p>`
+    : `<p class="msg" role="status">${ops.upcoming ? t("opsNoneUpcoming") : t("opsNone")}</p>`;
+  inner.innerHTML = `
+    <div class="ops-head">
+      <div class="acct-top"><h2 id="ops-title">${t("opsTitle")}</h2><button type="button" class="x-btn" data-close aria-label="${t("close")}">×</button></div>
+      <div class="ops-filter" role="group" aria-label="${t("opsTitle")}">
+        <button type="button" id="ops-up" aria-pressed="${ops.upcoming}">${t("opsUpcoming")}</button>
+        <button type="button" id="ops-all" aria-pressed="${!ops.upcoming}">${t("opsAll")}</button>
+      </div>
+    </div>
+    <div class="ops-list">${list}</div>
+    ${ops.more && !ops.err ? `<button type="button" class="btn ghost wide" id="ops-more"${ops.busy ? " disabled" : ""}>${ops.busy ? t("opsLoading") : t("opsMore")}</button>` : ""}
+    ${ops.err ? `<button type="button" class="btn ghost wide" id="ops-retry">${t("retry")}</button>` : ""}`;
+  const pick = up => () => { if (ops.upcoming === up) return; ops.upcoming = up; ops.before = null; ops.rows = []; loadOps(); };
+  $("#ops-up").onclick = pick(true);
+  $("#ops-all").onclick = pick(false);
+  const more = $("#ops-more"); if (more) more.onclick = () => loadOps(true);
+  const retry = $("#ops-retry"); if (retry) retry.onclick = () => loadOps();
+}
+
+document.addEventListener("click", e => { if (e.target.closest("#ops [data-close]")) closeOps(); });
 
 // Ratings on the cards
 const fmt1 = n => new Intl.NumberFormat(LANGS[lang].locale, { maximumFractionDigits: 1, minimumFractionDigits: 1 }).format(n);
@@ -1761,6 +2106,7 @@ renderChips();
 const startId = routeId();
 if (startId) renderGrid();
 show(startId);
+if (tripId() || location.hash === "#bookings") onRoute();
 // First load: the panel is visible from the start (it is in the HTML) and leaves once the first photos are in
 document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken, 0);

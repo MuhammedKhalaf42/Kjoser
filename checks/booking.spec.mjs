@@ -1,6 +1,8 @@
 // The booking form: price, validation, dates, confirmation and navigation.
 // The checks run against whatever is on sale (isOpen), so turning listings on or off doesn't break them.
-import { test, todo, expect, amount, noProblems, openActivity, fillDetails, loadData } from "./helpers.mjs";
+import { test, todo, expect, amount, noProblems, openActivity, fillDetails, loadData, stubBookings } from "./helpers.mjs";
+import { quote } from "../api/src/pricing.js";
+import { catalog as buildCatalog } from "../api/build-catalog.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const live = ACTIVITIES.filter(isOpen);
@@ -72,6 +74,7 @@ todo("Bad email and short phone are rejected, then accepted once fixed", { p: "P
   await expect(page.locator("#e-email")).toContainText("email");
   await expect(page.locator("#e-phone")).toContainText("phone");
   await expect(page.locator("#email")).toBeFocused();
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await expect(page.locator(".confirm")).toBeVisible();
@@ -114,10 +117,11 @@ todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmati
   await page.check(`text=${slot}`);
   await page.click("#plus");
   if (extra) await page.check("#ad-" + extra.id);
+  await stubBookings(page);
   await fillDetails(page, { name: "  Sara Ahmed " });
   await page.click("button[type=submit]");
   const c = page.locator(".confirm");
-  await expect(c.locator("h2")).toHaveText("You're booked, Sara.");
+  await expect(c.locator("h2")).toHaveText("Request sent, Sara.");
   await expect(c.locator(".ref")).toHaveText(/^KJ-[A-Z0-9]{4}-EG$/);
   await expect(c).toContainText(slot);
   await expect(c.locator(".row", { hasText: "People" })).toContainText("3");
@@ -128,6 +132,7 @@ todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmati
 todo("'Find another activity' returns to the list", { p: "P1", fix: "Make the confirmation's 'Find another activity' button go back to the list" }, async ({ page }) => {
   test.skip(!ID, "nothing is on sale");
   await openActivity(page, ID);
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.click("text=Find another activity");
@@ -153,10 +158,60 @@ todo("A confirmed booking is sent somewhere", { p: "Launch", fix: "Send bookings
   const sent = [];
   page.on("request", r => { if (r.method() !== "GET") sent.push(r.url()); });
   await openActivity(page, ID);
+  await stubBookings(page);
   await fillDetails(page);
   await page.click("button[type=submit]");
   await page.waitForTimeout(500);
   expect(sent, "Requests sent on confirm (none: the booking only exists on screen)").not.toEqual([]);
+});
+
+todo("The API works out the same total as the page", { p: "P0", fix: "Keep quote() in api/src/pricing.js in step with update() in index.html, or guests get 'the price has changed'" }, async ({ page }) => {
+  const catalog = JSON.parse(buildCatalog);
+  const problems = [];
+  for (const a of live) {
+    await openActivity(page, a.id);
+    for (const people of [1, 2, 3, 4, 6, 7, 8, 9, a.group].filter(n => n <= a.group)) for (const extras of [false, true]) {
+      const shown = await page.evaluate(([people, extras]) => {
+        while (+$("#people").textContent > people) $("#minus").click();
+        while (+$("#people").textContent < people) $("#plus").click();
+        for (const c of document.querySelectorAll("#book-form input[type=checkbox]")) if (c.checked !== extras) c.click();
+        for (const o of document.querySelectorAll("#book-form output[data-rider]")) for (let i = 0; i < people; i++) $(`#rd-${o.dataset.rider}-${extras ? "plus" : "minus"}`).click();
+        return $("#summary .total span:last-child").textContent;
+      }, [people, extras]);
+      const picks = Object.fromEntries((a.choices || []).map(c => [c.id, c.options[0].id]));
+      const total = quote(catalog[a.id], { people, picks, riders: extras && a.addons.some(o => o.per === "rider") ? people : 0, addons: extras ? a.addons.filter(o => o.per !== "rider").map(o => o.id) : [] });
+      if (amount(shown) !== total) problems.push(`${a.id}, ${people} people${extras ? " with every extra" : ""}: page ${shown}, API ${total}`);
+    }
+  }
+  noProblems(problems, "Totals that differ");
+});
+
+todo("The guest's link shows the operator's answer", { p: "P0", fix: "Check openTrip() and showConfirm(): #trip-<id> must show requested, accepted and declined bookings differently" }, async ({ page }) => {
+  test.skip(!ID, "nothing is on sale");
+  let status = "requested";
+  await page.route("**/bookings/*", r => r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" },
+    body: JSON.stringify({ ref: "KJ-TEST-EG", activity_id: ID, date: "2099-01-02", slot: "09:00", people: 2, total: 89, currency: "USD", status }) }));
+  for (const [s, heading] of [["requested", "Your booking request"], ["accepted", "Your booking is confirmed"], ["declined", "We can't run this trip"]]) {
+    status = s;
+    await page.goto("about:blank");
+    await page.goto("/#trip-3f2b8c1e-0000-4000-8000-000000000000");
+    await expect(page.locator(".confirm h2")).toHaveText(heading);
+    await expect(page.locator(".confirm .ref")).toHaveText("KJ-TEST-EG");
+  }
+});
+
+todo("A double send can't book twice", { p: "P0", fix: "Keep the booking id the same when the guest presses the button again after a failure" }, async ({ page }) => {
+  test.skip(!ID, "nothing is on sale");
+  const ids = [];
+  await page.route("**/bookings", r => { ids.push(r.request().postDataJSON().id); return ids.length === 1 ? r.abort("failed") : r.fulfill({ status: 200, contentType: "application/json", headers: { "Access-Control-Allow-Origin": "*" }, body: "{}" }); });
+  await openActivity(page, ID);
+  await fillDetails(page);
+  await page.click("button[type=submit]");
+  await expect(page.locator("#e-send")).toBeVisible();
+  await page.click("button[type=submit]");
+  await expect(page.locator(".confirm")).toBeVisible();
+  expect(ids[0]).toBeTruthy();
+  expect(ids[1]).toBe(ids[0]);
 });
 
 todo("The sunset sail is on the water at sunset, whatever the date", { p: "P0", fix: "Check sunsetAt() and slotsFor(): the boat must leave 25-40 minutes before sunset in Aswan, on Egyptian time" }, async ({ page }) => {
@@ -167,6 +222,7 @@ todo("The sunset sail is on the water at sunset, whatever the date", { p: "P0", 
     "2027-06-21": "19:39", "2027-08-15": "19:22", "2027-10-15": "18:22", "2027-11-25": "17:00", "2027-12-21": "17:05" };
   const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
   await openActivity(page, a.id);
+  await stubBookings(page);
   const got = await page.evaluate(([id, days]) => days.map(d => slotsFor(ACTIVITIES.find(x => x.id === id), d)[0]), [a.id, Object.keys(known)]);
   const early = Object.values(known).map((s, i) => mins(s) - mins(got[i]));
   noProblems(early.flatMap((m, i) => m < 25 || m > 40 ? [`${Object.keys(known)[i]}: leaves ${got[i]}, sunset ${Object.values(known)[i]}`] : []), "Wrong start times");

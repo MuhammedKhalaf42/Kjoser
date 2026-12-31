@@ -11,7 +11,11 @@ It is a single page, `index.html`, with no build step. Open it in a browser, or 
 ## Status: prototype
 
 - Prices, meeting points, coordinates and operator details are sample data.
-- Bookings are not stored and no payment is taken; the footer says so.
+- No payment is taken; guests pay the operator on the day.
+- Guests send a booking request. The API saves it (see `api/README.md`), alerts the operator, and the guest's page
+  shows whether it was accepted.
+- Optional: put the operator's number in `WHATSAPP_NUMBER` at the top of the script in `index.html` and the
+  confirmation also offers a "Send on WhatsApp" button. It is hidden while the number is the placeholder.
 
 ## Editing
 
@@ -24,7 +28,7 @@ All content lives in the script at the bottom of `index.html`:
   `PHOTOS` the new `w` and `h`, which the `<img>` uses as its intrinsic size.
 - `SOON_CITIES`: cities shown as "Soon". Remove `"Sharm El Sheikh"` to open it.
 - `open: false` on an activity: it keeps its card, marked "Soon", but can't be booked. Delete the flag to put it on sale. A whole city of them shows as a "Soon" city.
-- `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`. Prices are fixed US dollar figures (`cur: "USD"`) in every language; nothing converts them live.
+- `pricing: "group"` with `tiers`: one price for the whole boat, by group size. `groupFee` with `tiers`: a per-person price plus one charge per booking that steps up with the group (a bigger vehicle). `minTotal`: a floor on the per-person subtotal. Add-ons are `per: "person"`, `"booking"` or `"rider"`. Prices are fixed US dollar figures (`cur: "USD"`) in every language; nothing converts them live. After changing a price, a start time or `open`, run `npm run catalog` in `api/`, or the API refuses bookings at the new price.
 - `slots` are fixed start times. For a trip that has to catch the sunset, leave `slots` empty and set `beforeSunset` to the minutes before sunset it should leave; the start time then follows the date the guest picks.
 - `COUNTRIES`: add a country with `live: true` and give it activities.
 
@@ -72,6 +76,8 @@ The site works in English, Spanish and Chinese (Simplified). The EN / ES / ä¸­æ–
 - Spanish uses the same fonts as English. Chinese uses Noto Serif SC for headings and Noto Sans SC for body text, because the brand fonts have no Chinese characters.
 
 ## Tests
+
+GitHub runs every test below on each pull request and each change to `main` (`.github/workflows/checks.yml`). Don't merge a pull request with a red cross on **Website** or **Bookings and accounts**.
 
 Browser tests (Playwright) check the filters, the booking flow and the mobile "Book now" bar on a desktop and a phone screen. The site itself needs no install; this is only for the tests:
 

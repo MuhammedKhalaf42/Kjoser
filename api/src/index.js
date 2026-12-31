@@ -16,12 +16,32 @@
 //   GET    /reviews/:activityId                               -> { avg, count, reviews: [...] }
 //   PUT    /reviews/:activityId     (signed in) { stars, comment }
 //   DELETE /reviews/:activityId     (signed in)
+//   POST   /bookings                (public) a booking request -> { ref, status }
+//   GET    /bookings/:id            (public, by its private id)                 -> the booking without personal details
+//   POST   /bookings/:id/status     (admin)  { status: "accepted" | "declined" }
+//   GET    /bookings                (admin)  the operator's list, newest first  -> { bookings, more, before }
+
+import CATALOG from "./catalog.json";
+import { quote } from "./pricing.js";
 
 const CHALLENGE_TTL = 5 * 60 * 1000;            // a passkey prompt has 5 minutes
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;   // stay signed in for 30 days
 const MAX_BODY = 32 * 1024;
 const NAME_MAX = 30;
 const COMMENT_MAX = 500;
+// Bookings
+const PEOPLE_MAX = 50;          // the biggest group in the catalogue is 20; this is only a sanity cap
+const GUEST_NAME_MAX = 60;      // the lead traveller's name as on their ID, so roomier than an account name
+const DAY = 24 * 60 * 60 * 1000;
+const DAYS_AHEAD_MAX = 190;     // the page offers six months
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const NOTES_MAX = 500;
+const EMAIL_MAX = 100;
+const PHONE_MAX = 30;
+const SLOT_MAX = 5;
+const REF_MAX = 20;
+const PICK_MAX = 40;            // length of one choice/option/add-on id
+const LANGS = ["en", "es", "zh"];
 const GLYPHS = ["𓃒", "𓃗", "𓃠", "𓃭", "𓃯", "𓄿", "𓅃", "𓅓", "𓆈", "𓆉", "𓆏", "𓆣", "𓇋", "𓇳", "𓇼", "𓊝"];
 
 class HttpError extends Error {
@@ -50,6 +70,7 @@ export default {
       return Response.json({ error: "server_error" }, { status: 500, headers: cors });
     }
   },
+  async scheduled(controller, env) { await retryAlerts(env); },
 };
 
 async function route(request, env, url, origin, allowed, ctx) {
@@ -99,6 +120,32 @@ async function route(request, env, url, origin, allowed, ctx) {
       for (const r of results) ratings[r.activity_id] = { avg: r.avg, count: r.count };
       return cacheableJson({ ratings });
     });
+  }
+
+  if (path === "/bookings") {
+    if (m === "POST") {
+      // Guests book without an account; a signed-in guest is recorded, never required.
+      const user = await currentUser(request, env);
+      await limit(env.WRITE_LIMIT, user ? user.id : ip(request));
+      return createBooking(request, env, user, ctx);
+    }
+    // The operator's list. It holds guests' names, phone numbers and notes, so it is for an admin
+    // account only and is never cached anywhere.
+    if (m === "GET") {
+      await requireAdmin(request, env);
+      return listBookings(request, env);
+    }
+    throw new HttpError(405, "method_not_allowed");
+  }
+
+  const bm = path.match(/^\/bookings\/([0-9a-f-]{36})(\/status)?$/);
+  if (bm) {
+    if (!bm[2] && m === "GET") return bookingStatus(env, bm[1]);
+    if (bm[2] && m === "POST") {
+      await requireAdmin(request, env);
+      return setBookingStatus(request, env, bm[1]);
+    }
+    throw new HttpError(405, "method_not_allowed");
   }
 
   const rm = path.match(/^\/reviews\/([a-z0-9-]{1,60})$/);
@@ -379,6 +426,186 @@ async function putReview(request, env, user, activityId) {
   return Response.json({ ok: true });
 }
 
+/* ---------------- Bookings ---------------- */
+
+// A guest sends a request from the site; it is saved here, the operator is alerted, and the operator accepts or
+// declines it. Nobody has to be signed in: if a session token comes with it we note who booked.
+//
+// The page sends the total it showed the guest. The Worker works the total out again from its own copy of the
+// catalogue and refuses the booking if the two differ, so nobody can name their own price.
+async function createBooking(request, env, user, ctx) {
+  const body = await readJson(request);
+
+  // Made by the page and sent again unchanged on a retry, so a request that was saved but whose answer got lost
+  // isn't booked twice.
+  if (typeof body.id !== "string" || !UUID.test(body.id)) throw new HttpError(400, "bad_id");
+  const id = body.id;
+
+  const activityId = typeof body.activity_id === "string" ? body.activity_id : "";
+  const activity = Object.hasOwn(CATALOG, activityId) ? CATALOG[activityId] : null;
+  if (!activity) throw new HttpError(404, "unknown_activity");
+  if (!activity.open) throw new HttpError(409, "not_on_sale", "That activity isn't on sale right now.");
+
+  if (typeof body.ref !== "string" || body.ref.length > REF_MAX || !/^KJ-[A-Z0-9]{3,8}-[A-Z]{2}$/.test(body.ref)) {
+    throw new HttpError(400, "bad_ref", "That booking reference doesn't look right.");
+  }
+  const ref = body.ref;
+
+  const date = typeof body.date === "string" ? body.date : "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDate(date)) throw new HttpError(400, "bad_date", "Use a date like 2027-01-31.");
+  // Whichever time zone the guest is in, their own "tomorrow" is never earlier than yesterday in UTC.
+  if (date < isoDay(Date.now() - 24 * 60 * 60 * 1000)) throw new HttpError(400, "past_date", "That date has already passed.");
+  if (date > isoDay(Date.now() + DAYS_AHEAD_MAX * DAY)) throw new HttpError(400, "bad_date", "That date is too far ahead.");
+
+  if (typeof body.slot !== "string" || body.slot.length > SLOT_MAX || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.slot)) {
+    throw new HttpError(400, "bad_slot", "Pick a start time.");
+  }
+  const slot = body.slot;
+  // A sunset trip's start time moves with the date, and only the page works it out: 16:00-19:30 covers the year.
+  if (activity.beforeSunset ? slot < "16:00" || slot > "19:30" : !activity.slots.includes(slot)) throw new HttpError(409, "bad_slot", "That start time isn't available.");
+
+  const people = body.people;
+  if (!Number.isInteger(people) || people < 1 || people > PEOPLE_MAX) throw new HttpError(400, "bad_people", `Book for 1 to ${PEOPLE_MAX} people.`);
+
+  const riders = body.riders ?? 0;
+  if (!Number.isInteger(riders) || riders < 0 || riders > people) throw new HttpError(400, "bad_riders", "There can't be more riders than people.");
+
+  const picks = cleanIdMap(body.picks);
+  if (picks === null) throw new HttpError(400, "bad_picks");
+  const addons = cleanIdList(body.addons);
+  if (addons === null) throw new HttpError(400, "bad_addons");
+  const total = quote(activity, { people, picks, riders, addons });
+  if (total === null) throw new HttpError(400, "bad_options", "Those options don't go with this activity.");
+  const currency = activity.cur;
+  if (body.total !== total || body.currency !== currency) throw new HttpError(409, "price_changed", "The price has changed. Reload the page to see the new one.");
+
+  const name = cleanName(body.name, GUEST_NAME_MAX);
+  if (!name) throw new HttpError(400, "bad_name", `Use 1 to ${GUEST_NAME_MAX} characters for your name.`);
+  const phone = cleanText(body.phone ?? "", PHONE_MAX);
+  if (!phone || phone.replace(/\D/g, "").length < 7) throw new HttpError(400, "bad_phone", "Add a phone number with country code so the guide can reach you.");
+  // The email is optional: a booking is never turned away because the guest left it out.
+  const email = cleanText(body.email ?? "", EMAIL_MAX);
+  if (email === null || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) throw new HttpError(400, "bad_email", "Use an email address like name@example.com.");
+  const notes = cleanText(body.notes ?? "", NOTES_MAX);
+  if (notes === null) throw new HttpError(400, "bad_notes", `Keep your notes under ${NOTES_MAX} characters.`);
+  const lang = LANGS.includes(body.lang) ? body.lang : "en";
+
+  const { meta } = await env.DB.prepare(
+    `INSERT INTO bookings (id, ref, activity_id, date, slot, people, picks, riders, addons, total, currency, name, email, phone, notes, lang, user_id, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO NOTHING`
+  ).bind(id, ref, activityId, date, slot, people, JSON.stringify(picks), riders, JSON.stringify(addons), total, currency,
+    name, email, phone, notes, lang, user ? user.id : null, Date.now()).run();
+  if (meta.changes) {
+    console.log(JSON.stringify({ message: "booking saved", ref, activity: activityId, date, slot, people, riders, total, currency }));
+    ctx.waitUntil(alertOperator(env, { id, ref, activity_id: activityId, date, slot, people, total, currency }));
+  }
+  return Response.json({ ref, status: "requested" });
+}
+
+// What a guest sees at their private link. The id is a random UUID that only they and the operator have, and the
+// answer still leaves out names, contact details and notes.
+async function bookingStatus(env, id) {
+  const row = await env.DB.prepare("SELECT ref, activity_id, date, slot, people, total, currency, status FROM bookings WHERE id = ?").bind(id).first();
+  if (!row) throw new HttpError(404, "not_found");
+  return Response.json(row, { headers: { "Cache-Control": "no-store" } });
+}
+
+async function setBookingStatus(request, env, id) {
+  const { status } = await readJson(request);
+  if (status !== "accepted" && status !== "declined") throw new HttpError(400, "bad_status");
+  const { meta } = await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(status, id).run();
+  if (!meta.changes) throw new HttpError(404, "not_found");
+  return Response.json({ status });
+}
+
+// Tells the operator on Telegram that a request is waiting. It says what was booked but not by whom: names and
+// phone numbers stay in the operator's list. Never throws - the booking is already saved - and a failed alert is
+// left with alerted_at NULL for the scheduled retry below.
+async function alertOperator(env, b) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    console.error(JSON.stringify({ message: "booking alert not sent: Telegram is not set up", ref: b.ref }));
+    return;
+  }
+  const text = [`New booking request ${b.ref}`, CATALOG[b.activity_id]?.title || b.activity_id, `${b.date} at ${b.slot}`,
+    `${b.people} ${b.people === 1 ? "person" : "people"}, ${b.total} ${b.currency}`, "", `Accept or decline: ${env.SITE_URL}#bookings`].join("\n");
+  try {
+    const res = await fetch(`${env.TELEGRAM_API || "https://api.telegram.org"}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, link_preview_options: { is_disabled: true } }) });
+    await res.body?.cancel();
+    if (!res.ok) throw new Error(`Telegram answered ${res.status}`);
+    await env.DB.prepare("UPDATE bookings SET alerted_at = ? WHERE id = ?").bind(Date.now(), b.id).run();
+  } catch (err) {
+    // The URL holds the bot token, so only the error's own name or our own message is logged.
+    console.error(JSON.stringify({ message: "booking alert failed", ref: b.ref, error: /^Telegram/.test(err?.message) ? err.message : err?.name }));
+  }
+}
+
+// Every ten minutes: send again any alert that didn't go out. Skips the last minute, which may still be sending.
+async function retryAlerts(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, ref, activity_id, date, slot, people, total, currency FROM bookings WHERE alerted_at IS NULL AND status = 'requested' AND date >= ? AND created_at < ? ORDER BY created_at LIMIT 10"
+  ).bind(isoDay(Date.now() - DAY), Date.now() - 60 * 1000).all();
+  for (const b of results) await alertOperator(env, b);
+}
+
+// The operator's own list, newest first. A page at a time, because a busy season should not have
+// to arrive in one response: `before` is the created_at of the last booking on the page you have.
+const BOOKINGS_PAGE = 50;
+
+async function listBookings(request, env) {
+  const url = new URL(request.url);
+  const raw = url.searchParams.get("before");
+  const before = raw === null ? Number.MAX_SAFE_INTEGER : Number(raw);
+  if (!Number.isSafeInteger(before) || before < 0) throw new HttpError(400, "bad_before");
+  const upcoming = url.searchParams.get("upcoming") === "1";
+  // "Upcoming" is by the day the guest booked for, which is their own calendar day, so a booking
+  // stays on the list until that day is over anywhere - yesterday in UTC is close enough.
+  const from = isoDay(Date.now() - 24 * 60 * 60 * 1000);
+
+  const { results } = await env.DB.prepare(
+    `SELECT id, status, ref, activity_id, date, slot, people, picks, riders, addons, total, currency,
+            name, email, phone, notes, lang, created_at
+     FROM bookings WHERE created_at < ?${upcoming ? " AND date >= ?" : ""}
+     ORDER BY created_at DESC LIMIT ?`
+  ).bind(...(upcoming ? [before, from, BOOKINGS_PAGE + 1] : [before, BOOKINGS_PAGE + 1])).all();
+
+  const more = results.length > BOOKINGS_PAGE;
+  const bookings = results.slice(0, BOOKINGS_PAGE).map(r => ({
+    ...r,
+    picks: parseJson(r.picks, {}),
+    addons: parseJson(r.addons, []),
+  }));
+  return Response.json(
+    { bookings, more, before: more ? bookings[bookings.length - 1].created_at : null },
+    { headers: { "Cache-Control": "no-store" } });
+}
+
+// The two JSON columns were written by this Worker, but a hand-edited row should not take the
+// list down, so a column that will not parse comes back as empty rather than throwing.
+function parseJson(v, fallback) {
+  try { const x = JSON.parse(v); return x && typeof x === "object" ? x : fallback; }
+  catch { return fallback; }
+}
+
+const isoDay = ms => new Date(ms).toISOString().slice(0, 10);
+const isRealDate = d => { const ms = Date.parse(d + "T00:00:00Z"); return Number.isFinite(ms) && isoDay(ms) === d; };   // rejects 2027-02-31
+// Choice, option and add-on ids as index.html writes them: short and lower-case, so nothing surprising is stored
+const isId = s => typeof s === "string" && s.length >= 1 && s.length <= PICK_MAX && /^[a-z0-9-]+$/.test(s);
+function cleanIdMap(v) {
+  if (v == null) return {};
+  if (typeof v !== "object" || Array.isArray(v)) return null;
+  const keys = Object.keys(v);
+  if (keys.length > 10 || !keys.every(k => isId(k) && isId(v[k]))) return null;
+  return Object.fromEntries(keys.map(k => [k, v[k]]));
+}
+function cleanIdList(v) {
+  if (v == null) return [];
+  if (!Array.isArray(v) || v.length > 20 || !v.every(isId)) return null;
+  return [...v];
+}
+
 /* ---------------- Sessions ---------------- */
 
 // Starting a session is two statements. They are handed out rather than run here so that the
@@ -398,7 +625,7 @@ async function newSession(env, userId) {
 }
 
 const SESSION_USER_SQL =
-  "SELECT u.id, u.name, u.glyph FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?";
+  "SELECT u.id, u.name, u.glyph, u.admin FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?";
 
 // The stored form of the bearer token, or null when the call carries none.
 async function sessionHash(request) {
@@ -424,7 +651,17 @@ function bearer(request) {
   return m ? m[1] : null;
 }
 
-const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph });
+// admin is sent so the site knows whether to offer the bookings list. It decides nothing on its
+// own: every read of a booking is checked against the database again, here.
+const publicUser = u => ({ id: u.id, name: u.name, glyph: u.glyph, admin: !!u.admin });
+
+async function requireAdmin(request, env) {
+  const user = await requireUser(request, env);
+  // Deliberately the same answer a stranger gets. Whether this site has an operator's list at all
+  // is not something a signed-in visitor needs to learn by poking at it.
+  if (!user.admin) throw new HttpError(404, "not_found");
+  return user;
+}
 
 /* ---------------- WebAuthn checks ---------------- */
 
@@ -612,11 +849,11 @@ function str(v, max) {
 // Other format characters stay: ZWJ/ZWNJ, emoji tag sequences (flags), soft hyphen, Arabic signs. Newlines are kept.
 const INVISIBLE = /[\p{Cc}\p{Co}\p{Cn}\p{Cs}](?<!\n)|[\u061C\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\uFFF9-\uFFFB]/gu;
 
-function cleanName(v) {
+function cleanName(v, max = NAME_MAX) {
   if (typeof v !== "string") return null;
   // Keeps ZWJ/ZWNJ (U+200C/D), which emoji and scripts like Persian need
   const s = v.normalize("NFC").replace(INVISIBLE, "").replace(/\s+/g, " ").trim();
-  return s.length >= 1 && [...s].length <= NAME_MAX ? s : null;
+  return s.length >= 1 && [...s].length <= max ? s : null;
 }
 
 function cleanText(v, max) {
