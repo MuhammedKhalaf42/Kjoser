@@ -1,7 +1,8 @@
 // Catalogue checks: no browser, runs in milliseconds. Catches mistakes when editing ACTIVITIES / PHOTOS by hand.
 import fs from "node:fs";
 import path from "node:path";
-import { todo, noProblems, loadData, ROOT } from "./helpers.mjs";
+import { todo, noProblems, loadData, ROOT, expect } from "./helpers.mjs";
+import { catalog } from "../api/build-catalog.mjs";
 
 const { COUNTRIES, SOON_CITIES, TYPES, LEVELS, ACTIVITIES, PHOTOS, isOpen } = loadData();
 const each = (fn) => ACTIVITIES.flatMap(a => fn(a) || []);
@@ -104,4 +105,8 @@ todo("Photos are under 250 KB", { p: "P2", fix: "Compress large photos to under 
 
 todo("Live activities show photos of the real place", { p: "Launch", fix: "Replace stand-in photos on live activities with photos of the real venue" }, () => {
   noProblems(ACTIVITIES.filter(a => isOpen(a) && PHOTOS[a.id]?.note).map(a => `${a.id}: photo is ${PHOTOS[a.id].note}`), "Stand-in photos on live listings");
+});
+
+todo("The API's copy of the prices is up to date", { p: "P0", fix: "Run `npm run catalog` in api/ and commit api/src/catalog.json" }, () => {
+  expect(fs.readFileSync(path.join(ROOT, "api/src/catalog.json"), "utf8")).toBe(catalog);
 });

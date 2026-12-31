@@ -1,0 +1,49 @@
+# Tests every pull request and every change to main. A red cross means: don't merge.
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Website
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - name: Prices, booking form, languages, accessibility
+        if: always()
+        run: npm run todo
+
+  bookings:
+    name: Bookings and accounts
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm ci --prefix api
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:local --prefix api
+      - name: Start the site and the API, then book, accept and decline for real
+        # One step, because background programs don't reliably outlive the step that started them
+        run: |
+          PORT=8765 node checks/serve.mjs &
+          npm run dev:test --prefix api &
+          for i in $(seq 1 60); do
+            curl -sf http://localhost:8765/index.html > /dev/null && curl -sf http://localhost:8787/ > /dev/null && exec npm test --prefix api
+            sleep 1
+          done
+          echo "the site or the API never came up"; exit 1

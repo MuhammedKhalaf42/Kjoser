@@ -14,16 +14,32 @@ taken off sale, so its reviews and past bookings keep working.
 
 ## Bookings
 
-`POST /bookings` stores a confirmed booking in the `bookings` table. It is public: guests book without an
-account, and a session token, if one is sent, only records who booked.
+`POST /bookings` stores a booking **request**. It is public: guests book without an account, and a session
+token, if one is sent, only records who booked. The operator then accepts or declines it, and the guest's page
+(`#trip-<id>`) shows the answer.
 
-The `total` comes from the browser. The price list (per-person prices, group tiers, booking minimums,
-transport choices, add-ons) lives in `index.html`, and this Worker has no copy of it, so it cannot re-price a
-booking and stores the figure the guest was shown as sent. Everything that total is made of — `people`,
-`picks`, `riders`, `addons` — is stored beside it, so a total that doesn't add up can be found afterwards
-with a query. To check totals here instead, the catalogue has to become one shared source both sides read
-(for example a JSON file that `index.html` fetches and the Worker imports at build time); do not keep a
-second hand-written copy of the prices in this Worker.
+- **Price:** the Worker works out the total itself (`src/pricing.js`) from `src/catalog.json` and refuses a
+  booking whose total differs (`409 price_changed`). `catalog.json` is generated from `ACTIVITIES` in
+  `index.html`: run `npm run catalog` here after changing prices, start times or what is on sale, and commit it.
+- **Sent twice:** the page makes the booking's `id` and keeps it when the guest presses the button again, so a
+  retry is never a second booking.
+- `GET /bookings/<id>` is what the guest's link reads. The id is a random UUID, and the answer has no name,
+  contact details or notes.
+- `POST /bookings/<id>/status` with `{ "status": "accepted" | "declined" }` is for an admin account only.
+
+### Alerts
+
+Each new request sends the operator a Telegram message with the trip, date, group size and total, and a link to
+the list. It leaves out the guest's name and number. An alert that fails is sent again every ten minutes. To set
+it up, make a bot with @BotFather, send the bot any message, and find your chat id with
+`https://api.telegram.org/bot<token>/getUpdates`. Then:
+
+```sh
+npx wrangler secret put TELEGRAM_BOT_TOKEN
+npx wrangler secret put TELEGRAM_CHAT_ID
+```
+
+Until both are set, bookings are saved but nobody is told.
 
 ## The operator's list
 
@@ -62,8 +78,11 @@ npm run db:local      # create the local tables
 npm run dev           # wrangler dev, with http://localhost:8765 allowed as an origin
 ```
 
-End-to-end test (needs the site on port 8765 and Chromium):
+End-to-end test. It signs up, books, accepts and declines against a local Worker and database:
 
 ```sh
-CHROME=/opt/pw-browsers/chromium node test/e2e.mjs
+npm run db:local
+(cd .. && PORT=8765 node checks/serve.mjs) &
+npm run dev:test &     # the Worker, with alerts going to the test instead of Telegram
+npm test               # set CHROME=/path/to/chromium to use a browser you already have
 ```

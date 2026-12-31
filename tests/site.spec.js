@@ -28,7 +28,7 @@ test.describe("booking", () => {
   test("validates, then confirms a booking", async ({ page }) => {
     await page.goto("/");
     await page.locator("[data-open]").first().click();
-    await page.getByRole("button", { name: "Confirm booking" }).click();
+    await page.getByRole("button", { name: "Request booking" }).click();
     await expect(page.locator("#e-name")).not.toBeEmpty();
 
     await page.getByLabel("Full name").fill("Sara Ali");
@@ -42,11 +42,13 @@ test.describe("booking", () => {
       await route.fulfill({ status: 200, contentType: "application/json",
         headers: { "Access-Control-Allow-Origin": "*" }, body: JSON.stringify({ ref: sent.ref }) });
     });
-    await page.getByRole("button", { name: "Confirm booking" }).click();
+    await page.getByRole("button", { name: "Request booking" }).click();
     await expect(page.locator(".confirm")).toBeVisible();
     await expect(page.locator("#mbar")).toBeHidden();
     expect(sent).toMatchObject({ name: "Sara Ali", phone: "+20 100 123 4567", people: 2 });
     expect(await page.locator(".confirm .ref").innerText()).toBe(sent.ref);
+    // It is a request until the operator accepts it, so the page must not say it is booked
+    await expect(page.locator(".confirm h2")).toHaveText("Request sent, Sara.");
   });
 
   // Nobody is told they are booked when nothing was recorded. With no WhatsApp number set there is
@@ -58,11 +60,11 @@ test.describe("booking", () => {
     await page.getByLabel("Full name").fill("Sara Ali");
     await page.getByLabel("Email").fill("sara@example.com");
     await page.getByLabel("WhatsApp / phone").fill("+20 100 123 4567");
-    await page.getByRole("button", { name: "Confirm booking" }).click();
+    await page.getByRole("button", { name: "Request booking" }).click();
     await expect(page.locator("#e-send")).toBeVisible();
     await expect(page.locator("#e-send")).toContainText("hasn't been made");
     await expect(page.locator(".confirm")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Confirm booking" })).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Request booking" })).toBeEnabled();
   });
 
   // Regression: the earliest date was computed in UTC, so in Egypt just after midnight "tomorrow" came out as today

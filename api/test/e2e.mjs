@@ -3,6 +3,7 @@
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import http from "node:http";
 
 const SITE = process.env.SITE || "http://localhost:8765/";
 // An activity that is on sale (open in ACTIVITIES), so its booking page and review form render
@@ -10,6 +11,16 @@ const ACT = process.env.ACT || "aswan-highdam-philae";
 const SHOTS = process.env.SHOTS || "";
 const browser = await chromium.launch(process.env.CHROME ? { executablePath: process.env.CHROME } : {});
 const errors = [];
+// Stands in for Telegram: `npm run dev:test` points the Worker's alerts here
+const alerts = []; let telegramUp = true;
+const telegram = http.createServer((req, res) => {
+  let body = ""; req.on("data", d => { body += d; }).on("end", () => {
+    if (telegramUp) alerts.push(JSON.parse(body).text);
+    res.writeHead(telegramUp ? 200 : 500).end("{}");
+  });
+}).listen(8790);
+const until = async (f, what) => { for (let i = 0; i < 50; i++) { if (f()) return; await new Promise(r => setTimeout(r, 100)); } throw new Error("never happened: " + what); };
+const localDb = sql => execFileSync("npx", ["wrangler", "d1", "execute", "kjoser", "--local", "--command", sql], { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore" });
 let step = "";
 const log = s => { step = s; console.log("•", s); };
 
@@ -147,6 +158,14 @@ try {
   assert.equal(await p.locator(".confirm .msg.bad").count(), 0, "saved, so no failure notice");
   if (SHOTS) await p.screenshot({ path: SHOTS + "/booked.png", fullPage: true });
 
+  log("the operator is alerted, without the guest's name or number");
+  await until(() => alerts.some(x => x.includes(ref)), "an alert for " + ref);
+  const alert = alerts.find(x => x.includes(ref));
+  assert.match(alert, /Nubian village visit[\s\S]*2 people, 54 USD[\s\S]*#bookings$/);
+  assert.ok(!/Sara|100 123/.test(alert), "no personal details in the alert");
+  const tripUrl = p.url();
+  assert.match(tripUrl, /#trip-[0-9a-f-]{36}$/, "the guest has a link to come back to");
+
   log("the WhatsApp hand-off waits for a real number, and its message reads right");
   // While WHATSAPP_NUMBER is the placeholder in the repository the button is left out rather than
   // shown pointing at a number nobody answers, so the link is only checked when a number is set.
@@ -175,23 +194,75 @@ try {
   assert.equal(await p.locator("#do-ops").count(), 0, "a plain account is not offered the list");
   await p.keyboard.press("Escape");
 
-  execFileSync("npx", ["wrangler", "d1", "execute", "kjoser", "--local", "--command", "UPDATE users SET admin = 1 WHERE name = 'Layla'"],
-    { cwd: new URL("..", import.meta.url).pathname, stdio: "ignore" });
-  await p.reload(); await p.waitForSelector("#acct-btn");
-  await p.click("#acct-btn"); await p.click("#do-ops");
+  const bookingId = tripUrl.split("#trip-")[1];
+  const answer = status => p.evaluate(([id, status]) => fetch(API + "/bookings/" + id + "/status", { method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + localStorage.getItem("kjoser-token") }, body: JSON.stringify({ status }) }).then(r => r.status), [bookingId, status]);
+  assert.equal(await answer("accepted"), 404, "a guest can't accept their own booking");
+
+  localDb("UPDATE users SET admin = 1 WHERE name = 'Layla'");
+  await p.goto("about:blank"); await p.goto(SITE + "#bookings");   // the link in the alert
   await p.waitForSelector("#ops .bk");
   const card = await p.locator("#ops .bk", { hasText: ref }).first().innerText();
   for (const bit of [ref, "Nubian village visit", "Sara Ahmed", "+20 100 123 4567", "sara@example.com", "2 people", "1 rider", "Hotel Nile, one vegetarian"]) {
     assert.ok(card.includes(bit), `the operator's card says "${bit}" (got: ${card})`);
   }
-  if (SHOTS) await p.screenshot({ path: SHOTS + "/bookings.png", fullPage: true });
+  log("the operator accepts, and the guest's page says so");
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(tripUrl);
+  await guest.waitForSelector(".confirm .tick.wait");
+  assert.ok(!(await guest.textContent(".confirm")).includes("Sara"), "the link shows no personal details");
+  const mine = p.locator("#ops .bk", { hasText: ref });
+  await mine.locator('[data-answer="accepted"]').click();
+  await mine.locator(".bk-status.accepted").waitFor();
+  const tell = decodeURIComponent(await mine.locator('a[href^="https://wa.me/"]').getAttribute("href"));
+  assert.match(tell, /^https:\/\/wa\.me\/201001234567\?text=.*confirmed.*Nubian village visit/);
+  assert.ok(tell.includes(tripUrl), "the WhatsApp message carries the guest's link");
+  if (SHOTS) await p.screenshot({ path: SHOTS + "/bookings.png" });
+  await guest.evaluate(() => checkTrip());
+  await guest.getByText("Your booking is confirmed").waitFor();
+  if (SHOTS) await guest.screenshot({ path: SHOTS + "/accepted.png", fullPage: true });
+  await mine.locator('[data-answer="declined"]').click();
+  await mine.locator(".bk-status.declined").waitFor();
+  await guest.evaluate(() => checkTrip());
+  await guest.getByText("We can't run this trip").waitFor();
   assert.equal(await p.evaluate(() => fetch(API + "/bookings").then(r => r.status)), 401, "signed out, no list");
   await p.keyboard.press("Escape");
+
+  // A direct call to the API, the way someone would who wants a cheaper price or a second copy
+  const day = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10);
+  const send = over => p.evaluate(async body => {
+    const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    return { status: r.status, body: await r.json().catch(() => ({})) };
+  }, { id: crypto.randomUUID(), ref: "KJ-TEST-EG", activity_id: "aswan-highdam-philae", date: day, slot: "09:00", people: 2, picks: {}, riders: 0,
+    addons: [], total: 89, currency: "USD", name: "Test Traveller", phone: "+20 100 123 4567", ...over });
+
+  log("the API refuses a changed price, a closed trip, a made-up time, extras and group size");
+  for (const [over, status, error] of [[{ total: 1 }, 409, "price_changed"], [{ currency: "EGP" }, 409, "price_changed"],
+    [{ activity_id: "aswan-cataract-tea", total: 85 }, 409, "not_on_sale"], [{ slot: "03:00" }, 409, "bad_slot"],
+    [{ addons: ["free-lunch"] }, 400, "bad_options"], [{ riders: 1 }, 400, "bad_options"], [{ people: 21 }, 400, "bad_options"],
+    [{ date: "2099-01-01" }, 400, "bad_date"], [{ activity_id: "constructor" }, 404, "unknown_activity"], [{ id: "x" }, 400, "bad_id"]]) {
+    const r = await send(over);
+    assert.deepEqual([r.status, r.body.error], [status, error], JSON.stringify(over));
+  }
+
+  log("the same request sent twice is one booking and one alert; a failed alert is sent again");
+  telegramUp = false;
+  const twice = { id: crypto.randomUUID(), ref: "KJ-TWIN-EG" };
+  assert.equal((await send(twice)).status, 200);
+  assert.equal((await send(twice)).status, 200);
+  await new Promise(r => setTimeout(r, 1000));
+  assert.ok(!alerts.some(x => x.includes("KJ-TWIN-EG")), "Telegram was down");
+  telegramUp = true;
+  localDb("UPDATE bookings SET created_at = created_at - 120000 WHERE ref = 'KJ-TWIN-EG'");
+  await fetch("http://localhost:8787/__scheduled?cron=*");
+  await until(() => alerts.some(x => x.includes("KJ-TWIN-EG")), "the retried alert");
+  await fetch("http://localhost:8787/__scheduled?cron=*");
+  assert.equal(alerts.filter(x => x.includes("KJ-TWIN-EG")).length, 1, "alerted once");
 
   log("the API refuses a booking for an unknown activity");
   const refused = await p.evaluate(async () => {
     const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: "KJ-TEST-EG", activity_id: "not-an-activity", date: "2099-01-01", slot: "09:00",
+      body: JSON.stringify({ id: crypto.randomUUID(), ref: "KJ-TEST-EG", activity_id: "not-an-activity", date: "2099-01-01", slot: "09:00",
         people: 2, total: 100, currency: "EGP", name: "Test Traveller", phone: "+20 100 123 4567" }) });
     return { status: r.status, body: await r.json().catch(() => ({})) };
   });
@@ -201,8 +272,8 @@ try {
   log("the API refuses a booking with no phone number");
   const noPhone = await p.evaluate(async () => {
     const r = await fetch(API + "/bookings", { method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ref: "KJ-TEST-EG", activity_id: "aswan-gym", date: "2099-01-01", slot: "06:00",
-        people: 2, total: 600, currency: "EGP", name: "Test Traveller", phone: "" }) });
+      body: JSON.stringify({ id: crypto.randomUUID(), ref: "KJ-TEST-EG", activity_id: "aswan-highdam-philae", date: new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), slot: "09:00",
+        people: 2, total: 89, currency: "USD", name: "Test Traveller", phone: "" }) });
     return { status: r.status, body: await r.json().catch(() => ({})) };
   });
   assert.equal(noPhone.status, 400);
@@ -216,4 +287,5 @@ try {
   process.exitCode = 1;
 } finally {
   await browser.close();
+  telegram.close();
 }

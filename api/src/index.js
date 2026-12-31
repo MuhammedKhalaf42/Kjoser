@@ -16,8 +16,13 @@
 //   GET    /reviews/:activityId                               -> { avg, count, reviews: [...] }
 //   PUT    /reviews/:activityId     (signed in) { stars, comment }
 //   DELETE /reviews/:activityId     (signed in)
-//   POST   /bookings                (public) a confirmed booking                 -> { ref }
+//   POST   /bookings                (public) a booking request -> { ref, status }
+//   GET    /bookings/:id            (public, by its private id)                 -> the booking without personal details
+//   POST   /bookings/:id/status     (admin)  { status: "accepted" | "declined" }
 //   GET    /bookings                (admin)  the operator's list, newest first  -> { bookings, more, before }
+
+import CATALOG from "./catalog.json";
+import { quote } from "./pricing.js";
 
 const CHALLENGE_TTL = 5 * 60 * 1000;            // a passkey prompt has 5 minutes
 const SESSION_TTL = 30 * 24 * 60 * 60 * 1000;   // stay signed in for 30 days
@@ -27,7 +32,9 @@ const COMMENT_MAX = 500;
 // Bookings
 const PEOPLE_MAX = 50;          // the biggest group in the catalogue is 20; this is only a sanity cap
 const GUEST_NAME_MAX = 60;      // the lead traveller's name as on their ID, so roomier than an account name
-const TOTAL_MAX = 1e7;
+const DAY = 24 * 60 * 60 * 1000;
+const DAYS_AHEAD_MAX = 190;     // the page offers six months
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const NOTES_MAX = 500;
 const EMAIL_MAX = 100;
 const PHONE_MAX = 30;
@@ -63,6 +70,7 @@ export default {
       return Response.json({ error: "server_error" }, { status: 500, headers: cors });
     }
   },
+  async scheduled(controller, env) { await retryAlerts(env); },
 };
 
 async function route(request, env, url, origin, allowed, ctx) {
@@ -119,13 +127,23 @@ async function route(request, env, url, origin, allowed, ctx) {
       // Guests book without an account; a signed-in guest is recorded, never required.
       const user = await currentUser(request, env);
       await limit(env.WRITE_LIMIT, user ? user.id : ip(request));
-      return createBooking(request, env, user);
+      return createBooking(request, env, user, ctx);
     }
     // The operator's list. It holds guests' names, phone numbers and notes, so it is for an admin
     // account only and is never cached anywhere.
     if (m === "GET") {
       await requireAdmin(request, env);
       return listBookings(request, env);
+    }
+    throw new HttpError(405, "method_not_allowed");
+  }
+
+  const bm = path.match(/^\/bookings\/([0-9a-f-]{36})(\/status)?$/);
+  if (bm) {
+    if (!bm[2] && m === "GET") return bookingStatus(env, bm[1]);
+    if (bm[2] && m === "POST") {
+      await requireAdmin(request, env);
+      return setBookingStatus(request, env, bm[1]);
     }
     throw new HttpError(405, "method_not_allowed");
   }
@@ -410,18 +428,23 @@ async function putReview(request, env, user, activityId) {
 
 /* ---------------- Bookings ---------------- */
 
-// A guest fills in the form on the site, taps "Confirm booking", and the page posts the booking here before
-// showing the confirmation. Nobody has to be signed in: if a session token comes with it we note who booked.
+// A guest sends a request from the site; it is saved here, the operator is alerted, and the operator accepts or
+// declines it. Nobody has to be signed in: if a session token comes with it we note who booked.
 //
-// `total` is the figure the page worked out and showed the guest. The price list lives in index.html and the
-// Worker has no copy of it, so the total cannot be recomputed here and is stored as sent — together with
-// everything it is made of (people, picks, riders, addons), so a total that doesn't add up can be spotted
-// later. See api/README.md.
-async function createBooking(request, env, user) {
+// The page sends the total it showed the guest. The Worker works the total out again from its own copy of the
+// catalogue and refuses the booking if the two differ, so nobody can name their own price.
+async function createBooking(request, env, user, ctx) {
   const body = await readJson(request);
 
+  // Made by the page and sent again unchanged on a retry, so a request that was saved but whose answer got lost
+  // isn't booked twice.
+  if (typeof body.id !== "string" || !UUID.test(body.id)) throw new HttpError(400, "bad_id");
+  const id = body.id;
+
   const activityId = typeof body.activity_id === "string" ? body.activity_id : "";
-  if (!activityIds(env).includes(activityId)) throw new HttpError(404, "unknown_activity");
+  const activity = Object.hasOwn(CATALOG, activityId) ? CATALOG[activityId] : null;
+  if (!activity) throw new HttpError(404, "unknown_activity");
+  if (!activity.open) throw new HttpError(409, "not_on_sale", "That activity isn't on sale right now.");
 
   if (typeof body.ref !== "string" || body.ref.length > REF_MAX || !/^KJ-[A-Z0-9]{3,8}-[A-Z]{2}$/.test(body.ref)) {
     throw new HttpError(400, "bad_ref", "That booking reference doesn't look right.");
@@ -432,11 +455,14 @@ async function createBooking(request, env, user) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !isRealDate(date)) throw new HttpError(400, "bad_date", "Use a date like 2027-01-31.");
   // Whichever time zone the guest is in, their own "tomorrow" is never earlier than yesterday in UTC.
   if (date < isoDay(Date.now() - 24 * 60 * 60 * 1000)) throw new HttpError(400, "past_date", "That date has already passed.");
+  if (date > isoDay(Date.now() + DAYS_AHEAD_MAX * DAY)) throw new HttpError(400, "bad_date", "That date is too far ahead.");
 
   if (typeof body.slot !== "string" || body.slot.length > SLOT_MAX || !/^([01]\d|2[0-3]):[0-5]\d$/.test(body.slot)) {
     throw new HttpError(400, "bad_slot", "Pick a start time.");
   }
   const slot = body.slot;
+  // A sunset trip's start time moves with the date, and only the page works it out: 16:00-19:30 covers the year.
+  if (activity.beforeSunset ? slot < "16:00" || slot > "19:30" : !activity.slots.includes(slot)) throw new HttpError(409, "bad_slot", "That start time isn't available.");
 
   const people = body.people;
   if (!Number.isInteger(people) || people < 1 || people > PEOPLE_MAX) throw new HttpError(400, "bad_people", `Book for 1 to ${PEOPLE_MAX} people.`);
@@ -444,16 +470,14 @@ async function createBooking(request, env, user) {
   const riders = body.riders ?? 0;
   if (!Number.isInteger(riders) || riders < 0 || riders > people) throw new HttpError(400, "bad_riders", "There can't be more riders than people.");
 
-  const total = body.total;
-  if (typeof total !== "number" || !Number.isFinite(total) || total < 0 || total > TOTAL_MAX) throw new HttpError(400, "bad_total", "That total doesn't look right.");
-
-  if (typeof body.currency !== "string" || !/^[A-Z]{3}$/.test(body.currency)) throw new HttpError(400, "bad_currency");
-  const currency = body.currency;
-
   const picks = cleanIdMap(body.picks);
   if (picks === null) throw new HttpError(400, "bad_picks");
   const addons = cleanIdList(body.addons);
   if (addons === null) throw new HttpError(400, "bad_addons");
+  const total = quote(activity, { people, picks, riders, addons });
+  if (total === null) throw new HttpError(400, "bad_options", "Those options don't go with this activity.");
+  const currency = activity.cur;
+  if (body.total !== total || body.currency !== currency) throw new HttpError(409, "price_changed", "The price has changed. Reload the page to see the new one.");
 
   const name = cleanName(body.name, GUEST_NAME_MAX);
   if (!name) throw new HttpError(400, "bad_name", `Use 1 to ${GUEST_NAME_MAX} characters for your name.`);
@@ -466,13 +490,64 @@ async function createBooking(request, env, user) {
   if (notes === null) throw new HttpError(400, "bad_notes", `Keep your notes under ${NOTES_MAX} characters.`);
   const lang = LANGS.includes(body.lang) ? body.lang : "en";
 
-  await env.DB.prepare(
+  const { meta } = await env.DB.prepare(
     `INSERT INTO bookings (id, ref, activity_id, date, slot, people, picks, riders, addons, total, currency, name, email, phone, notes, lang, user_id, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).bind(crypto.randomUUID(), ref, activityId, date, slot, people, JSON.stringify(picks), riders, JSON.stringify(addons), total, currency,
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+     ON CONFLICT (id) DO NOTHING`
+  ).bind(id, ref, activityId, date, slot, people, JSON.stringify(picks), riders, JSON.stringify(addons), total, currency,
     name, email, phone, notes, lang, user ? user.id : null, Date.now()).run();
-  console.log(JSON.stringify({ message: "booking saved", ref, activity: activityId, date, slot, people, riders, total, currency }));
-  return Response.json({ ref });
+  if (meta.changes) {
+    console.log(JSON.stringify({ message: "booking saved", ref, activity: activityId, date, slot, people, riders, total, currency }));
+    ctx.waitUntil(alertOperator(env, { id, ref, activity_id: activityId, date, slot, people, total, currency }));
+  }
+  return Response.json({ ref, status: "requested" });
+}
+
+// What a guest sees at their private link. The id is a random UUID that only they and the operator have, and the
+// answer still leaves out names, contact details and notes.
+async function bookingStatus(env, id) {
+  const row = await env.DB.prepare("SELECT ref, activity_id, date, slot, people, total, currency, status FROM bookings WHERE id = ?").bind(id).first();
+  if (!row) throw new HttpError(404, "not_found");
+  return Response.json(row, { headers: { "Cache-Control": "no-store" } });
+}
+
+async function setBookingStatus(request, env, id) {
+  const { status } = await readJson(request);
+  if (status !== "accepted" && status !== "declined") throw new HttpError(400, "bad_status");
+  const { meta } = await env.DB.prepare("UPDATE bookings SET status = ? WHERE id = ?").bind(status, id).run();
+  if (!meta.changes) throw new HttpError(404, "not_found");
+  return Response.json({ status });
+}
+
+// Tells the operator on Telegram that a request is waiting. It says what was booked but not by whom: names and
+// phone numbers stay in the operator's list. Never throws - the booking is already saved - and a failed alert is
+// left with alerted_at NULL for the scheduled retry below.
+async function alertOperator(env, b) {
+  if (!env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    console.error(JSON.stringify({ message: "booking alert not sent: Telegram is not set up", ref: b.ref }));
+    return;
+  }
+  const text = [`New booking request ${b.ref}`, CATALOG[b.activity_id]?.title || b.activity_id, `${b.date} at ${b.slot}`,
+    `${b.people} ${b.people === 1 ? "person" : "people"}, ${b.total} ${b.currency}`, "", `Accept or decline: ${env.SITE_URL}#bookings`].join("\n");
+  try {
+    const res = await fetch(`${env.TELEGRAM_API || "https://api.telegram.org"}/bot${env.TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, signal: AbortSignal.timeout(10000),
+      body: JSON.stringify({ chat_id: env.TELEGRAM_CHAT_ID, text, link_preview_options: { is_disabled: true } }) });
+    await res.body?.cancel();
+    if (!res.ok) throw new Error(`Telegram answered ${res.status}`);
+    await env.DB.prepare("UPDATE bookings SET alerted_at = ? WHERE id = ?").bind(Date.now(), b.id).run();
+  } catch (err) {
+    // The URL holds the bot token, so only the error's own name or our own message is logged.
+    console.error(JSON.stringify({ message: "booking alert failed", ref: b.ref, error: /^Telegram/.test(err?.message) ? err.message : err?.name }));
+  }
+}
+
+// Every ten minutes: send again any alert that didn't go out. Skips the last minute, which may still be sending.
+async function retryAlerts(env) {
+  const { results } = await env.DB.prepare(
+    "SELECT id, ref, activity_id, date, slot, people, total, currency FROM bookings WHERE alerted_at IS NULL AND status = 'requested' AND date >= ? AND created_at < ? ORDER BY created_at LIMIT 10"
+  ).bind(isoDay(Date.now() - DAY), Date.now() - 60 * 1000).all();
+  for (const b of results) await alertOperator(env, b);
 }
 
 // The operator's own list, newest first. A page at a time, because a busy season should not have
@@ -490,7 +565,7 @@ async function listBookings(request, env) {
   const from = isoDay(Date.now() - 24 * 60 * 60 * 1000);
 
   const { results } = await env.DB.prepare(
-    `SELECT ref, activity_id, date, slot, people, picks, riders, addons, total, currency,
+    `SELECT id, status, ref, activity_id, date, slot, people, picks, riders, addons, total, currency,
             name, email, phone, notes, lang, created_at
      FROM bookings WHERE created_at < ?${upcoming ? " AND date >= ?" : ""}
      ORDER BY created_at DESC LIMIT ?`

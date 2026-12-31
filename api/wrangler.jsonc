@@ -11,7 +11,12 @@
     "logs": { "enabled": true, "head_sampling_rate": 1 },
     "traces": { "enabled": true, "head_sampling_rate": 0.1 }
   },
+  // Sends again any booking alert that failed (see scheduled in src/index.js)
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // Secrets, set with `npx wrangler secret put <NAME>`: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID (see README.md)
   "vars": {
+    // Where the link in a booking alert points
+    "SITE_URL": "https://muhammedkhalaf42.github.io/Kjoser/",
     // Sites allowed to use passkeys and call this API (comma separated, no trailing slash)
     "ALLOWED_ORIGINS": "https://muhammedkhalaf42.github.io",
     // Activities that can be reviewed (ids from index.html)

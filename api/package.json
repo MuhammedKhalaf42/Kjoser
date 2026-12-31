@@ -4,9 +4,12 @@
   "description": "Kjoser passkey accounts and reviews (Cloudflare Worker + D1).",
   "scripts": {
     "dev": "wrangler dev --var ALLOWED_ORIGINS:http://localhost:8765",
+    "dev:test": "wrangler dev --port 8787 --test-scheduled --var ALLOWED_ORIGINS:http://localhost:8765 --var SITE_URL:http://localhost:8765/ --var TELEGRAM_API:http://127.0.0.1:8790 --var TELEGRAM_BOT_TOKEN:test --var TELEGRAM_CHAT_ID:42",
+    "test": "node test/e2e.mjs",
     "db:local": "wrangler d1 execute kjoser --local --file schema.sql",
     "db:remote": "wrangler d1 execute kjoser --remote --file schema.sql",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "catalog": "node build-catalog.mjs --write"
   },
   "devDependencies": {
     "wrangler": "^4"
