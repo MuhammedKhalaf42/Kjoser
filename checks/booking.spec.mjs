@@ -1,6 +1,6 @@
 // The booking form: price, validation, dates, confirmation and navigation.
 // The checks run against whatever is on sale (isOpen), so turning listings on or off doesn't break them.
-import { test, todo, expect, amount, openActivity, fillDetails, loadData, stubBookings } from "./helpers.mjs";
+import { test, todo, expect, amount, noProblems, openActivity, fillDetails, loadData, stubBookings } from "./helpers.mjs";
 
 const { ACTIVITIES, isOpen } = loadData();
 const live = ACTIVITIES.filter(isOpen);
@@ -19,29 +19,29 @@ const due = n => base(n) + perBooking(n);
 todo("Total adds per-person, per-booking and vehicle charges correctly", { p: "P0", fix: "Fix the price total in renderBooking() update(): per-person price × people, plus the groupFee tier for the group size, plus each add-on" }, async ({ page }) => {
   test.skip(!ID, "nothing is on sale");
   await openActivity(page, ID);
-  expect(await total(page), "2 people, no add-ons").toBe(due(2));
+  expect(await total(page), "2 people, no add-ons").toBeCloseTo(due(2), 2);
   await page.click("#plus");
-  expect(await total(page), "3 people, no add-ons").toBe(due(3));
+  expect(await total(page), "3 people, no add-ons").toBeCloseTo(due(3), 2);
   for (const o of A.addons.filter(o => o.per !== "rider")) {
     await page.check("#ad-" + o.id);
-    expect(await total(page), `3 people + ${o.id} (per ${o.per})`).toBe(due(3) + (o.per === "person" ? o.price * 3 : o.price));
+    expect(await total(page), `3 people + ${o.id} (per ${o.per})`).toBeCloseTo(due(3) + (o.per === "person" ? o.price * 3 : o.price), 2);
     await page.uncheck("#ad-" + o.id);
   }
-  expect(await total(page), "back to 3 people with no add-ons").toBe(due(3));
+  expect(await total(page), "back to 3 people with no add-ons").toBeCloseTo(due(3), 2);
 });
 
-todo("The High Dam and Philae trip charges the prices we quote", { p: "P0", fix: "Check aswan-highdam-philae in ACTIVITIES: 750 per person for the two tickets, transport 1,450 / 1,850 / 3,200 by group size, helper 500 per booking" }, async ({ page }) => {
+todo("The High Dam and Philae trip charges the prices we quote", { p: "P0", fix: "Check aswan-highdam-philae in ACTIVITIES: 20 per person for the two tickets, transport 49 / 59 / 99 by group size, helper 19 per booking (US dollars)" }, async ({ page }) => {
   const a = live.find(x => x.id === "aswan-highdam-philae");
   test.skip(!a, "the High Dam and Philae trip is not on sale");
   await openActivity(page, a.id);
-  expect(await total(page), "2 people: tickets 1,500 + limousine 1,450").toBe(2950);
+  expect(await total(page), "2 people: tickets 40 + limousine 49").toBe(89);
   await page.click("#plus");
-  expect(await total(page), "3 people: tickets 2,250 + Hiace 1,850").toBe(4100);
+  expect(await total(page), "3 people: tickets 60 + Hiace 59").toBe(119);
   await page.check("#ad-helper");
-  expect(await total(page), "3 people + helper").toBe(4600);
+  expect(await total(page), "3 people + helper").toBe(138);
   await page.uncheck("#ad-helper");
   for (let i = 3; i < 9; i++) await page.click("#plus");
-  expect(await total(page), "9 people: tickets 6,750 + minibus 3,200").toBe(9950);
+  expect(await total(page), "9 people: tickets 180 + minibus 99").toBe(279);
 });
 
 todo("People stepper stops at 1 and at the group size", { p: "P0", fix: "Keep the people stepper between 1 and the activity's group size" }, async ({ page }) => {
@@ -124,7 +124,7 @@ todo("Confirmation repeats what was booked", { p: "P0", fix: "Fix the confirmati
   await expect(c).toContainText(slot);
   await expect(c.locator(".row", { hasText: "People" })).toContainText("3");
   if (extra) await expect(c).toContainText(extra.label);
-  expect(await c.locator(".total span").last().textContent().then(amount)).toBe(due(3) + (extra ? extra.price : 0));
+  expect(await c.locator(".total span").last().textContent().then(amount)).toBeCloseTo(due(3) + (extra ? extra.price : 0), 2);
 });
 
 todo("'Find another activity' returns to the list", { p: "P1", fix: "Make the confirmation's 'Find another activity' button go back to the list" }, async ({ page }) => {
@@ -161,4 +161,28 @@ todo("A confirmed booking is sent somewhere", { p: "Launch", fix: "Send bookings
   await page.click("button[type=submit]");
   await page.waitForTimeout(500);
   expect(sent, "Requests sent on confirm (none: the booking only exists on screen)").not.toEqual([]);
+});
+
+todo("The sunset sail is on the water at sunset, whatever the date", { p: "P0", fix: "Check sunsetAt() and slotsFor(): the boat must leave 25-40 minutes before sunset in Aswan, on Egyptian time" }, async ({ page }) => {
+  const a = live.find(x => x.beforeSunset);
+  test.skip(!a, "nothing on sale follows the sunset");
+  // Sunset in Aswan from sunrise-sunset.org, as Egyptian clock time. The clocks change on 30 April 2027.
+  const known = { "2027-01-15": "17:22", "2027-03-20": "17:59", "2027-04-29": "18:16", "2027-04-30": "19:16",
+    "2027-06-21": "19:39", "2027-08-15": "19:22", "2027-10-15": "18:22", "2027-11-25": "17:00", "2027-12-21": "17:05" };
+  const mins = s => +s.slice(0, 2) * 60 + +s.slice(3);
+  await openActivity(page, a.id);
+  const got = await page.evaluate(([id, days]) => days.map(d => slotsFor(ACTIVITIES.find(x => x.id === id), d)[0]), [a.id, Object.keys(known)]);
+  const early = Object.values(known).map((s, i) => mins(s) - mins(got[i]));
+  noProblems(early.flatMap((m, i) => m < 25 || m > 40 ? [`${Object.keys(known)[i]}: leaves ${got[i]}, sunset ${Object.values(known)[i]}`] : []), "Wrong start times");
+
+  // The form follows the date, and the confirmation shows the same time
+  const [min, max] = await page.locator("#date").evaluate(e => [e.min, e.max]);
+  for (const d of [min, max]) {
+    await page.fill("#date", d);
+    await expect(page.locator("input[name=slot]:checked")).toHaveValue(await page.evaluate(([id, d]) => slotsFor(ACTIVITIES.find(x => x.id === id), d)[0], [a.id, d]));
+  }
+  const slot = await page.locator("input[name=slot]:checked").inputValue();
+  await fillDetails(page);
+  await page.click("button[type=submit]");
+  await expect(page.locator(".confirm")).toContainText(slot);
 });

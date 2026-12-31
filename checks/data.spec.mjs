@@ -28,6 +28,10 @@ todo("Prices are positive numbers", { p: "P0", fix: "Set a positive price on eve
   ].filter(Boolean)), "Bad prices");
 });
 
+todo("Every price is in US dollars", { p: "P0", fix: 'Set cur: "USD" on the activity, and give its prices in dollars' }, () => {
+  noProblems(ACTIVITIES.filter(a => a.cur !== "USD").map(a => `${a.id}: ${a.cur}`), "Not in dollars");
+});
+
 todo("Per-booking fees are sound", { p: "P0", fix: "Give every groupFees entry a unique id and either a positive flat price or tiers with unique ids, positive prices and an ascending upTo reaching the activity's group size" }, () => {
   noProblems(each(a => {
     const fs2 = a.groupFees || [];
@@ -64,7 +68,7 @@ todo("Add-on ids are unique within each activity", { p: "P1", fix: "Rename dupli
 
 todo("Start times are HH:MM and in order", { p: "P1", fix: "Write slots as 24-hour HH:MM, earliest first" }, () => {
   noProblems(each(a => [
-    !a.slots.length && `${a.id}: no start times`,
+    !a.slots.length && !(a.beforeSunset > 0) && `${a.id}: no start times`,
     ...a.slots.filter(s => !/^([01]\d|2[0-3]):[0-5]\d$/.test(s)).map(s => `${a.id}: "${s}"`),
     a.slots.join() !== [...a.slots].sort().join() && `${a.id}: ${a.slots.join(", ")} is out of order`,
   ].filter(Boolean)), "Bad start times");

@@ -1,15 +1,15 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 <title>Kjoser Activities</title>
-<meta name="description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides. Pick a date and confirm in two minutes.">
+<meta name="description" content="Book private trips in Aswan, Egypt: Philae Temple and the High Dam, a Nubian village by motorboat, and a felucca sail at sunset. Pick a date and book in two minutes.">
 <meta property="og:title" content="Kjoser Activities">
-<meta property="og:description" content="Book adventure activities in Aswan, Egypt: Nile kayaking, camel rides, dune sandboarding and more, with local guides.">
+<meta property="og:description" content="Book private trips in Aswan, Egypt: Philae Temple and the High Dam, a Nubian village by motorboat, and a felucca sail at sunset.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://muhammedkhalaf42.github.io/Kjoser/">
-<meta property="og:image" content="https://muhammedkhalaf42.github.io/Kjoser/photos/aswan-elephantine-kayak.jpg">
+<meta property="og:image" content="https://muhammedkhalaf42.github.io/Kjoser/photos/aswan-sunset-felucca.jpg">
 <link rel="canonical" href="https://muhammedkhalaf42.github.io/Kjoser/">
-<meta name="claude:search" content="Kjoser is a booking site for adventure activities in Aswan, Egypt, with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
+<meta name="claude:search" content="Kjoser is a booking site for private trips in Aswan, Egypt (Philae Temple and the High Dam, a Nubian village, a sunset felucca sail), with Sharm El Sheikh coming soon. Visitors filter by country, city and activity type, browse photo cards with duration, difficulty, age limit and price, then book a date, time and group size. Like a small tour and experiences marketplace.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="icon" href="assets/kjoser-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/kjoser-mascot.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- One request for the faces the first screen needs. The frieze glyphs and the Chinese faces are large and are fetched later, from the script at the end of the body. -->
@@ -107,7 +107,24 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .top { border-bottom: 1px solid var(--line); background: var(--surface); }
 .top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 14px; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand-mark { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); display: grid; place-items: center; color: var(--accent-ink); }
+.brand-mascot { display: block; flex: none; width: 50px; height: 45px; margin-block: -6px; overflow: visible; touch-action: none; cursor: grab; }
+.brand-mascot.away { visibility: hidden; }
+.mascot-fly { position: fixed; left: 0; top: 0; z-index: 90; width: 99px; height: 88.5px; cursor: grab; touch-action: none; user-select: none; transform-origin: 50% 55%; }
+.mascot-fly.held { cursor: grabbing; }
+.mascot-fly svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.m-line { position: absolute; display: none; border-radius: 2px; background: var(--muted); opacity: 0.6; }
+.mascot-fly[data-lines="l"] .m-line, .mascot-fly[data-lines="r"] .m-line { display: block; height: 4px; width: 40px; }
+.mascot-fly[data-lines="r"] .m-line { right: calc(100% + 6px); }
+.mascot-fly[data-lines="l"] .m-line { left: calc(100% + 6px); }
+.mascot-fly .m-line:nth-of-type(1) { top: 30%; }
+.mascot-fly .m-line:nth-of-type(2) { top: 50%; width: 56px; }
+.mascot-fly .m-line:nth-of-type(3) { top: 70%; }
+.mascot-fly[data-lines="fall"] .m-line { display: block; top: auto; bottom: calc(100% + 4px); width: 4px; height: 40px; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(1) { left: 25%; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(2) { left: 48%; height: 56px; }
+.mascot-fly[data-lines="fall"] .m-line:nth-of-type(3) { left: 71%; }
+.mascot-puff { position: fixed; left: 0; top: 0; z-index: 89; border-radius: 50%; background: #e2c98f; pointer-events: none; }
+.mascot-star { position: fixed; left: 0; top: 0; z-index: 91; width: 16px; height: 16px; background: #ffc300; pointer-events: none; clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%); }
 .brand-name { font-family: var(--font-brand); font-weight: 400; font-size: 28px; line-height: 1; }
 .top-note { color: var(--muted); font-size: 13px; }
 
@@ -286,7 +303,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px
 footer .wrap { padding-block: 20px; }
 
 /* Brand v2 (from the design system): clickable things get a 3:1 border; the hero tagline */
-.brand-mark { color: var(--accent-ink); }
 .chip, .search, .toolbar select, .field input, .field textarea, .slot span, .stepper, .stepper button, .addon { border-color: var(--control-border); }
 .intro .tagline { font-family: var(--font-brand); font-size: 22px; line-height: 1.2; color: var(--accent-text); }
 
@@ -379,8 +395,7 @@ b, strong { font-weight: 600; }
 .loader-ring::before, .loader-ring::after { content: ""; position: absolute; inset: 0; border-radius: 6px; border: 4px solid transparent; }
 .loader-ring::before { border-color: var(--sun); border-top-color: var(--accent); border-right-color: var(--accent); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite; }
 .loader-ring::after { inset: 10px; border-width: 3px; border-color: var(--accent); border-bottom-color: var(--sun); border-left-color: var(--sun); animation: loader-spin 3s cubic-bezier(.6, 0, .4, 1) infinite reverse; }
-.loader-ring .brand-mark { width: 22px; height: 22px; border-radius: 4px; }
-.loader-ring .brand-mark svg { width: 14px; height: 14px; }
+.loader-mascot { position: relative; display: block; width: 30px; height: 27px; }
 .loader-label { font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
 @keyframes loader-spin { to { transform: rotate(1turn); } }
 
@@ -439,7 +454,7 @@ b, strong { font-weight: 600; }
 
 <div class="loader" id="loader" role="status" aria-live="polite">
   <div class="loader-box">
-    <span class="loader-ring"><span class="brand-mark"><svg width="20" height="20"><use href="#i-desert"/></svg></span></span>
+    <span class="loader-ring"><img class="loader-mascot" src="assets/kjoser-mascot.svg" width="30" height="27" alt=""></span>
     <span class="loader-label" data-i18n="loading">Loading</span>
   </div>
 </div>
@@ -448,11 +463,11 @@ b, strong { font-weight: 600; }
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#" id="home-link" data-home>
-      <span class="brand-mark"><svg width="18" height="18"><use href="#i-desert"/></svg></span>
+      <svg class="brand-mascot" id="mascot" viewBox="-6 4 132 118" width="50" height="45" aria-hidden="true" focusable="false"><g class="m-wings" style="display:none"><g class="m-wing-l" transform="translate(40 42) scale(1.4)"><path d="M0 4 C-8 -14 -30 -26 -50 -22 Q-44 -16 -52 -12 Q-44 -8 -50 -2 Q-42 0 -46 6 Q-34 8 -36 12 Q-18 14 0 10 Z" fill="#ffffff" stroke="#0095a2" stroke-width="2" stroke-linejoin="round"/><path d="M0 4 C-8 -10 -22 -18 -34 -16 Q-26 -8 -30 -2 Q-16 2 0 8 Z" fill="#00cee1" stroke="#0095a2" stroke-width="1.5" stroke-linejoin="round"/><path d="M-47 -11 L-32 -6 M-45 0 L-31 2 M-34 9 L-22 8" stroke="#0095a2" stroke-width="1.5" stroke-linecap="round"/></g><g class="m-wing-r" transform="translate(80 42) scale(-1.4 1.4)"><path d="M0 4 C-8 -14 -30 -26 -50 -22 Q-44 -16 -52 -12 Q-44 -8 -50 -2 Q-42 0 -46 6 Q-34 8 -36 12 Q-18 14 0 10 Z" fill="#ffffff" stroke="#0095a2" stroke-width="2" stroke-linejoin="round"/><path d="M0 4 C-8 -10 -22 -18 -34 -16 Q-26 -8 -30 -2 Q-16 2 0 8 Z" fill="#00cee1" stroke="#0095a2" stroke-width="1.5" stroke-linejoin="round"/><path d="M-47 -11 L-32 -6 M-45 0 L-31 2 M-34 9 L-22 8" stroke="#0095a2" stroke-width="1.5" stroke-linecap="round"/></g></g><path class="m-arm-l" d="M22 80 L10 92" stroke="#0095a2" stroke-width="8.5" stroke-linecap="round"/><path class="m-arm-r" d="M98 80 L110 92" stroke="#0095a2" stroke-width="8.5" stroke-linecap="round"/><path class="m-arm-l" d="M22 80 L10 92" stroke="#00cee1" stroke-width="5" stroke-linecap="round"/><path class="m-arm-r" d="M98 80 L110 92" stroke="#00cee1" stroke-width="5" stroke-linecap="round"/><polygon points="11,90 109,90 112,108 8,108" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="88,90 109,90 112,108 90,108" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="21,72 99,72 102,90 18,90" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="82,72 99,72 102,90 84,90" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="31,54 89,54 92,72 28,72" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="76,54 89,54 92,72 78,72" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="41,36 79,36 82,54 38,54" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="70,36 79,36 82,54 72,54" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><polygon points="51,18 69,18 72,36 48,36" fill="#ffc300" stroke="#ffc300" stroke-width="3" stroke-linejoin="round"/><polygon points="64,18 69,18 72,36 66,36" fill="#dba800" stroke="#dba800" stroke-width="3" stroke-linejoin="round"/><path d="M19 90 L101 90" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M29 72 L91 72" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M39 54 L81 54" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><path d="M49 36 L71 36" stroke="#dba800" stroke-width="2.5" stroke-linecap="round"/><rect class="m-eye" x="50.2" y="58" width="3.6" height="10" rx="1.8" fill="#121516"/><rect class="m-eye" x="64.2" y="58" width="3.6" height="10" rx="1.8" fill="#121516"/><ellipse class="m-mouth" cx="59" cy="80" rx="2.4" ry="3" fill="#121516" style="display:none"/><g class="m-hand-l" transform="translate(10 92)"><ellipse cx="6" cy="-3" rx="3.4" ry="4.8" transform="rotate(-35 6 -3)" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/><ellipse cx="0" cy="2" rx="7.5" ry="9" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/></g><g class="m-hand-r" transform="translate(110 92) scale(-1 1)"><ellipse cx="6" cy="-3" rx="3.4" ry="4.8" transform="rotate(-35 6 -3)" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/><ellipse cx="0" cy="2" rx="7.5" ry="9" fill="#00cee1" stroke="#0095a2" stroke-width="1.8"/></g></svg>
       <span class="brand-name">Kjoser</span>
     </a>
     <div class="top-end">
-      <span class="top-note" data-i18n="topNote">Local guides · Free cancellation up to 24h before</span>
+      <span class="top-note" data-i18n="topNote">Private trips · Free cancellation up to 24h before</span>
       <div class="lang-switch" id="lang-switch" role="group" aria-label="Language"></div>
       <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
       <button type="button" class="acct-btn out" id="acct-btn" aria-haspopup="dialog">Log in</button>
@@ -465,7 +480,7 @@ b, strong { font-weight: 600; }
   <section class="wrap intro">
     <span class="tagline" data-i18n="tagline">Activities Within Your Hand</span>
     <h1 data-i18n="heroTitle">Find something to do on your trip.</h1>
-    <p data-i18n="heroText">Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.</p>
+    <p data-i18n="heroText">Philae Temple, a Nubian village and a private felucca at sunset, all in Aswan. Pick one and book in two minutes.</p>
   </section>
 
   <section class="wrap filters" aria-label="Filters" data-i18n-aria="filters">
@@ -550,80 +565,85 @@ const TYPES = {
 const LEVELS = ["Easy", "Moderate", "Challenging"];
 
 // Sample catalogue: replace with your operators' real listings.
+// Prices are in US dollars in every language. They are fixed figures, not a live conversion, so
+// review them if the exchange rate moves. The live listings were priced against comparable Aswan
+// tours on 31 Dec 2026. The ones that are switched off still carry the old Egyptian pound prices
+// +15% (53.45 EGP to the dollar), so price those against the market before turning them on.
 const ACTIVITIES = [
-  // Live. Sunset tea on the Old Cataract terrace: a flat price per person.
-  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 2000, cur: "EGP", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
+  // Off sale while the hotel is renovated (planned to finish July 2027). Turn it back on once the hotel
+  // confirms that outside guests can book tea, and check its price and hours then.
+  { id: "aswan-cataract-tea", open: false, country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 42.5, cur: "USD", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
     blurb: "Tea on the terrace of the Old Cataract, the Victorian hotel that sits on the granite above the Nile. You look straight across at Elephantine Island and the desert behind the west bank, and the sun goes down in front of you. Agatha Christie stayed here; the view has not changed much.",
     includes: ["A table on the Nile terrace, reserved for you", "Afternoon tea, served into the sunset", "We arrange the booking with the hotel"],
     meet: "Sofitel Legend Old Cataract, Abtal El Tahrir Street, Aswan \u2014 we meet you at the entrance", coords: "24.0867\u00b0 N, 32.8856\u00b0 E" },
 
   // Live. Sunset felucca: one price per boat by group size, plus an optional helper charged once per booking.
-  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 500, pricing: "group", tiers: [{ upTo: 3, price: 500 }, { upTo: 6, price: 600 }, { upTo: 20, price: 700 }], cur: "EGP", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
-    blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
+  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 25, pricing: "group", tiers: [{ upTo: 3, price: 25 }, { upTo: 6, price: 29 }, { upTo: 20, price: 35 }], cur: "USD", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: [], beforeSunset: 30, season: "All year", pop: 99,
+    blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche about half an hour before sunset, sails past Elephantine Island and the granite boulders, and turns for home once the sun is down.",
     includes: ["Private felucca with captain", "40-minute sail at sunset"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
-    addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 200, per: "booking" }] },
+    addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 8, per: "booking" }] },
   // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFees).
-  { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
+  { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 20, cur: "USD", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
     blurb: "Aswan's two great landmarks in one half day, with a private car and driver from wherever you are staying. First the High Dam, for the view out over Lake Nasser and back down the Nile, then on to the boat landing for Philae, where a short motorboat ride crosses to the temple of Isis on its island. Both entry tickets are in the price.",
     includes: ["Philae Temple entry ticket", "High Dam entry ticket", "Motorboat out to the temple island and back", "Private vehicle and driver, charged once per booking", "Pickup and drop-off at your hotel or address in Aswan"],
     meet: "We collect you from your hotel or address in Aswan; first stop the High Dam", coords: "23.9707\u00b0 N, 32.8776\u00b0 E",
-    groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 1450, label: "Limousine" }, { id: "hiace", upTo: 8, price: 1850, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 3200, label: "Minibus" }] }],
-    addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 500, per: "booking" }] },
-  { id: "aswan-elephantine-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "Nile kayak around Elephantine Island", price: 900, cur: "EGP", hours: 2.5, level: "Easy", minAge: 10, group: 10, slots: ["07:00", "15:30"], season: "Oct – Apr", pop: 97,
+    groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 49, label: "Limousine" }, { id: "hiace", upTo: 8, price: 59, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 99, label: "Minibus" }] }],
+    addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 19, per: "booking" }] },
+  { id: "aswan-elephantine-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "Nile kayak around Elephantine Island", price: 19.4, cur: "USD", hours: 2.5, level: "Easy", minAge: 10, group: 10, slots: ["07:00", "15:30"], season: "Oct – Apr", pop: 97,
     blurb: "Paddle the calm stretch of the Nile around Elephantine Island and Kitchener's Island, past granite boulders and the Nubian villages on the west bank. Finish at sunset if you take the afternoon slot.",
     includes: ["Sit-on-top kayak and paddle", "Life jacket", "Guide", "Bottled water"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
-    addons: [{ id: "dry", label: "Dry bag for phone", price: 100, per: "person" }, { id: "pickup", label: "Hotel pickup (Aswan)", price: 250, per: "booking" }] },
-  { id: "aswan-cataract-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "First Cataract kayak to Sehel Island", price: 1300, cur: "EGP", hours: 4, level: "Challenging", minAge: 14, group: 8, slots: ["07:00"], season: "Oct – Apr", pop: 78,
+    addons: [{ id: "dry", label: "Dry bag for phone", price: 2.2, per: "person" }, { id: "pickup", label: "Hotel pickup (Aswan)", price: 5.4, per: "booking" }] },
+  { id: "aswan-cataract-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "First Cataract kayak to Sehel Island", price: 28, cur: "USD", hours: 4, level: "Challenging", minAge: 14, group: 8, slots: ["07:00"], season: "Oct – Apr", pop: 78,
     blurb: "A longer paddle south through the rocky channels of the First Cataract to Sehel Island, with a stop at a Nubian house for tea before the motorboat brings you back.",
     includes: ["Kayak and paddle", "Life jacket", "Lead guide and safety boat", "Nubian tea stop", "Return motorboat"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
-    addons: [{ id: "dry", label: "Dry bag for phone", price: 100, per: "person" }] },
-  { id: "aswan-westbank-sandboard", open: false, country: "EG", city: "Aswan", type: "sandboarding", title: "West Bank dune sandboarding", price: 1100, cur: "EGP", hours: 3, level: "Moderate", minAge: 10, group: 12, slots: ["15:00"], season: "Oct – Apr", pop: 92,
+    addons: [{ id: "dry", label: "Dry bag for phone", price: 2.2, per: "person" }] },
+  { id: "aswan-westbank-sandboard", open: false, country: "EG", city: "Aswan", type: "sandboarding", title: "West Bank dune sandboarding", price: 23.7, cur: "USD", hours: 3, level: "Moderate", minAge: 10, group: 12, slots: ["15:00"], season: "Oct – Apr", pop: 92,
     blurb: "Cross the Nile by felucca and climb the golden dunes behind the Tombs of the Nobles. Your guide starts you on the gentle slopes, then you board the long face down toward the river as the sun sets.",
     includes: ["Felucca crossing both ways", "Sandboard and wax", "Guide", "Tea on the dune"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
-    addons: [{ id: "pickup", label: "Hotel pickup (Aswan)", price: 250, per: "booking" }, { id: "photo", label: "Action photo pack", price: 300, per: "booking" }] },
+    addons: [{ id: "pickup", label: "Hotel pickup (Aswan)", price: 5.4, per: "booking" }, { id: "photo", label: "Action photo pack", price: 6.5, per: "booking" }] },
   // Live. Nubian village: nothing is charged per head (pricing "booking") - the boat is a flat fee and the
   // house and school step up with the group size; the camel is counted per rider.
-  { id: "aswan-nubian-village", country: "EG", city: "Aswan", type: "culture", title: "Nubian village visit", pricing: "booking", cur: "EGP", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "14:00"], season: "All year", pop: 98,
+  { id: "aswan-nubian-village", country: "EG", city: "Aswan", type: "culture", title: "Nubian village visit", pricing: "booking", cur: "USD", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "14:00"], season: "All year", pop: 98,
     blurb: "A motorboat collects you from wherever you are on the Nile and crosses to a Nubian village. At the village school the children teach you to count in Arabic and in Nubian. In a Nubian house you sit over tea or karkade with aged Egyptian cheese and bread. Ride a camel through the village if you like.",
     includes: ["Motorboat from your meeting point on the Nile and back", "Village school: counting in Arabic and Nubian", "Nubian house: tea or karkade, village cheese and bread"],
     meet: "Any boat landing on the Nile in Aswan \u2014 tell us which one when you book", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
-    groupFees: [{ id: "boat", label: "Motorboat", price: 1000 },
-      { id: "house", label: "Nubian house", tiers: [{ id: "small", upTo: 3, price: 200 }, { id: "mid", upTo: 6, price: 300 }, { id: "large", upTo: 20, price: 500 }] },
-      { id: "school", label: "Village school", tiers: [{ id: "small", upTo: 3, price: 200 }, { id: "large", upTo: 20, price: 300 }] }],
-    addons: [{ id: "camel", label: "Camel ride", price: 250, per: "rider" }, { id: "helper", label: "Helper with you all day (tickets, arrangements)", price: 500, per: "booking" }] },
-  { id: "aswan-gym", open: false, country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 300, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
+    groupFees: [{ id: "boat", label: "Motorboat", price: 31 },
+      { id: "house", label: "Nubian house", tiers: [{ id: "small", upTo: 3, price: 7 }, { id: "mid", upTo: 6, price: 14 }, { id: "large", upTo: 20, price: 29 }] },
+      { id: "school", label: "Village school", tiers: [{ id: "small", upTo: 3, price: 7 }, { id: "mid", upTo: 6, price: 14 }, { id: "large", upTo: 20, price: 29 }] }],
+    addons: [{ id: "camel", label: "Camel ride", price: 9, per: "rider" }, { id: "helper", label: "Helper with you all day (tickets, arrangements)", price: 19, per: "booking" }] },
+  { id: "aswan-gym", open: false, country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 6.5, cur: "USD", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
     blurb: "Drop-in access for the day to a gym on the Corniche: free weights, machines and cardio, open until late.",
     includes: ["Gym floor access", "Locker and towel"], meet: "Corniche El Nil, Aswan, first floor reception", coords: "24.0910° N, 32.8870° E",
-    addons: [{ id: "pt", label: "45-min personal trainer session", price: 400, per: "person" }] },
+    addons: [{ id: "pt", label: "45-min personal trainer session", price: 8.6, per: "person" }] },
 
-  { id: "sharm-rasmo-snorkel", open: false, country: "EG", city: "Sharm El Sheikh", type: "snorkeling", title: "Ras Mohammed reef snorkel", price: 1800, cur: "EGP", hours: 7, level: "Easy", minAge: 6, group: 20, slots: ["08:00"], season: "All year", pop: 99,
+  { id: "sharm-rasmo-snorkel", open: false, country: "EG", city: "Sharm El Sheikh", type: "snorkeling", title: "Ras Mohammed reef snorkel", price: 38.7, cur: "USD", hours: 7, level: "Easy", minAge: 6, group: 20, slots: ["08:00"], season: "All year", pop: 99,
     blurb: "A full boat day with three snorkel stops in Ras Mohammed National Park, including Shark and Yolanda reefs.",
     includes: ["Boat trip", "Mask, snorkel and fins", "Lunch on board", "Park fees"], meet: "Sharm Old Market marina, pier 4", coords: "27.8603° N, 34.2950° E",
-    addons: [{ id: "wetsuit", label: "Shorty wetsuit", price: 150, per: "person" }, { id: "pickup", label: "Hotel pickup (Naama Bay)", price: 300, per: "booking" }] },
-  { id: "sharm-try-dive", open: false, country: "EG", city: "Sharm El Sheikh", type: "diving", title: "Try-dive at Ras Um Sid", price: 2500, cur: "EGP", hours: 3, level: "Easy", minAge: 10, group: 4, slots: ["09:00", "13:00"], season: "All year", pop: 90,
+    addons: [{ id: "wetsuit", label: "Shorty wetsuit", price: 3.2, per: "person" }, { id: "pickup", label: "Hotel pickup (Naama Bay)", price: 6.5, per: "booking" }] },
+  { id: "sharm-try-dive", open: false, country: "EG", city: "Sharm El Sheikh", type: "diving", title: "Try-dive at Ras Um Sid", price: 53.8, cur: "USD", hours: 3, level: "Easy", minAge: 10, group: 4, slots: ["09:00", "13:00"], season: "All year", pop: 90,
     blurb: "No certificate needed. A briefing and pool skills session, then one guided shore dive to 6 metres on the Ras Um Sid coral wall with a PADI instructor.",
     includes: ["Full scuba equipment", "PADI instructor (1 to 2 ratio)", "Pool session", "One shore dive"], meet: "Ras Um Sid dive centre, Hadaba", coords: "27.8490° N, 34.3110° E",
-    addons: [{ id: "second", label: "Second dive", price: 1200, per: "person" }, { id: "photo", label: "Underwater photo pack", price: 500, per: "booking" }] },
-  { id: "sharm-nabq-kayak", open: false, country: "EG", city: "Sharm El Sheikh", type: "kayaking", title: "Clear kayak in Nabq Bay", price: 950, cur: "EGP", hours: 2, level: "Easy", minAge: 6, group: 10, slots: ["08:00", "15:30"], season: "All year", pop: 80,
+    addons: [{ id: "second", label: "Second dive", price: 25.8, per: "person" }, { id: "photo", label: "Underwater photo pack", price: 10.8, per: "booking" }] },
+  { id: "sharm-nabq-kayak", open: false, country: "EG", city: "Sharm El Sheikh", type: "kayaking", title: "Clear kayak in Nabq Bay", price: 20.4, cur: "USD", hours: 2, level: "Easy", minAge: 6, group: 10, slots: ["08:00", "15:30"], season: "All year", pop: 80,
     blurb: "Paddle a see-through kayak over the shallow reefs and seagrass of Nabq Bay. Look for turtles and rays below you.",
     includes: ["Clear kayak", "Life jacket", "Guide", "Snorkel stop"], meet: "Nabq Bay public beach, kayak hut", coords: "28.0080° N, 34.4310° E",
-    addons: [{ id: "pickup", label: "Hotel pickup (Sharm)", price: 300, per: "booking" }] },
-  { id: "sharm-desert-sandboard", open: false, country: "EG", city: "Sharm El Sheikh", type: "sandboarding", title: "Sinai desert sandboarding", price: 1400, cur: "EGP", hours: 4, level: "Moderate", minAge: 10, group: 14, slots: ["14:30"], season: "Oct – May", pop: 86,
+    addons: [{ id: "pickup", label: "Hotel pickup (Sharm)", price: 6.5, per: "booking" }] },
+  { id: "sharm-desert-sandboard", open: false, country: "EG", city: "Sharm El Sheikh", type: "sandboarding", title: "Sinai desert sandboarding", price: 30.1, cur: "USD", hours: 4, level: "Moderate", minAge: 10, group: 14, slots: ["14:30"], season: "Oct – May", pop: 86,
     blurb: "A 4x4 drive into the Sinai mountains for sandboarding on the dunes, then sunset and Bedouin tea in a desert camp.",
     includes: ["4x4 transfer", "Sandboard", "Guide", "Bedouin tea"], meet: "Naama Bay, Sultan Qaboos St taxi rank", coords: "27.9130° N, 34.3290° E",
-    addons: [{ id: "dinner", label: "Bedouin dinner and stargazing", price: 500, per: "person" }, { id: "pickup", label: "Hotel pickup (Sharm)", price: 300, per: "booking" }] },
-  { id: "sharm-sinai-hike", open: false, country: "EG", city: "Sharm El Sheikh", type: "hiking", title: "Mount Sinai sunrise climb", price: 2200, cur: "EGP", hours: 10, level: "Challenging", minAge: 12, group: 16, slots: ["23:00"], season: "Mar – Nov", pop: 82,
+    addons: [{ id: "dinner", label: "Bedouin dinner and stargazing", price: 10.8, per: "person" }, { id: "pickup", label: "Hotel pickup (Sharm)", price: 6.5, per: "booking" }] },
+  { id: "sharm-sinai-hike", open: false, country: "EG", city: "Sharm El Sheikh", type: "hiking", title: "Mount Sinai sunrise climb", price: 47.3, cur: "USD", hours: 10, level: "Challenging", minAge: 12, group: 16, slots: ["23:00"], season: "Mar – Nov", pop: 82,
     blurb: "An overnight trip: drive to St Catherine, climb Mount Sinai (2,285 m) by torchlight with a Bedouin guide, and watch sunrise from the summit before visiting the monastery.",
     includes: ["Return transfer from Sharm", "Bedouin guide", "Headtorch", "Breakfast box"], meet: "Your hotel lobby (pickup included)", coords: "28.5390° N, 33.9750° E",
-    addons: [{ id: "camel", label: "Camel up the first section", price: 400, per: "person" }, { id: "blanket", label: "Blanket hire for the summit", price: 50, per: "person" }] },
-  { id: "sharm-peace-cycle", open: false, country: "EG", city: "Sharm El Sheikh", type: "cycling", title: "Peace Road coastal e-bike", price: 750, cur: "EGP", hours: 3, level: "Easy", minAge: 12, group: 10, slots: ["07:00", "16:00"], season: "Oct – May", pop: 60,
+    addons: [{ id: "camel", label: "Camel up the first section", price: 8.6, per: "person" }, { id: "blanket", label: "Blanket hire for the summit", price: 1.1, per: "person" }] },
+  { id: "sharm-peace-cycle", open: false, country: "EG", city: "Sharm El Sheikh", type: "cycling", title: "Peace Road coastal e-bike", price: 16.1, cur: "USD", hours: 3, level: "Easy", minAge: 12, group: 10, slots: ["07:00", "16:00"], season: "Oct – May", pop: 60,
     blurb: "Ride the cycle lane along Peace Road from Naama Bay to Soho Square, with a stop at the Sharks Bay viewpoint.",
     includes: ["E-bike and helmet", "Guide", "Water"], meet: "Naama Bay promenade, Ghazala Gardens entrance", coords: "27.9140° N, 34.3300° E",
     addons: [] },
-  { id: "sharm-naama-gym", open: false, country: "EG", city: "Sharm El Sheikh", type: "gym", title: "Naama Bay gym day pass", price: 450, cur: "EGP", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 50,
+  { id: "sharm-naama-gym", open: false, country: "EG", city: "Sharm El Sheikh", type: "gym", title: "Naama Bay gym day pass", price: 9.7, cur: "USD", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 50,
     blurb: "A day of access to a gym in Naama Bay with free weights, a functional area and an outdoor pool.",
     includes: ["Gym floor access", "Towel and locker", "Pool"], meet: "Naama Bay, King of Bahrain St, gym reception", coords: "27.9150° N, 34.3260° E",
-    addons: [{ id: "class", label: "Add one group class", price: 150, per: "person" }] },
+    addons: [{ id: "class", label: "Add one group class", price: 3.2, per: "person" }] },
 ];
 // Every listing gets an add-ons list, empty or not, so nothing downstream has to guard for a missing one.
 for (const a of ACTIVITIES) a.addons ||= [];
@@ -637,10 +657,10 @@ const LANGS = { en: { label: "EN", name: "English", locale: "en-GB" }, es: { lab
 const STR = {
   en: {
     language: "Language", toDark: "Switch to dark mode", toLight: "Switch to light mode", docTitle: "Kjoser Activities", loading: "Loading",
-    topNote: "Local guides · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
+    topNote: "Private trips · Free cancellation up to 24h before", tagline: "Activities Within Your Hand",
     heroTitle: "Find something to do on your trip.",
     activitiesH: "Activities",
-    heroText: "Nile kayaking, dune sandboarding, camel rides and more with local guides. Pick one and book in two minutes.",
+    heroText: "Philae Temple, a Nubian village and a private felucca at sunset, all in Aswan. Pick one and book in two minutes.",
     bookNow: "Book now", bookThis: "Book this activity", filters: "Filters",
     country: "Country", city: "City", activity: "Activity", search: "Search by activity or city",
     sortLabel: "Sort activities", sortPop: "Most booked", sortDur: "Shortest first", sortLvl: "Easiest first",
@@ -654,7 +674,7 @@ const STR = {
     years: n => `${n} years`, upTo: n => `Up to ${n}`, included: "What's included", meeting: "Meeting point",
     arrive: "Please arrive 15 minutes before your start time.", cancellation: "Cancellation",
     cancelText: "Free cancellation up to 24 hours before the start time. If the operator cancels for weather, you can move the date or get a full refund.",
-    perPerson: "per person", date: "Date", startTime: "Start time", participants: "Participants", people: "People",
+    perPerson: "per person", date: "Date", startTime: "Start time", sunsetNote: "Set by the sunset on your date.", participants: "Participants", people: "People",
     peopleHint: (a, g) => a ? `(age ${a}+, max ${g})` : `(all ages, max ${g})`,
     minBooking: m => `min. ${m} per booking`, plusTransport: v => `+ transport from ${v}`, feePerBooking: l => `${l} / booking`, notYet: "Not taking bookings yet", minNote: m => `(minimum ${m})`, perRider: "/ rider", riders: "Camel riders", removeRider: "Remove a camel rider", addRider: "Add a camel rider", removePerson: "Remove a person", addPerson: "Add a person",
     addons: "Add-ons", perPersonShort: "/ person", perBooking: "/ booking", yourDetails: "Your details",
@@ -676,10 +696,10 @@ const STR = {
   },
   es: {
     language: "Idioma", toDark: "Cambiar a modo oscuro", toLight: "Cambiar a modo claro", docTitle: "Kjoser Actividades", loading: "Cargando",
-    topNote: "Guías locales · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
+    topNote: "Viajes privados · Cancelación gratuita hasta 24 h antes", tagline: "Actividades al alcance de tu mano",
     heroTitle: "Encuentra algo que hacer en tu viaje.",
     activitiesH: "Actividades",
-    heroText: "Kayak por el Nilo, sandboard en las dunas, paseos en camello y más con guías locales. Elige una y reserva en dos minutos.",
+    heroText: "El templo de Filé, una aldea nubia y una faluca privada al atardecer, todo en Asuán. Elige una y reserva en dos minutos.",
     bookNow: "Reservar ahora", bookThis: "Reservar esta actividad", filters: "Filtros",
     country: "País", city: "Ciudad", activity: "Actividad", search: "Busca por actividad o ciudad",
     sortLabel: "Ordenar actividades", sortPop: "Más reservadas", sortDur: "Más cortas primero", sortLvl: "Más fáciles primero",
@@ -693,7 +713,7 @@ const STR = {
     years: n => `${n} años`, upTo: n => `Hasta ${n}`, included: "Qué incluye", meeting: "Punto de encuentro",
     arrive: "Llega 15 minutos antes de la hora de inicio.", cancellation: "Cancelación",
     cancelText: "Cancelación gratuita hasta 24 horas antes de la hora de inicio. Si el operador cancela por el tiempo, puedes cambiar la fecha o recibir un reembolso completo.",
-    perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", participants: "Participantes", people: "Personas",
+    perPerson: "por persona", date: "Fecha", startTime: "Hora de inicio", sunsetNote: "Depende de la hora del atardecer de ese día.", participants: "Participantes", people: "Personas",
     peopleHint: (a, g) => a ? `(desde ${a} años, máx. ${g})` : `(todas las edades, máx. ${g})`,
     minBooking: m => `mín. ${m} por reserva`, plusTransport: v => `+ transporte desde ${v}`, feePerBooking: l => `${l} por reserva`, notYet: "Aún no acepta reservas", minNote: m => `(mínimo ${m})`, perRider: "/ jinete", riders: "Jinetes en camello", removeRider: "Quitar un jinete en camello", addRider: "Añadir un jinete en camello", removePerson: "Quitar una persona", addPerson: "Añadir una persona",
     addons: "Extras", perPersonShort: "/ persona", perBooking: "/ reserva", yourDetails: "Tus datos",
@@ -717,10 +737,10 @@ const STR = {
   },
   zh: {
     language: "语言", toDark: "切换到深色模式", toLight: "切换到浅色模式", docTitle: "Kjoser 活动", loading: "加载中",
-    topNote: "本地向导 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
+    topNote: "私人行程 · 开始前24小时可免费取消", tagline: "精彩活动，一手掌握",
     heroTitle: "为你的旅行找点好玩的。",
     activitiesH: "活动",
-    heroText: "尼罗河皮划艇、沙丘滑沙、骑骆驼等，由本地向导带领。选一项，两分钟完成预订。",
+    heroText: "菲莱神庙、努比亚村庄、日落私人帆船，都在阿斯旺。选一项，两分钟完成预订。",
     bookNow: "立即预订", bookThis: "预订此活动", filters: "筛选",
     country: "国家", city: "城市", activity: "活动", search: "按活动或城市搜索",
     sortLabel: "活动排序", sortPop: "最多预订", sortDur: "时长最短优先", sortLvl: "难度最低优先",
@@ -734,7 +754,7 @@ const STR = {
     years: n => `${n}岁`, upTo: n => `最多${n}人`, included: "包含内容", meeting: "集合地点",
     arrive: "请在开始时间前15分钟到达。", cancellation: "取消政策",
     cancelText: "开始时间前24小时可免费取消。如运营商因天气原因取消，你可以改期或获得全额退款。",
-    perPerson: "每人", date: "日期", startTime: "开始时间", participants: "参与人数", people: "人数",
+    perPerson: "每人", date: "日期", startTime: "开始时间", sunsetNote: "根据您所选日期的日落时间而定。", participants: "参与人数", people: "人数",
     peopleHint: (a, g) => a ? `（${a}岁以上，最多${g}人）` : `（所有年龄，最多${g}人）`,
     minBooking: m => `每单最低 ${m}`, plusTransport: v => `+ 交通费 ${v} 起`, feePerBooking: l => `${l}（每单）`, notYet: "暂未开放预订", minNote: m => `（最低消费 ${m}）`, perRider: "/ 骑乘者", riders: "骑骆驼人数", removeRider: "减少一位骑骆驼者", addRider: "增加一位骑骆驼者", removePerson: "减少一人", addPerson: "增加一人",
     addons: "附加项目", perPersonShort: "/ 人", perBooking: "/ 单", yourDetails: "你的信息",
@@ -766,7 +786,7 @@ const ACT_I18N = {
       includes: ["Mesa reservada para ti en la terraza del Nilo", "Merienda con t\u00e9, servida hasta el atardecer", "Nos encargamos de la reserva con el hotel"],
       meet: "Sofitel Legend Old Cataract, calle Abtal El Tahrir, Asu\u00e1n \u2014 te esperamos en la entrada" },
     "aswan-sunset-felucca": { title: "Paseo en faluca al atardecer",
-      blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche a las cuatro, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando la luz se vuelve dorada.",
+      blurb: "Cuarenta minutos por el Nilo en una faluca tradicional mientras el sol se pone tras la orilla oeste. El barco sale de la Corniche una media hora antes del atardecer, pasa junto a la isla Elefantina y las rocas de granito, y vuelve cuando ya se ha puesto el sol.",
       includes: ["Faluca privada con capit\u00e1n", "Paseo de 40 minutos al atardecer"], meet: "Corniche de Asu\u00e1n, embarcadero del jard\u00edn Ferial",
       addons: { helper: "Acompa\u00f1ante (embarque y entradas)" } },
     "aswan-highdam-philae": { title: "Presa Alta y templo de File",
@@ -804,7 +824,7 @@ const ACT_I18N = {
       includes: ["\u4e34\u6cb3\u9732\u53f0\u9884\u7559\u5ea7\u4f4d", "\u4e0b\u5348\u8336\uff0c\u4e00\u76f4\u4f9b\u5e94\u5230\u65e5\u843d", "\u7531\u6211\u4eec\u4e0e\u9152\u5e97\u4ee3\u4e3a\u9884\u8ba2"],
       meet: "Sofitel Legend Old Cataract\uff0c\u963f\u65af\u65fa Abtal El Tahrir \u8857 \u2014 \u6211\u4eec\u5728\u9152\u5e97\u95e8\u53e3\u7b49\u60a8" },
     "aswan-sunset-felucca": { title: "\u5e06\u8239\u843d\u65e5\u4e4b\u65c5",
-      blurb: "\u4e58\u4f20\u7edf\u5e06\u8239\u5728\u5c3c\u7f57\u6cb3\u4e0a\u5ea6\u8fc7\u56db\u5341\u5206\u949f\uff0c\u770b\u592a\u9633\u843d\u5165\u897f\u5cb8\u3002\u8239\u56db\u70b9\u4ece\u6ee8\u6cb3\u8def\u51fa\u53d1\uff0c\u9a76\u8fc7\u8c61\u5c9b\u4e0e\u82b1\u5c97\u5ca9\u5de8\u77f3\uff0c\u5728\u5929\u5149\u8f6c\u91d1\u65f6\u8fd4\u822a\u3002",
+      blurb: "乘坐传统三角帆船在尼罗河上航行四十分钟，看太阳落到西岸背后。帆船在日落前约半小时从滨河大道出发，驶过象岛和花岗岩巨石，日落之后返航。",
       includes: ["\u5305\u8239\u542b\u8239\u957f", "40 \u5206\u949f\u843d\u65e5\u822a\u7a0b"], meet: "\u963f\u65af\u65fa\u6ee8\u6cb3\u8def\uff0c\u8d39\u91cc\u4e9a\u5c14\u82b1\u56ed\u7801\u5934",
       addons: { helper: "\u968f\u884c\u52a9\u624b\uff08\u4e0a\u4e0b\u8239\u4e0e\u8d2d\u7968\uff09" } },
     "aswan-highdam-philae": { title: "阿斯旺高坝与菲莱神庙",
@@ -954,8 +974,11 @@ const tx = a => {
 const $ = (s, el = document) => el.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const countryName = c => place(COUNTRIES.find(x => x.code === c).name);
+// Whole amounts show no cents; anything else shows both digits, so 16.1 reads 16.10
+const cents = n => Math.round(n * 100) / 100;
 const fmt = (n, cur) => {
-  try { return new Intl.NumberFormat(LANGS[lang].locale, { style: "currency", currency: cur, minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(n); }
+  const d = Number.isInteger(cents(n)) ? 0 : 2;
+  try { return new Intl.NumberFormat(LANGS[lang].locale, { style: "currency", currency: cur, minimumFractionDigits: d, maximumFractionDigits: d }).format(n); }
   catch { return cur + " " + n; }
 };
 const fmtHours = h => h >= 12 ? t("fullDay") : h < 1 ? t("minutes", Math.round(h * 60)) : t("hours", h);
@@ -1203,6 +1226,25 @@ function showConfirm(a, b) {
       </div>`;
 }
 
+// A listing with beforeSunset leaves that many minutes before the sun sets where it starts, so its
+// start time moves with the date (sunset in Aswan runs from about 17:00 to 19:40). Everything else has
+// fixed slots. The sun formula is good to a couple of minutes; the time is rounded down to 5.
+function sunsetAt(coords, iso) {
+  const [lat, lon] = coords.match(/[\d.]+/g).map(Number), rad = Math.PI / 180;   // Egypt: always north and east
+  const day = Date.parse(iso + "T00:00:00Z"), n = (day - Date.UTC(+iso.slice(0, 4), 0, 0)) / 864e5;
+  const g = 2 * Math.PI / 365 * (n - 1 + 0.25);
+  const eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+  const dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+  const h = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+  return new Date(day + (720 - 4 * (lon - h) - eq) * 6e4);
+}
+function slotsFor(a, iso) {
+  if (!a.beforeSunset) return a.slots;
+  const at = Math.floor((sunsetAt(a.coords, iso) - a.beforeSunset * 6e4) / 3e5) * 3e5;
+  return [new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(at)];
+}
+const slotsHtml = slots => slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("");
+
 function renderBooking(a, snap) {
   a = tx(a);
   const lim = bookingLimits();
@@ -1250,7 +1292,8 @@ function renderBooking(a, snap) {
 
           <fieldset>
             <legend>${t("startTime")}</legend>
-            <div class="slots">${a.slots.map((s, i) => `<label class="slot"><input type="radio" name="slot" id="slot-${i}" value="${s}" ${i === 0 ? "checked" : ""}><span>${s}</span></label>`).join("")}</div>
+            <div class="slots" id="slots">${slotsHtml(slotsFor(a, lim.min))}</div>
+            ${a.beforeSunset ? `<p style="margin:6px 0 0;color:var(--muted);font-size:13px">${t("sunsetNote")}</p>` : ""}
           </fieldset>
 
           <fieldset>
@@ -1340,7 +1383,7 @@ function renderBooking(a, snap) {
       rows.push(`<div class="row"><span>${esc(o.label)}</span><span>${fmt(c, a.cur)}</span></div>`); });
     rows.push(`<div class="row total"><span>${t("total")}</span><span>${fmt(total, a.cur)}</span></div>`);
     $("#summary").innerHTML = rows.join("");
-    return { total, chosen, picks, riders: { ...riders } };
+    return { total: cents(total), chosen, picks, riders: { ...riders } };
   };
   $("#minus").onclick = () => { if (people > 1) { people--; update(); } };
   $("#plus").onclick = () => { if (people < a.group) { people++; update(); } };
@@ -1351,9 +1394,11 @@ function renderBooking(a, snap) {
     $("#rd-" + o.id + "-plus").onclick = () => { if (riders[o.id] < people) { riders[o.id]++; update(); } };
   }
   form.addEventListener("change", update);
+  const syncSlots = () => { if (a.beforeSunset && $("#date").value) $("#slots").innerHTML = slotsHtml(slotsFor(a, $("#date").value)); };
+  $("#date").addEventListener("change", syncSlots);
   const f0 = snap && snap.form;
   if (f0) {
-    people = f0.people; $("#date").value = f0.date;
+    people = f0.people; $("#date").value = f0.date; syncSlots();
     for (const r of form.querySelectorAll("input[name=slot]")) r.checked = r.value === f0.slot;
     for (const c of form.querySelectorAll("input[type=checkbox]")) c.checked = f0.addons.includes(c.value);
     for (const [k, v] of Object.entries(f0.picks || {})) for (const r of form.querySelectorAll(`input[data-choice="${k}"]`)) r.checked = r.value === v;
@@ -1973,6 +2018,223 @@ document.body.setAttribute("aria-busy", "true");
 hideLoader($(location.hash.startsWith("#book-") && !$("#view-book").hidden ? "#view-book" : "#view-list"), loadToken, 0);
 // The frieze font is a local 13 KB subset, so there is nothing to defer: just reveal it once it is ready
 loadGlyphFont();
+
+// Pyramid mascot: its eyes follow the pointer, and it can be dragged out of the header and thrown.
+// Thrown left or right it flies like a hero, bounces off the screen edge, backflips and cheers; dropped it flails and lands in a puff of sand. Then it flies back home on flapping wings.
+(() => {
+  const home = $("#mascot");
+  if (!home) return;
+  const link = home.closest("a");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const AL = { x: 22, y: 80 }, AR = { x: 98, y: 80 };
+  const REST = { l: { x: 10, y: 92, r: 0 }, r: { x: 110, y: 92, r: 0 } };
+  const FW = 99, FH = 88.5, G = 2200;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const reach = (a, h) => { const dx = h.x - a.x, dy = h.y - a.y, d = Math.hypot(dx, dy); return d > 20 ? { x: a.x + dx / d * 20, y: a.y + dy / d * 20 } : h; };
+  function setHand(svg, side, a, h) {
+    const p = reach(a, h);
+    svg.querySelectorAll(".m-arm-" + side).forEach(el => el.setAttribute("d", `M${a.x} ${a.y} L${p.x.toFixed(1)} ${p.y.toFixed(1)}`));
+    svg.querySelector(".m-hand-" + side).setAttribute("transform", `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)})${side === "r" ? " scale(-1 1)" : ""} rotate(${h.r.toFixed(1)})`);
+  }
+  function pose(svg, o) {
+    const w = o.eyeW || 3.6, h = o.eyeH || 10, ox = o.ox || 0, oy = o.oy || 0;
+    svg.querySelectorAll(".m-eye").forEach((r, i) => {
+      r.setAttribute("x", ((i ? 66 : 52) + ox - w / 2).toFixed(2)); r.setAttribute("y", (63 + oy - h / 2).toFixed(2));
+      r.setAttribute("width", w); r.setAttribute("height", h); r.setAttribute("rx", Math.min(w, h) / 2);
+    });
+    const m = svg.querySelector(".m-mouth");
+    m.style.display = o.mouth ? "" : "none";
+    if (o.mouth) { m.setAttribute("cx", 59 + ox * 0.6); m.setAttribute("cy", 80 + oy * 0.6); m.setAttribute("rx", o.big ? 3.6 : 2.4); m.setAttribute("ry", o.big ? 4.8 : 3); }
+    setHand(svg, "l", AL, o.hl || REST.l);
+    setHand(svg, "r", AR, o.hr || REST.r);
+  }
+  // Eyes follow the pointer, and it blinks now and then
+  let pointer = null, blink = false, eyesQueued = false;
+  const look = (el, s) => {
+    if (!pointer) return { ox: 0, oy: 0 };
+    const r = el.getBoundingClientRect(), cx = r.left + r.width * 0.5, cy = r.top + r.height * 0.5;
+    const dx = pointer.x - cx, dy = pointer.y - cy, d = Math.hypot(dx, dy) || 1;
+    return { ox: dx / d * 2.6 * s, oy: dy / d * 2.2 * s };
+  };
+  const drawHome = () => { eyesQueued = false; const l = look(home, 1); pose(home, { ...l, eyeW: blink ? 8 : 3.6, eyeH: blink ? 2.6 : 10 }); };
+  addEventListener("pointermove", e => { pointer = { x: e.clientX, y: e.clientY }; if (!eyesQueued && !fly) { eyesQueued = true; requestAnimationFrame(drawHome); } }, { passive: true });
+  (function blinkLoop() { setTimeout(() => { blink = true; if (!fly) drawHome(); setTimeout(() => { blink = false; if (!fly) drawHome(); blinkLoop(); }, 130); }, 2200 + Math.random() * 2600); })();
+
+  // Dragging it out of the header
+  let fly = null, svgF = null, raf = 0, last = 0, drag = null, suppressClick = false;
+  const p = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0, spin: 0, squash: 0, mode: null, modeT: 0, flipDir: 1, held: false, restT: 0, hl: { ...REST.l }, hr: { ...REST.r }, waveUntil: 0, dizzyUntil: 0, back: null };
+  link.setAttribute("draggable", "false");
+  link.addEventListener("dragstart", e => e.preventDefault());
+  link.addEventListener("click", e => { if (suppressClick) { suppressClick = false; e.preventDefault(); e.stopPropagation(); } }, true);
+  home.addEventListener("pointerdown", e => {
+    if (e.button || fly) return;
+    if (e.pointerType === "mouse") e.preventDefault();
+    drag = { sx: e.clientX, sy: e.clientY, id: e.pointerId, out: false };
+  });
+  const setMode = m => { p.mode = m; p.modeT = performance.now(); };
+  function launch(e) {
+    const r = home.getBoundingClientRect();
+    fly = document.createElement("div");
+    fly.className = "mascot-fly held";
+    fly.setAttribute("aria-hidden", "true");
+    svgF = home.cloneNode(true);
+    svgF.removeAttribute("id"); svgF.removeAttribute("class");
+    fly.append(svgF);
+    for (let i = 0; i < 3; i++) { const s = document.createElement("i"); s.className = "m-line"; fly.append(s); }
+    document.body.append(fly);
+    home.classList.add("away");
+    p.x = r.left + r.width / 2 - FW / 2; p.y = r.top + r.height / 2 - FH / 2;
+    p.vx = p.vy = p.spin = p.tilt = p.squash = 0; p.mode = null; p.held = true; p.back = null;
+    drag.gx = e.clientX - p.x; drag.gy = e.clientY - p.y; drag.hist = [];
+    fly.addEventListener("pointerdown", grabAgain);
+    last = performance.now();
+    cancelAnimationFrame(raf); raf = requestAnimationFrame(step);
+  }
+  function grabAgain(e) {
+    if (e.button || p.mode === "home") return;
+    e.preventDefault();
+    drag = { sx: e.clientX, sy: e.clientY, id: e.pointerId, out: true, gx: e.clientX - p.x, gy: e.clientY - p.y, hist: [], moved: false };
+    p.held = true; p.mode = null; p.vx = p.vy = 0; p.spin = 0;
+    fly.classList.add("held");
+  }
+  addEventListener("pointermove", e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    if (!drag.out) {
+      if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
+      drag.out = true; suppressClick = true; launch(e);
+    }
+    if (Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 4) drag.moved = true;
+    const nx = clamp(e.clientX - drag.gx, 0, innerWidth - FW), ny = clamp(e.clientY - drag.gy, -40, innerHeight - FH);
+    const now = performance.now();
+    p.dragVx = (p.dragVx || 0) * 0.6 + (nx - p.x) * 6;
+    p.x = nx; p.y = ny;
+    drag.hist.push({ x: nx, y: ny, t: now });
+    drag.hist = drag.hist.filter(h => now - h.t < 100);
+  });
+  const release = e => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    if (!d.out || !fly) return;
+    setTimeout(() => { suppressClick = false; }, 0);   // the click that ends a drag is swallowed; later clicks go home again
+    p.held = false; fly.classList.remove("held"); p.restT = performance.now();
+    if (reduce.matches) { goHome(true); return; }
+    if (d.moved === false) { p.waveUntil = performance.now() + 1500; if (p.y >= innerHeight - FH - 1) p.vy = -620; return; }
+    const h = d.hist, a = h[0], b = h[h.length - 1], dt = a && b ? (b.t - a.t) / 1000 : 0;
+    let vx = 0, vy = 0;
+    if (dt > 0.01) { vx = (b.x - a.x) / dt; vy = (b.y - a.y) / dt; }
+    if (Math.abs(vx) > 220 && Math.abs(vx) > Math.abs(vy) * 0.5) {
+      const dir = Math.sign(vx);
+      p.vx = dir * clamp(Math.abs(vx) * 1.2, 950, 1500); p.vy = clamp(vy, -420, -140);
+      setMode(dir < 0 ? "throwL" : "throwR");
+    } else { p.vx = clamp(vx, -1600, 1600); p.vy = clamp(vy, -1600, 1600); }
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+
+  function puff(x, y, dirx, n, pw) {
+    for (let i = 0; i < n; i++) {
+      const dx = dirx || (i % 2 ? 1 : -1), s = 8 + Math.random() * 12 * pw, el = document.createElement("i");
+      el.className = "mascot-puff"; el.style.width = el.style.height = s + "px";
+      const x0 = x + (dirx ? 0 : dx * (25 + Math.random() * 20)) - s / 2, y0 = y + (dirx ? (Math.random() - 0.5) * 60 : 0) - s / 2;
+      const x1 = x0 + dx * (40 + Math.random() * 90) * pw, y1 = y0 + (dirx ? (Math.random() - 0.5) * 50 : -(20 + Math.random() * 60)) * pw;
+      document.body.append(el);
+      el.animate([{ transform: `translate(${x0}px, ${y0}px) scale(.6)`, opacity: 0.8 }, { transform: `translate(${x1}px, ${y1}px) scale(1.5)`, opacity: 0 }], { duration: 450 + Math.random() * 300, easing: "ease-out" }).onfinish = () => el.remove();
+    }
+  }
+  let stars = [];
+  function land(vy, t) {
+    if (vy < 380) return;
+    puff(p.x + FW / 2, innerHeight - 6, 0, 10, Math.min(1, vy / 1400));
+    if (vy > 1100) p.dizzyUntil = t + 1600;
+  }
+  function goHome(now) {
+    const r = home.getBoundingClientRect();
+    p.back = { x0: p.x, y0: p.y, s0: 1, x1: r.left + r.width / 2 - FW / 2, y1: r.top + r.height / 2 - FH / 2, s1: r.width / FW, t0: performance.now(), d: now ? 0 : 1100 };
+    p.spin = 0; setMode("home");
+  }
+  function finishHome() {
+    cancelAnimationFrame(raf); raf = 0;
+    fly.remove(); fly = null; svgF = null;
+    stars.forEach(s => s.remove()); stars = [];
+    home.classList.remove("away");
+    drawHome();
+  }
+  function step(t) {
+    const dt = Math.min(0.033, Math.max(0, (t - last) / 1000)); last = t;
+    const F = innerHeight - FH, W = innerWidth - FW, age = t - p.modeT, m = p.mode;
+    let tiltT = 0, scale = 1;
+    if (p.held) {
+      p.dragVx = (p.dragVx || 0) * Math.pow(0.02, dt);
+      tiltT = clamp(-p.dragVx / 30, -25, 25);
+    } else if (m === "home") {
+      const b = p.back, k = b.d ? Math.min(1, (t - b.t0) / b.d) : 1, e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      p.x = b.x0 + (b.x1 - b.x0) * e; p.y = b.y0 + (b.y1 - b.y0) * e - Math.sin(Math.PI * k) * 200; scale = 1 + (b.s1 - 1) * e;
+      if (k >= 1) { finishHome(); return; }
+    } else if (m === "throwL" || m === "throwR") {
+      p.vy += 450 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      tiltT = m === "throwL" ? -16 : 16;
+      if (m === "throwL" && p.x <= 0) { p.x = 0; p.vx = 420; p.vy = -820; p.flipDir = 1; p.squash = 0.6; puff(4, p.y + FH / 2, 1, 8, 0.8); setMode("flip"); }
+      else if (m === "throwR" && p.x >= W) { p.x = W; p.vx = -420; p.vy = -820; p.flipDir = -1; p.squash = 0.6; puff(innerWidth - 4, p.y + FH / 2, -1, 8, 0.8); setMode("flip"); }
+      else if (p.y >= F) { p.y = F; land(p.vy, t); p.squash = Math.min(1, p.vy / 1500); p.vy = 0; p.vx *= 0.3; p.mode = null; p.restT = t; }
+    } else if (m === "flip") {
+      p.vy += G * dt; p.x = clamp(p.x + p.vx * dt, 0, W); p.y += p.vy * dt;
+      p.spin += p.flipDir * 540 * dt;
+      if (p.y >= F) { p.y = F; land(p.vy, t); p.squash = 0.5; p.vy = p.vx = p.spin = 0; setMode("tada"); }
+    } else if (m === "tada") {
+      if (age > 1300) { p.mode = null; p.restT = t; }
+    } else {
+      p.vy += G * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.x < 0) { p.x = 0; p.vx = -p.vx * 0.5; }
+      if (p.x > W) { p.x = W; p.vx = -p.vx * 0.5; }
+      if (p.y >= F) {
+        p.y = F;
+        if (p.vy > 260) { land(p.vy, t); p.squash = Math.min(1, p.vy / 1500); p.vy = -p.vy * 0.42; p.restT = t; }
+        else p.vy = 0;
+        p.vx *= Math.pow(0.03, dt); if (Math.abs(p.vx) < 6) p.vx = 0;
+      }
+      const air = p.y < F - 1;
+      tiltT = air ? clamp(p.vx / 45, -20, 20) + (p.vy > 120 ? Math.sin(t / 55) * 9 : 0) : 0;
+      if (!air && !p.vx && t - p.restT > 2600 && t > p.dizzyUntil && t > p.waveUntil) goHome(false);
+    }
+    p.tilt += (tiltT - p.tilt) * Math.min(1, dt * 12);
+    p.squash *= Math.pow(0.0004, dt);
+    // Face and hands
+    const mm = p.mode, falling = !p.held && !mm && p.y < F - 1 && p.vy > 120, f = t / 45;
+    let hl = REST.l, hr = REST.r;
+    if (p.held) { hl = { x: 6, y: 66, r: 160 }; hr = { x: 114, y: 66, r: 160 }; }
+    if (falling) { hl = { x: 6 + Math.sin(f) * 4, y: 64 + Math.cos(f) * 7, r: 160 + Math.sin(f) * 40 }; hr = { x: 114 - Math.sin(f + 1.6) * 4, y: 64 + Math.cos(f + 1.6) * 7, r: 160 + Math.sin(f + 1.6) * 40 }; }
+    if (mm === "throwR") { hl = { x: 4, y: 90, r: 60 }; hr = { x: 120, y: 68, r: 200 }; }
+    if (mm === "throwL") { hl = { x: 0, y: 68, r: 200 }; hr = { x: 116, y: 90, r: 60 }; }
+    if (mm === "flip") { hl = { x: 4, y: 90, r: 20 }; hr = { x: 116, y: 90, r: 20 }; }
+    if (mm === "tada") { const w = Math.sin(t / 80) * 20; hl = { x: 6, y: 64, r: 165 + w }; hr = { x: 114, y: 64, r: 165 - w }; }
+    if (mm === "home") { hl = REST.l; hr = REST.r; }
+    // Wings come out to fly it back home, flapping as it goes
+    const wings = svgF.querySelector(".m-wings");
+    wings.style.display = mm === "home" ? "" : "none";
+    if (mm === "home") {
+      const a = (Math.sin(t / 45) * 28).toFixed(1);
+      wings.querySelector(".m-wing-l").setAttribute("transform", `translate(40 42) scale(1.4) rotate(${a})`);
+      wings.querySelector(".m-wing-r").setAttribute("transform", `translate(80 42) scale(-1.4 1.4) rotate(${a})`);
+    }
+    if (t < p.waveUntil && !mm) hr = { x: 116, y: 62, r: 170 + Math.sin(t / 70) * 35 };
+    const k = Math.min(1, dt * 16);
+    for (const [cur, tg] of [[p.hl, hl], [p.hr, hr]]) { cur.x += (tg.x - cur.x) * k; cur.y += (tg.y - cur.y) * k; cur.r += (tg.r - cur.r) * k; }
+    const hero = mm === "throwL" || mm === "throwR";
+    const l = hero ? { ox: mm === "throwL" ? -2.5 : 2.5, oy: 0 } : look(fly, 1);
+    const closed = mm === "tada" || (blink && !falling && !mm);
+    pose(svgF, { ...l, eyeW: closed ? 8 : 3.6, eyeH: closed ? 2.6 : (falling || mm === "flip" ? 12.5 : hero ? 7 : 10), mouth: p.held || falling || mm === "flip", big: falling, hl: p.hl, hr: p.hr });
+    fly.dataset.lines = hero ? (mm === "throwL" ? "l" : "r") : falling && p.vy > 450 ? "fall" : "";
+    const s = p.squash;
+    fly.style.transform = `translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(p.tilt + p.spin).toFixed(2)}deg) scale(${(scale * (1 + 0.28 * s)).toFixed(3)}, ${(scale * (1 - 0.3 * s)).toFixed(3)})`;
+    // Dizzy stars after a big drop
+    const dizzy = t < p.dizzyUntil && !p.held && mm !== "home";
+    if (dizzy && !stars.length) for (let i = 0; i < 3; i++) { const st = document.createElement("i"); st.className = "mascot-star"; document.body.append(st); stars.push(st); }
+    if (!dizzy && stars.length) { stars.forEach(st => st.remove()); stars = []; }
+    stars.forEach((st, i) => { const a = t / 220 + i * 2.094; st.style.transform = `translate(${(p.x + FW / 2 - 8 + Math.cos(a) * 26).toFixed(1)}px, ${(p.y - 2 + Math.sin(a) * 6).toFixed(1)}px)`; });
+    raf = requestAnimationFrame(step);
+  }
+  drawHome();
+})();
 </script>
 
 </body></html>
