@@ -30,18 +30,18 @@ todo("Total adds per-person, per-booking and vehicle charges correctly", { p: "P
   expect(await total(page), "back to 3 people with no add-ons").toBeCloseTo(due(3), 2);
 });
 
-todo("The High Dam and Philae trip charges the prices we quote", { p: "P0", fix: "Check aswan-highdam-philae in ACTIVITIES: 16.10 per person for the two tickets, transport 31.20 / 39.80 / 68.90 by group size, helper 10.80 per booking (US dollars)" }, async ({ page }) => {
+todo("The High Dam and Philae trip charges the prices we quote", { p: "P0", fix: "Check aswan-highdam-philae in ACTIVITIES: 20 per person for the two tickets, transport 49 / 59 / 99 by group size, helper 19 per booking (US dollars)" }, async ({ page }) => {
   const a = live.find(x => x.id === "aswan-highdam-philae");
   test.skip(!a, "the High Dam and Philae trip is not on sale");
   await openActivity(page, a.id);
-  expect(await total(page), "2 people: tickets 32.20 + limousine 31.20").toBe(63.4);
+  expect(await total(page), "2 people: tickets 40 + limousine 49").toBe(89);
   await page.click("#plus");
-  expect(await total(page), "3 people: tickets 48.30 + Hiace 39.80").toBe(88.1);
+  expect(await total(page), "3 people: tickets 60 + Hiace 59").toBe(119);
   await page.check("#ad-helper");
-  expect(await total(page), "3 people + helper").toBe(98.9);
+  expect(await total(page), "3 people + helper").toBe(138);
   await page.uncheck("#ad-helper");
   for (let i = 3; i < 9; i++) await page.click("#plus");
-  expect(await total(page), "9 people: tickets 144.90 + minibus 68.90").toBe(213.8);
+  expect(await total(page), "9 people: tickets 180 + minibus 99").toBe(279);
 });
 
 todo("People stepper stops at 1 and at the group size", { p: "P0", fix: "Keep the people stepper between 1 and the activity's group size" }, async ({ page }) => {

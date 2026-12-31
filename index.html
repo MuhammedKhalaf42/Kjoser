@@ -527,28 +527,29 @@ const TYPES = {
 const LEVELS = ["Easy", "Moderate", "Challenging"];
 
 // Sample catalogue: replace with your operators' real listings.
-// Prices are in US dollars in every language. They were set on 31 Dec 2026 from the old Egyptian pound
-// prices: +15%, converted at 53.45 EGP to the dollar, rounded to the nearest 10 cents. They are fixed
-// figures, not a live conversion, so review them if the exchange rate moves.
+// Prices are in US dollars in every language. They are fixed figures, not a live conversion, so
+// review them if the exchange rate moves. The live listings were priced against comparable Aswan
+// tours on 31 Dec 2026. The ones that are switched off still carry the old Egyptian pound prices
+// +15% (53.45 EGP to the dollar), so price those against the market before turning them on.
 const ACTIVITIES = [
   // Live. Sunset tea on the Old Cataract terrace: a flat price per person.
-  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 43, cur: "USD", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
+  { id: "aswan-cataract-tea", country: "EG", city: "Aswan", type: "culture", title: "Sunset tea at the Old Cataract", price: 49, cur: "USD", hours: 1.5, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 97,
     blurb: "Tea on the terrace of the Old Cataract, the Victorian hotel that sits on the granite above the Nile. You look straight across at Elephantine Island and the desert behind the west bank, and the sun goes down in front of you. Agatha Christie stayed here; the view has not changed much.",
     includes: ["A table on the Nile terrace, reserved for you", "Afternoon tea, served into the sunset", "We arrange the booking with the hotel"],
     meet: "Sofitel Legend Old Cataract, Abtal El Tahrir Street, Aswan \u2014 we meet you at the entrance", coords: "24.0867\u00b0 N, 32.8856\u00b0 E" },
 
   // Live. Sunset felucca: one price per boat by group size, plus an optional helper charged once per booking.
-  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 10.8, pricing: "group", tiers: [{ upTo: 3, price: 10.8 }, { upTo: 6, price: 12.9 }, { upTo: 20, price: 15.1 }], cur: "USD", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
+  { id: "aswan-sunset-felucca", country: "EG", city: "Aswan", type: "sailing", title: "Sunset felucca sail", price: 25, pricing: "group", tiers: [{ upTo: 3, price: 25 }, { upTo: 6, price: 29 }, { upTo: 20, price: 35 }], cur: "USD", hours: 40 / 60, level: "Easy", minAge: 0, group: 20, slots: ["16:00"], season: "All year", pop: 99,
     blurb: "Forty minutes on the Nile in a traditional felucca as the sun goes down behind the west bank. The boat leaves the Corniche at four, sails past Elephantine Island and the granite boulders, and turns for home as the light goes gold.",
     includes: ["Private felucca with captain", "40-minute sail at sunset"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
-    addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 4.3, per: "booking" }] },
+    addons: [{ id: "helper", label: "Helper with you (boarding and tickets)", price: 8, per: "booking" }] },
   // Live. High Dam + Philae: tickets are per person; the vehicle is one charge per booking that steps up with the group (groupFees).
-  { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 16.1, cur: "USD", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
+  { id: "aswan-highdam-philae", country: "EG", city: "Aswan", type: "culture", title: "High Dam and Philae Temple", price: 20, cur: "USD", hours: 3, level: "Easy", minAge: 0, group: 20, slots: ["09:00", "13:00"], season: "All year", pop: 100,
     blurb: "Aswan's two great landmarks in one half day, with a private car and driver from wherever you are staying. First the High Dam, for the view out over Lake Nasser and back down the Nile, then on to the boat landing for Philae, where a short motorboat ride crosses to the temple of Isis on its island. Both entry tickets are in the price.",
     includes: ["Philae Temple entry ticket", "High Dam entry ticket", "Motorboat out to the temple island and back", "Private vehicle and driver, charged once per booking", "Pickup and drop-off at your hotel or address in Aswan"],
     meet: "We collect you from your hotel or address in Aswan; first stop the High Dam", coords: "23.9707\u00b0 N, 32.8776\u00b0 E",
-    groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 31.2, label: "Limousine" }, { id: "hiace", upTo: 8, price: 39.8, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 68.9, label: "Minibus" }] }],
-    addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 10.8, per: "booking" }] },
+    groupFees: [{ id: "transport", label: "Transport", tiers: [{ id: "limo", upTo: 2, price: 49, label: "Limousine" }, { id: "hiace", upTo: 8, price: 59, label: "Hiace van" }, { id: "minibus", upTo: 20, price: 99, label: "Minibus" }] }],
+    addons: [{ id: "helper", label: "Helper with you all day (tickets, drivers, arrangements)", price: 19, per: "booking" }] },
   { id: "aswan-elephantine-kayak", open: false, country: "EG", city: "Aswan", type: "kayaking", title: "Nile kayak around Elephantine Island", price: 19.4, cur: "USD", hours: 2.5, level: "Easy", minAge: 10, group: 10, slots: ["07:00", "15:30"], season: "Oct – Apr", pop: 97,
     blurb: "Paddle the calm stretch of the Nile around Elephantine Island and Kitchener's Island, past granite boulders and the Nubian villages on the west bank. Finish at sunset if you take the afternoon slot.",
     includes: ["Sit-on-top kayak and paddle", "Life jacket", "Guide", "Bottled water"], meet: "Aswan Corniche, Ferial Garden boat landing", coords: "24.0840° N, 32.8880° E",
@@ -567,10 +568,10 @@ const ACTIVITIES = [
     blurb: "A motorboat collects you from wherever you are on the Nile and crosses to a Nubian village. At the village school the children teach you to count in Arabic and in Nubian. In a Nubian house you sit over tea or karkade with aged Egyptian cheese and bread. Ride a camel through the village if you like.",
     includes: ["Motorboat from your meeting point on the Nile and back", "Village school: counting in Arabic and Nubian", "Nubian house: tea or karkade, village cheese and bread"],
     meet: "Any boat landing on the Nile in Aswan \u2014 tell us which one when you book", coords: "24.0840\u00b0 N, 32.8880\u00b0 E",
-    groupFees: [{ id: "boat", label: "Motorboat", price: 21.5 },
-      { id: "house", label: "Nubian house", tiers: [{ id: "small", upTo: 3, price: 4.3 }, { id: "mid", upTo: 6, price: 6.5 }, { id: "large", upTo: 20, price: 10.8 }] },
-      { id: "school", label: "Village school", tiers: [{ id: "small", upTo: 3, price: 4.3 }, { id: "large", upTo: 20, price: 6.5 }] }],
-    addons: [{ id: "camel", label: "Camel ride", price: 5.4, per: "rider" }, { id: "helper", label: "Helper with you all day (tickets, arrangements)", price: 10.8, per: "booking" }] },
+    groupFees: [{ id: "boat", label: "Motorboat", price: 31 },
+      { id: "house", label: "Nubian house", tiers: [{ id: "small", upTo: 3, price: 7 }, { id: "mid", upTo: 6, price: 14 }, { id: "large", upTo: 20, price: 29 }] },
+      { id: "school", label: "Village school", tiers: [{ id: "small", upTo: 3, price: 7 }, { id: "mid", upTo: 6, price: 14 }, { id: "large", upTo: 20, price: 29 }] }],
+    addons: [{ id: "camel", label: "Camel ride", price: 9, per: "rider" }, { id: "helper", label: "Helper with you all day (tickets, arrangements)", price: 19, per: "booking" }] },
   { id: "aswan-gym", open: false, country: "EG", city: "Aswan", type: "gym", title: "Aswan gym day pass", price: 6.5, cur: "USD", hours: 12, level: "Easy", minAge: 16, group: 4, slots: ["06:00", "12:00", "18:00"], season: "All year", pop: 45,
     blurb: "Drop-in access for the day to a gym on the Corniche: free weights, machines and cardio, open until late.",
     includes: ["Gym floor access", "Locker and towel"], meet: "Corniche El Nil, Aswan, first floor reception", coords: "24.0910° N, 32.8870° E",
